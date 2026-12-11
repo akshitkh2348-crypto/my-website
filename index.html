@@ -1,2338 +1,697 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NEXUS // DUAL CORE: GT OVERDRIVE & IMPERIAL BREACH</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101112"><title>Pulsefield — Performance Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23ff875a'/%3E%3Cpath d='M7 21h5l3-10 5 20 5-23 3 13h5' stroke='%23191a19' fill='none' stroke-width='3'/%3E%3C/svg%3E">
+<style>:root{color-scheme:dark;--bg:#101112;--panel:#191a1c;--edge:#333436;--muted:#a1a2a5;--coral:#ff885f;--mint:#a2cbbb;--mono:"IBM Plex Mono",Consolas,monospace;font:16px "Inter","Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f4f1}button,input,select{font:inherit}button,select,input[type=range],input[type=checkbox]{cursor:pointer}button{color:inherit}button:disabled{opacity:.35;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}svg{display:block;width:18px;height:18px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}header{border-bottom:1px solid #2b2c2e}.top,main{width:min(1330px,92%);margin:auto}.top{min-height:72px;display:flex;align-items:center;gap:21px}.brand{font-weight:750;font-size:25px;letter-spacing:-1.4px;display:flex;align-items:center;gap:10px}.brandmark{background:var(--coral);border-radius:8px;width:33px;height:33px;display:grid;place-items:center;color:#191919}.brandmark svg{width:27px;height:27px;stroke-width:3}.studio{border-left:1px solid var(--edge);padding-left:20px;color:var(--muted);font-size:14px}.headright,.engine,.subtle,.live,.modulehead,.seqhead,.seqactions,.actions,.kitbox{display:flex;align-items:center}.headright{margin-left:auto;gap:22px}.subtle,.quiet,.kitbox{background:#202123;border:1px solid #393a3c;border-radius:7px}.subtle,.quiet{padding:8px 12px;gap:8px;font-size:13px}.subtle:hover,.quiet:enabled:hover{background:#303134}.engine,.live{gap:7px;color:#bfdbb8;font:12px var(--mono)}.engine i,.live i{width:6px;height:6px;border-radius:50%;background:#afdc9d}.titlebar{display:flex;align-items:center;justify-content:space-between;margin:30px 0 23px}.titlebar h1{font-size:clamp(32px,3.3vw,49px);font-weight:650;letter-spacing:-2.4px;line-height:1.1;margin:0}.titlebar p{color:var(--muted);margin:8px 0 0;font-size:15px}.kitbox{gap:9px;padding:8px 11px;color:var(--muted)}.kitbox label{font-size:13px}.kitbox select{font-weight:600;color:#eee;border:0;background-color:transparent;padding:3px 23px 3px 2px}select{appearance:none;color:#eee;background:#242527 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m2 2 4 4 4-4' stroke='%23bdbec0' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center;border:1px solid #404143;border-radius:5px;padding:8px 29px 8px 10px;font-size:14px}select option{background:#242527}.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(268px,26%);gap:20px}.instrument{border:1px solid var(--edge);border-radius:13px;background:#1a1b1d;padding:13px 13px 0;display:flex;flex-direction:column}.padgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,1fr);gap:9px;flex:1}.pad{--ink:#34241f;border:1px solid #ffffff24;background:linear-gradient(145deg,#ffffff16,transparent 48%,#00000009),var(--tone);border-radius:7px;color:var(--ink);padding:9px 12px 10px;display:flex;flex-direction:column;text-align:left;position:relative;overflow:hidden;min-height:95px;user-select:none;touch-action:none;transition:filter .09s,box-shadow .1s,transform .09s}.pad:hover{filter:brightness(1.065)}.pad.hit{filter:brightness(1.25);transform:scale(.975);box-shadow:inset 0 0 0 3px #ffffffbd}.padrow{display:flex;align-items:center;justify-content:space-between}.key{font:700 13px var(--mono);border:1px solid #0000003d;background:#ffffff15;min-width:24px;height:22px;text-align:center;line-height:20px;border-radius:4px}.padno{font:12px var(--mono);opacity:.65}.padwave{display:block;width:100%;height:28px;margin:4px 0;flex:1;min-height:20px;max-height:37px}.padname{font-weight:650;font-size:15px;letter-spacing:-.3px}.legend{display:flex;align-items:center;gap:20px;min-height:38px;color:#c0c0c1;padding:0 2px;font-size:12px}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:7px;height:7px;border-radius:2px}aside{display:flex;flex-direction:column;gap:14px}.module{border:1px solid var(--edge);border-radius:12px;background:var(--panel);padding:17px}.modulehead,.seqhead{gap:9px}h2{font-size:17px;letter-spacing:-.55px;font-weight:650;margin:0}.uniticon{color:#b8b9ba}.live{margin-left:auto;color:#a6b7a6;text-transform:uppercase;font-size:11px}.live i{width:5px;height:5px}.scope{position:relative;height:93px;background-color:#101612;border:1px solid #333b34;border-radius:6px;margin:14px 0;background-image:linear-gradient(#789f7620 1px,transparent 1px),linear-gradient(90deg,#789f7620 1px,transparent 1px);background-size:20px 20px;overflow:hidden}.scope canvas{width:100%;height:76%;display:block}.scopefoot{position:absolute;inset:auto 8px 5px;display:flex;justify-content:space-between;font:10px var(--mono);letter-spacing:.7px;color:#9aaf98}.master,.switchrow{display:flex;align-items:center;justify-content:space-between;font-size:14px}.master output,.switchrow small{font:12px var(--mono);color:var(--muted)}#volume{--fill:80%;width:100%;height:4px;appearance:none;border-radius:4px;background:linear-gradient(to right,var(--mint) var(--fill),#37393b var(--fill));display:block;margin:14px 0 4px}#volume::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:#d9ebe2}#volume::-moz-range-thumb{background:#d9ebe2;border:0;width:12px;height:12px;border-radius:50%}.transport{flex:1}.params{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;margin:15px 0 10px}.params label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}.params select,.tempobox{height:34px;width:100%}.tempobox{display:flex;align-items:center;background:#242527;border:1px solid #404143;border-radius:5px;overflow:hidden}.tempobox button{border:0;background:transparent;padding:0 7px;color:#bbb}.tempobox input{min-width:0;width:100%;text-align:center;appearance:textfield;background:transparent;border:0;color:#fff;font:14px var(--mono)}.tempobox input::-webkit-inner-spin-button{appearance:none}.switchrow{min-height:31px}.switchrow small{margin-left:4px;font-size:11px}.switch{appearance:none;width:29px;height:16px;border-radius:10px;background:#454649;position:relative;margin:0}.switch:after{content:"";position:absolute;left:3px;top:3px;width:10px;height:10px;border-radius:50%;background:#cacaca}.switch:checked{background:var(--coral)}.switch:checked:after{left:16px;background:#32271e}.actions{gap:9px;border-top:1px solid var(--edge);padding-top:13px;margin-top:9px}.actions button{height:37px;display:flex;align-items:center;justify-content:center;gap:7px;flex:1;border-radius:6px;font-size:14px;font-weight:650}.actions svg,.quiet svg{width:15px;height:15px}#play{border:0;background:var(--coral);color:#2c1a14}#record{border:1px solid #414245;background:#28292b}#record svg{color:#ed806f;fill:currentColor}#record.active{background:#773e36}.sequence{margin:18px 0 28px}.seqactions{margin-left:auto;gap:6px}.quiet{display:inline-flex;align-items:center;justify-content:center;min-height:30px}.seqactions .quiet{padding:6px 9px}#position{font:12px var(--mono);color:var(--mint);padding:3px 7px;background:#242e29;border:1px solid #39433d;border-radius:4px}.ruler,.track{display:grid;grid-template-columns:84px 1fr;align-items:center}.ruler{margin-top:15px}.beats,.steps{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:3px}.beats{font:11px var(--mono);color:#929396}.track{margin-top:4px}.tracklabel{color:#bbb;font-size:12px}.cell{height:9px;background:#292a2c;border-radius:2px}.cell.group{background:#333537}.cell.on{background:var(--tone)}.cell.now{box-shadow:inset 0 0 0 1px #fafafa}.sequence #notice{font:12px var(--mono);color:#a0a0a2;margin-top:13px}dialog{width:min(420px,91vw);border:1px solid #454648;border-radius:12px;padding:22px;background:#1b1c1e;color:#eee}dialog::backdrop{background:#0009}#close{margin-left:auto}dialog p{color:#bbb;font-size:14px;line-height:1.5}#keys>div{display:flex;justify-content:space-between;align-items:center;margin:9px 0;font-size:14px}kbd{font:13px var(--mono);padding:3px 6px;background:#303133;border:1px solid #48494b;border-radius:4px}
+@media(min-width:1600px){.pad{min-height:116px}.scope{height:116px}.module{padding:21px}.params{margin:21px 0 13px}.switchrow{min-height:37px}}
+@media(max-width:820px){.top,main{width:94%}.workspace{grid-template-columns:minmax(0,1fr) 235px;gap:12px}.module{padding:13px}.instrument{padding:8px 8px 0}.padgrid{gap:6px}.legend{gap:10px}.pad{padding:8px;font-size:14px}.studio{display:none}.titlebar{margin:24px 0 17px}}
+@media(max-width:640px){.top{min-height:59px;gap:0}.headright{gap:10px}.subtle span,.engine{display:none}.brand{font-size:22px}.titlebar{align-items:flex-start;gap:6px}.titlebar h1{font-size:31px;letter-spacing:-1.4px}.titlebar p{font-size:13px}.kitbox{padding:6px;gap:2px}.kitbox label,#kiticon{display:none}.kitbox select{font-size:13px}.workspace{display:flex;flex-direction:column}.pad{min-height:82px;padding:6px}.padno{font-size:10px}.padname{font-size:13px}.key{font-size:11px;min-width:19px;height:18px;line-height:16px}.legend{justify-content:space-around;font-size:11px;gap:0}.padwave{height:24px}.instrument{padding:6px 6px 0}.padgrid{gap:5px}aside{display:grid;grid-template-columns:1fr 1.2fr;gap:8px}.module{padding:10px}.modulehead{gap:6px}.modulehead h2,.seqhead h2{font-size:15px}.uniticon svg{width:15px}.live{font-size:0;gap:0}.scope{height:90px}.scopefoot span:last-child{display:none}.params{gap:5px;margin:10px 0 4px}.params select{font-size:12px;padding-left:5px}.tempobox button{padding:0 4px}.switchrow,.master{font-size:12px}.actions{gap:5px;padding-top:8px;margin-top:5px}.actions button{font-size:12px;gap:3px;height:32px}.sequence{margin-top:12px}.seqhead{flex-wrap:wrap;gap:6px}.seqactions{gap:3px}.seqactions .quiet{padding:4px 6px;font-size:11px}.seqhead #position{display:none}.ruler,.track{grid-template-columns:66px 1fr}.beats,.steps{gap:1px}.tracklabel{font-size:10px}.scopefoot{font-size:9px}}
 
-    <!-- Three.js r160 ES Module Import Map -->
-    <script type="importmap">
-    {
-        "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-        }
-    }
-    </script>
+/* Hardware faceplate and illuminated silicone caps. */
+body {
+  background-color:#121315;
+  background-image:radial-gradient(ellipse at 44% 22%,#51525936,transparent 62%),radial-gradient(#bababa12 .65px,transparent .85px);
+  background-size:auto,4px 4px;
+}
+header {background:#131416f0}
+.top,main {width:min(1040px,92%)}
+.top {min-height:62px}
+.titlebar {margin:25px 0 20px}
+.titlebar h1 {font-size:clamp(36px,4vw,54px);line-height:1;letter-spacing:-.066em}
+.workspace {grid-template-columns:minmax(0,1.8fr) minmax(275px,1fr);align-items:stretch;gap:18px}
+.instrument {
+  isolation:isolate;position:relative;padding:16px 25px 0;border-radius:23px;
+  border:1px solid #505156;
+  background:radial-gradient(#c1c2ce0a .6px,transparent .9px) 0 0/3px 3px,linear-gradient(145deg,#414249,#2c2d32 42%,#252529 86%);
+  box-shadow:inset 0 2px 1px #ffffff29,inset 1px 0 1px #ffffff12,inset -2px -5px 3px #0b0b0e90,0 5px 0 #0b0b0d,0 14px 22px #0006;
+}
+.faceplate {display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 4px 12px;min-height:23px}
+.facebrand {font:italic 850 15px/1 "Segoe UI",sans-serif;letter-spacing:1.6px;color:#dadbdb;text-shadow:0 1px #000;display:flex;align-items:center;gap:9px}
+.matrixmark {width:17px;height:17px;background:radial-gradient(circle,#ff9268 1.8px,transparent 2.1px) 0 0/5.6px 5.6px;transform:skew(-8deg)}
+.grille {width:72px;height:14px;background:repeating-linear-gradient(105deg,transparent 0 4px,#141519 4px 6px,#5a5b603d 6px 7px);border-radius:3px}
+.screw {position:absolute;width:8px;height:8px;pointer-events:none;border-radius:50%;background:linear-gradient(135deg,#646569,#26262a 80%);box-shadow:inset 0 0 0 1px #151517,0 1px 0 #7775}
+.screw:after {content:"";position:absolute;inset:3px 2px;transform:rotate(-35deg);background:#151515}
+.tl,.tr{top:10px}.bl,.br{bottom:10px}.tl,.bl{left:9px}.tr,.br{right:9px}
+.padwell {
+  display:flex;flex:1;padding:9px;border:1px solid #18181a;border-radius:15px;background:#151518;
+  box-shadow:inset 0 2px 6px #000a,0 1px 0 #92929748;
+}
+.padgrid {gap:9px}
+.pad {
+  --rim:color-mix(in srgb,var(--tone) 65%,#2b211d);
+  justify-content:space-between;min-height:0;aspect-ratio:1.22;padding:11px 12px 10px;
+  border-radius:8px;border:1px solid #ffffff55;color:var(--ink);
+  background:
+    radial-gradient(ellipse at 43% 27%,#ffffff50,transparent 85%),
+    linear-gradient(165deg,color-mix(in srgb,var(--tone) 68%,white),var(--tone) 63%,color-mix(in srgb,var(--tone) 91%,#67524e));
+  box-shadow:inset 0 2px 2px #fffc,inset 2px 0 3px #ffffff54,inset -2px -4px 4px #00000024,0 3px 0 var(--rim),0 4px 5px #000b,0 0 9px color-mix(in srgb,var(--tone) 21%,transparent);
+  transition:filter 90ms,transform 90ms,box-shadow 90ms;
+}
+.pad:before {content:"";pointer-events:none;position:absolute;inset:3px;border:1px solid #ffffff36;border-radius:5px}
+.key {min-width:0;height:auto;border:0;background:none;text-align:left;color:inherit;font:650 clamp(21px,2.5vw,34px)/1 "Segoe UI",sans-serif;letter-spacing:-.07em;text-shadow:0 1px #ffffff55}
+.pilot {height:4px;width:12px;border-radius:5px;background:var(--ink);opacity:.48;box-shadow:0 1px 0 #ffffff75}
+.padrow {align-items:flex-start}.padname {font-size:clamp(12px,1.12vw,15px);line-height:1.12;font-weight:650}
+.pad.hit,.pad:active {transform:translateY(2px) scale(.985);filter:brightness(1.17);box-shadow:inset 0 0 24px #ffffffe0,0 0 11px var(--tone),0 0 24px color-mix(in srgb,var(--tone) 56%,transparent)}
+.pad.hit .pilot {background:white;opacity:1;box-shadow:0 0 7px white}
+.legend {justify-content:space-between;padding:2px 10px 4px;min-height:39px;gap:8px;font:11px var(--mono);color:#d0d0d4}
+.legend i {width:12px;height:4px;box-shadow:0 0 4px #ffffff20}
+aside {gap:14px}
+.module {border-color:#3b3c40;background:linear-gradient(125deg,#28292c,#202124 75%);box-shadow:inset 0 1px #ffffff0c,0 3px 7px #0003}
+.monitor,.transport {display:flex;flex-direction:column;padding:18px 20px}
+.monitor {flex:1}.transport {flex:1.13}
+.scope {flex:1;min-height:78px;margin-bottom:10px;background-color:#10170e;border:3px solid #10110f;box-shadow:0 1px 0 #ffffff26,inset 0 0 12px #0008}
+.scope canvas {filter:drop-shadow(0 0 2px #bff87e60)}.scopefoot {color:#adbc9d}
+.levelstrip {display:flex;align-items:center;gap:8px;margin-bottom:14px;font:10px var(--mono);color:#a9ada5;letter-spacing:.7px}
+#levelbars {flex:1;height:6px;display:flex;gap:2px}
+#levelbars i {flex:1;background:#536347;border-radius:1px}
+#levelbars i:nth-last-child(-n+6) {background:#74623d}#levelbars i:nth-last-child(-n+2) {background:#794d40}
+#levelbars i.lit {background:#c1f68e;box-shadow:0 0 3px #9cdb5b}#levelbars i.lit:nth-last-child(-n+6){background:#ffd675}#levelbars i.lit:nth-last-child(-n+2){background:#ff9869}
+.transport .actions {margin-top:auto}.params {margin:14px 0 6px}.switchrow {min-height:28px}
+.actions button,.quiet,.subtle,.tempobox,.params select,.kitbox {box-shadow:inset 0 1px 0 #ffffff12,0 2px 2px #0003}
+#play {background:linear-gradient(#ffa080,#fa8256);box-shadow:inset 0 1px 0 #ffcdad,0 2px 1px #4d2d23}
+#volume::-webkit-slider-thumb {width:14px;height:17px;border-radius:3px;background:linear-gradient(90deg,#828884,#eef2e9 40%,#a4a9a1 60%,#6d756d);box-shadow:0 1px 3px #000}
+.sequence {margin-top:24px}.cell {height:10px}.cell.on {box-shadow:0 0 4px color-mix(in srgb,var(--tone) 32%,transparent)}
+@media(min-width:1350px){.top,main{width:min(1090px,90%)}}
+@media(max-width:820px){.top,main{width:94%}.workspace{grid-template-columns:minmax(0,1.65fr) minmax(230px,1fr);gap:12px}.instrument{padding:13px 15px 0}.faceplate{margin:0 5px 9px}.monitor,.transport{padding:13px}.padwell{padding:6px}.padgrid{gap:7px}.pad{padding:9px;aspect-ratio:1}.legend{padding:3px 8px;font-size:10px}.sequence{margin-top:21px}}
+@media(max-width:640px){.workspace{display:flex}.instrument{padding:14px 12px 0;border-radius:17px}.titlebar{margin:20px 0 15px}.pad{aspect-ratio:1.05;min-height:0;padding:8px}.padgrid{gap:6px}.padwell{padding:6px;border-radius:11px}.padname{font-size:12px}.key{font-size:22px}.pilot{width:8px;height:3px}.legend{min-height:30px}.faceplate{min-height:17px;margin:0 8px 9px}.facebrand{font-size:12px}.grille{width:53px;height:10px}.screw{width:6px;height:6px}.tl,.tr{top:7px}.bl,.br{bottom:7px}.tl,.bl{left:6px}.tr,.br{right:6px}.monitor,.transport{padding:12px}.scope{min-height:64px}.levelstrip{margin-bottom:11px}.params{margin:9px 0 4px}.transport .actions{margin-top:6px}.legend span{gap:4px}.legend i{width:7px}.padname{letter-spacing:-.4px}}
+@media(prefers-reduced-motion:reduce){.pad{transition:none}.pad.hit,.pad:active{transform:none;filter:brightness(1.05);box-shadow:inset 0 0 0 3px #fff}}
 
-    <style>
-        * {
-            user-select: none;
-            -webkit-user-select: none;
-            box-sizing: border-box;
-        }
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: #030712;
-            font-family: 'Rajdhani', sans-serif;
-            color: #f8fafc;
-            touch-action: none;
-        }
-        .font-tac { font-family: 'Orbitron', sans-serif; }
-        .font-mono-tech { font-family: 'Share Tech Mono', monospace; }
-
-        #webgl-container {
-            position: fixed;
-            inset: 0;
-            z-index: 1;
-        }
-
-        .nexus-glass {
-            background: rgba(9, 14, 28, 0.80);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(56, 189, 248, 0.22);
-            box-shadow: 0 16px 45px rgba(0, 0, 0, 0.75), inset 0 0 25px rgba(56, 189, 248, 0.05);
-        }
-
-        .dual-card {
-            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
-        }
-        .dual-card:hover {
-            transform: translateY(-6px);
-        }
-
-        .spec-btn.active {
-            background: rgba(245, 158, 11, 0.25);
-            border-color: #f59e0b;
-            color: #ffffff;
-            box-shadow: 0 0 15px rgba(245, 158, 11, 0.35);
-        }
-
-        #screen-fx {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 18;
-            opacity: 0;
-            transition: opacity 0.16s ease-out;
-        }
-
-        /* Blaster Optical Macro-Scope Overlay */
-        #blaster-scope-overlay {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 16;
-            background: radial-gradient(circle at center, transparent 27%, rgba(2, 8, 20, 0.96) 31%);
-            display: none;
-            align-items: center;
-            justify-content: center;
-        }
-    </style>
+[hidden]{display:none!important}
+.studio-tools,.fileline,.stemhead,.editor-footer,.flip{display:flex;align-items:center;gap:10px}
+.studio-tools{flex-wrap:wrap;justify-content:flex-end}
+.accent-button{border:1px solid #ffb195;background:linear-gradient(#ffa181,#f78962);color:#2b1b16;border-radius:7px;font:650 14px "Segoe UI",sans-serif;padding:9px 14px;box-shadow:inset 0 1px #ffcab0,0 2px 3px #0003}
+.accent-button:hover{filter:brightness(1.06)}.kitbox select{max-width:190px;text-overflow:ellipsis}
+.inspector{margin:22px 0 0;display:grid;grid-template-columns:minmax(138px,1.25fr) 1fr 1fr auto auto;align-items:center;gap:21px}
+.inspector h2{font-size:15px;margin-bottom:7px}.editname select{width:100%}
+.strip-control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px;font-size:14px}
+.strip-control output{font:12px var(--mono);color:#c5dfc5}.strip-control input{grid-column:1/-1;width:100%;margin:0;accent-color:var(--mint)}
+.flip{font-size:13px;gap:6px}.pad.selected:before{border:1px solid #fff9}.pad.selected .pilot{opacity:.86}
+#sampleEditor{width:min(780px,95vw);max-height:92vh;padding:22px;background:linear-gradient(135deg,#27292a,#181a1b);box-shadow:0 24px 90px #000a}
+#sampleEditor::backdrop{background:#080a0cbb}
+#sampleEditor .modulehead h2{font-size:24px;letter-spacing:-1px}
+#closeEditor{margin-left:auto}.fileline{margin:20px 0 10px;flex-wrap:wrap}.fileline strong{overflow-wrap:anywhere;font-size:14px}
+.fileline span{font:12px var(--mono);color:#b3bbb7}#replaceTrack{margin-left:auto}
+.wavebox{border:1px solid #434843;border-radius:8px;overflow:hidden}.wavebox canvas{width:100%;height:100px;touch-action:none;display:block;cursor:crosshair}
+.region-controls{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;align-items:end;gap:10px;margin:12px 0 18px}
+.region-controls label{font-size:12px;color:#bec2be}.region-controls input,.region-controls select{display:block;margin-top:5px;width:100%;min-width:0;height:34px;color:#e7e9e4;border:1px solid #424544;border-radius:5px;background-color:#222525;padding-left:8px}
+.region-controls .quiet{height:34px}.stemhead{border-top:1px solid var(--edge);padding-top:15px}.stemhead h3{margin:0 auto 0 0;font-size:16px}
+#sampleEditor .editor-copy{margin:8px 0 12px;font-size:13px;line-height:1.4}
+.slice-lane{display:grid;grid-template-columns:minmax(65px,.82fr) repeat(4,1fr);align-items:center;gap:6px;margin:5px 0}.slice-lane b{font-size:13px;color:var(--lane)}
+.slice-key{border:1px solid color-mix(in srgb,var(--lane) 48%,#202323);border-radius:4px;background:color-mix(in srgb,var(--lane) 19%,#1b1e1e);color:var(--lane);font:600 13px var(--mono);padding:8px 4px}
+.slice-key:hover,.slice-key:active{background:var(--lane);color:#171b1a}
+.editor-footer{justify-content:space-between;border-top:1px solid var(--edge);margin-top:14px;padding-top:13px}.editor-footer span{color:#bfcbc3;font-size:13px}.editor-footer button{white-space:nowrap}
+@media(max-width:760px){.inspector{grid-template-columns:1fr 1fr 1fr;gap:10px}.studio-tools{gap:5px}.fileline{gap:6px}}
+@media(max-width:640px){.titlebar{flex-wrap:wrap}.studio-tools{justify-content:flex-start}.kitbox select{max-width:135px}.accent-button{padding:7px 10px}.inspector{grid-template-columns:1fr 1fr}.editname{grid-column:1/-1;display:flex;align-items:center;gap:12px}.editname h2{white-space:nowrap;margin:0}.strip-control{font-size:13px}.inspector .quiet{justify-self:end}#sampleEditor{padding:13px}.region-controls{grid-template-columns:1fr 1fr}.editor-footer{align-items:flex-start}.slice-lane{gap:4px}.wavebox canvas{height:72px}}
+</style>
 </head>
 <body>
-
-    <!-- =========================================================================
-         ASSET PIPELINE LOADING OVERLAY
-         ========================================================================= -->
-    <div id="asset-loader" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-6 transition-opacity duration-500">
-        <div class="w-16 h-16 rounded-2xl border-2 border-cyan-400/50 flex items-center justify-center mb-5 shadow-[0_0_30px_rgba(56,189,248,0.4)]">
-            <div class="w-8 h-8 rounded-full border-t-2 border-r-2 border-cyan-400 animate-spin"></div>
-        </div>
-        <div class="font-tac text-xl sm:text-3xl font-black tracking-widest text-white uppercase text-center">
-            NEXUS // <span class="text-cyan-400">DUAL CORE ENGINE</span>
-        </div>
-        <div id="loader-status" class="font-mono-tech text-xs sm:text-sm text-slate-400 mt-2 mb-6 text-center">
-            Initializing WebGL2 PBR Shaders & Fetching CC0 GLTF 3D Models...
-        </div>
-        <div class="w-72 sm:w-96 h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
-            <div id="loader-bar" class="h-full bg-gradient-to-r from-amber-500 via-cyan-400 to-emerald-400 transition-all duration-300" style="width: 8%"></div>
-        </div>
-    </div>
-
-    <!-- 3D WEBGL VIEWPORT -->
-    <div id="webgl-container"></div>
-
-    <!-- SCREEN DAMAGE / NITRO / OVERHEAT FLASH -->
-    <div id="screen-fx"></div>
-
-    <!-- STAR WARS E-11 OPTICAL SCOPE RETICLE OVERLAY (Active on Right-Click ADS) -->
-    <div id="blaster-scope-overlay">
-        <div class="relative w-[360px] h-[360px] rounded-full border-2 border-emerald-400/70 flex items-center justify-center shadow-[0_0_50px_rgba(16,185,129,0.3)_inset]">
-            <div class="absolute inset-6 rounded-full border border-emerald-400/30"></div>
-            <div class="w-full h-[1px] bg-emerald-400/40"></div>
-            <div class="h-full w-[1px] bg-emerald-400/40 absolute"></div>
-            <div class="w-12 h-12 rounded-full border border-rose-500/80 flex items-center justify-center">
-                <div class="w-1.5 h-1.5 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></div>
-            </div>
-            <div class="absolute bottom-9 font-mono-tech text-[11px] text-emerald-300 tracking-widest">
-                MACRO-OPTIC 3.2X // TIBANNA TARGETING
-            </div>
-        </div>
-    </div>
-
-    <!-- =========================================================================
-         GLOBAL TOP TELEMETRY & NAVIGATION BAR
-         ========================================================================= -->
-    <header class="fixed top-0 left-0 right-0 z-40 px-4 sm:px-8 py-3.5 flex items-center justify-between pointer-events-none">
-        <div class="flex items-center gap-3 pointer-events-auto">
-            <button id="back-to-hub-btn" class="hidden items-center gap-2 px-4 py-2 rounded-xl nexus-glass border border-rose-500/50 text-rose-300 hover:bg-rose-500/20 hover:text-white font-tac text-xs sm:text-sm font-bold tracking-wider transition cursor-pointer">
-                <span>◄ EXIT TO GARAGE / ARMORY [ESC]</span>
-            </button>
-
-            <div class="nexus-glass px-4 py-2 rounded-xl flex items-center gap-3">
-                <div class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_10px_#38bdf8]"></div>
-                <div>
-                    <span class="font-tac font-black text-sm sm:text-base tracking-widest text-white">NEXUS // DUAL CORE</span>
-                    <span id="asset-status-pill" class="hidden md:inline font-mono-tech text-xs text-cyan-400 ml-2">GLTF 2.0 + PBR</span>
-                </div>
-            </div>
-        </div>
-
-        <div id="active-module-banner" class="hidden nexus-glass px-5 py-1.5 rounded-full border border-cyan-400/40 font-tac text-xs sm:text-sm tracking-widest text-cyan-300 uppercase">
-            SIMULATION ACTIVE
-        </div>
-
-        <div class="flex items-center gap-2.5 pointer-events-auto">
-            <div class="hidden sm:flex nexus-glass px-4 py-1.5 rounded-xl items-center gap-2">
-                <span class="font-mono-tech text-xs text-slate-400">COMBINED RATING:</span>
-                <span id="global-rating" class="font-tac text-sm font-bold text-amber-400">0</span>
-            </div>
-
-            <button id="audio-btn" class="px-3.5 py-2 rounded-xl nexus-glass text-cyan-300 hover:text-white border border-cyan-400/30 font-mono-tech text-xs tracking-wider cursor-pointer">
-                SYNTH AUDIO: ON
-            </button>
-        </div>
-    </header>
-
-    <!-- =========================================================================
-         3D INTERACTIVE GARAGE & ARMORY HUB DASHBOARD (2 HYPER-FOCUSED GAMES)
-         ========================================================================= -->
-    <main id="hub-overlay" class="fixed inset-0 z-30 overflow-y-auto pt-20 pb-8 px-4 sm:px-8 flex flex-col justify-between">
-        <div class="max-w-6xl w-full mx-auto my-auto">
-            <!-- Header -->
-            <div class="text-center mb-6">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 font-mono-tech text-xs uppercase tracking-widest mb-2">
-                    <span>100% DEDICATED DUAL-ENGINE ARCHITECTURE</span>
-                    <span>•</span>
-                    <span>CC0 GLTF + MULTI-MESH PBR</span>
-                </div>
-                <h1 class="font-tac text-2xl sm:text-4xl md:text-5xl font-black tracking-wider text-white uppercase">
-                    WANGAN <span class="text-amber-400">OVERDRIVE</span> &amp; IMPERIAL <span class="text-cyan-400">BREACH</span>
-                </h1>
-                <a href="./pulsefield/" class="inline-flex items-center mt-3 px-4 py-2 rounded-xl nexus-glass border border-amber-400/50 text-amber-300 hover:text-white font-mono-tech text-sm tracking-wide">Launch Pulsefield Beat Studio</a>
-            </div>
-
-            <!-- 2-Column Showcase Cards -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-                <!-- CARD 1: APEX DRIFT: WANGAN OVERDRIVE -->
-                <div class="dual-card nexus-glass rounded-2xl p-6 flex flex-col justify-between border-t-4 border-t-amber-500 hover:border-amber-400">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="px-3 py-1 rounded-md bg-amber-500/20 border border-amber-400/40 font-mono-tech text-xs text-amber-300 uppercase">
-                                CORE 01 // SIM-CADE HIGHWAY RACING
-                            </span>
-                            <span class="font-mono-tech text-xs text-slate-300">RECORD: <strong id="best-drift" class="text-amber-400">0</strong></span>
-                        </div>
-
-                        <h2 class="font-tac text-2xl sm:text-3xl font-black text-white tracking-wide mb-2">
-                            APEX DRIFT: WANGAN OVERDRIVE
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
-                            100% custom procedural supercars, permanent slip-angle drift physics on all steering, illuminated 3-lane highway with lane-shifting oncoming traffic, collectible N2O canisters on the asphalt, and strict <strong class="text-rose-400">ONE-HIT ELIMINATION</strong> rules.
-                        </p>
-
-                        <!-- Interactive 3-Car Spec Selector -->
-                        <div class="mb-4">
-                            <div class="font-mono-tech text-xs text-amber-300 uppercase mb-2">SELECT CUSTOM PROCEDURAL CHASSIS:</div>
-                            <div class="grid grid-cols-3 gap-2">
-                                <button data-car="0" class="spec-btn active p-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-left transition cursor-pointer">
-                                    <div class="font-tac text-xs font-bold text-white">RX-78 WANGAN</div>
-                                    <div class="font-mono-tech text-[10px] text-amber-300">345 KM/H • BALANCED</div>
-                                </button>
-                                <button data-car="1" class="spec-btn p-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-left transition cursor-pointer">
-                                    <div class="font-tac text-xs font-bold text-white">VALKYRIE GT-R</div>
-                                    <div class="font-mono-tech text-[10px] text-cyan-300">365 KM/H • RAZOR GRIP</div>
-                                </button>
-                                <button data-car="2" class="spec-btn p-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-left transition cursor-pointer">
-                                    <div class="font-tac text-xs font-bold text-white">NIGHTSHADE V12</div>
-                                    <div class="font-mono-tech text-[10px] text-rose-400">380 KM/H • ULTRA N2O</div>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Controls Box -->
-                        <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 font-mono-tech text-xs text-slate-300 space-y-1 mb-5">
-                            <div class="flex justify-between"><span class="text-amber-400">DRIFT STEER / THROTTLE:</span> <span>W / S / A / D or Arrow Keys</span></div>
-                            <div class="flex justify-between"><span class="text-cyan-400">TWIN-TURBO N2O BOOST:</span> <span>Hold [SHIFT] (Collect Road N2O Tanks!)</span></div>
-                            <div class="flex justify-between"><span class="text-rose-400">3-LANE SUDDEN DEATH:</span> <span>Shifting Oncoming Traffic • 1 Hit = OUT!</span></div>
-                        </div>
-                    </div>
-
-                    <button id="launch-drift-btn" class="w-full py-3.5 rounded-xl font-tac text-sm font-black tracking-widest uppercase bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 hover:from-amber-400 hover:to-orange-500 shadow-[0_0_25px_rgba(245,158,11,0.4)] transition cursor-pointer">
-                        IGNITE WANGAN OVERDRIVE →
-                    </button>
-                </div>
-
-                <!-- CARD 2: IMPERIAL BREACH // BLASTER COMMAND -->
-                <div class="dual-card nexus-glass rounded-2xl p-6 flex flex-col justify-between border-t-4 border-t-cyan-400 hover:border-cyan-300">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="px-3 py-1 rounded-md bg-cyan-500/20 border border-cyan-400/40 font-mono-tech text-xs text-cyan-300 uppercase">
-                                CORE 02 // STAR WARS TACTICAL BLASTER FPS
-                            </span>
-                            <span class="font-mono-tech text-xs text-slate-300">RECORD: <strong id="best-fps" class="text-cyan-400">0</strong></span>
-                        </div>
-
-                        <h2 class="font-tac text-2xl sm:text-3xl font-black text-white tracking-wide mb-2">
-                            IMPERIAL BREACH: BLASTER COMMAND
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
-                            Wield a 28-part E-11 / DL-44 Tibanna gas blaster inside an Imperial Orbital Detention Hangar. Fight articulated BX-Series &amp; Imperial Security Humanoid Droids that strafe, take cover, and fire physical laser bolts.
-                        </p>
-
-                        <!-- 3 Blaster Modes Preview -->
-                        <div class="grid grid-cols-3 gap-2 mb-4">
-                            <div class="p-2.5 rounded-xl bg-slate-900/90 border border-rose-500/40">
-                                <div class="font-tac text-xs font-bold text-rose-400">[1] E-11 RIFLE</div>
-                                <div class="font-mono-tech text-[10px] text-slate-300">RAPID TIBANNA</div>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-slate-900/90 border border-amber-500/40">
-                                <div class="font-tac text-xs font-bold text-amber-400">[2] DL-44 HEAVY</div>
-                                <div class="font-mono-tech text-[10px] text-slate-300">OVERCHARGED BOLT</div>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-slate-900/90 border border-cyan-500/40">
-                                <div class="font-tac text-xs font-bold text-cyan-300">[3] SX-21 ION</div>
-                                <div class="font-mono-tech text-[10px] text-slate-300">5-BOLT SCATTER</div>
-                            </div>
-                        </div>
-
-                        <!-- Controls Box -->
-                        <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 font-mono-tech text-xs text-slate-300 space-y-1 mb-5">
-                            <div class="flex justify-between"><span class="text-cyan-400">MOVE / CROUCH COVER / JUMP:</span> <span>WASD + [C/CTRL] Crouch + [SPACE]</span></div>
-                            <div class="flex justify-between"><span class="text-cyan-400">OPTICAL MACRO-SCOPE (ADS):</span> <span>Hold [RIGHT MOUSE BUTTON]</span></div>
-                            <div class="flex justify-between"><span class="text-cyan-400">ACTIVE TIBANNA COOLING FLUSH:</span> <span>Press [R] Before 100% Overheat</span></div>
-                        </div>
-                    </div>
-
-                    <button id="launch-fps-btn" class="w-full py-3.5 rounded-xl font-tac text-sm font-black tracking-widest uppercase bg-gradient-to-r from-cyan-400 to-blue-600 text-slate-950 hover:from-cyan-300 hover:to-blue-500 shadow-[0_0_25px_rgba(56,189,248,0.4)] transition cursor-pointer">
-                        DEPLOY TO IMPERIAL HANGAR →
-                    </button>
-                </div>
-
-            </div>
-        </div>
-    </main>
-
-    <!-- =========================================================================
-         HUD 1: APEX DRIFT: WANGAN OVERDRIVE
-         ========================================================================= -->
-    <section id="hud-drift" class="hidden fixed inset-0 pointer-events-none z-20 p-5 sm:p-8 flex flex-col justify-between pt-20">
-        <!-- Top Row: Score, Police Heat & Chassis Integrity -->
-        <div class="flex flex-wrap justify-between items-start gap-4">
-            <div class="nexus-glass rounded-2xl px-5 py-3 border-l-4 border-l-amber-400">
-                <div class="font-mono-tech text-xs text-amber-300">WANGAN TELEMETRY SCORE</div>
-                <div id="drift-score" class="font-tac text-3xl sm:text-4xl font-black text-white">000000</div>
-                <div id="drift-multiplier" class="font-mono-tech text-xs text-emerald-400 mt-0.5">CLEAN RUN // 1.0x</div>
-            </div>
-
-            <!-- Dynamic Event Callout (Oncoming Lane / Drift / Police Pursuit) -->
-            <div id="drift-callout" class="opacity-0 transition-opacity duration-200 nexus-glass px-5 py-2 rounded-xl border border-amber-400 font-tac text-xs sm:text-sm text-amber-300 tracking-widest uppercase">
-                CLOSE SHAVE +500!
-            </div>
-
-            <div class="nexus-glass rounded-2xl px-5 py-3 text-right min-w-[240px]">
-                <div class="flex items-center justify-between font-mono-tech text-xs mb-1">
-                    <span class="text-rose-400">NEAR MISS STREAK:</span>
-                    <span id="drift-heat-stars" class="text-amber-400 tracking-widest">☆☆☆☆☆</span>
-                </div>
-                <div class="flex items-center justify-between font-mono-tech text-xs text-rose-300 mb-1">
-                    <span>SUDDEN DEATH MODE</span>
-                    <span id="drift-hull-pct" class="font-bold text-rose-400">1 HIT = OUT</span>
-                </div>
-                <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-rose-500/50">
-                    <div id="drift-hull-bar" class="h-full bg-gradient-to-r from-rose-600 via-amber-400 to-emerald-400 transition-all" style="width: 100%"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Bottom Row: N2O Boost & Sim-Cade 6-Speed Tachometer Cluster -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-4">
-            <div class="nexus-glass rounded-2xl p-4 w-full sm:w-80">
-                <div class="flex justify-between font-mono-tech text-xs text-cyan-300 mb-1">
-                    <span>TWIN-TURBO N2O [SHIFT]</span>
-                    <span id="drift-n2o-txt">50%</span>
-                </div>
-                <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/40 mb-2">
-                    <div id="drift-n2o-bar" class="h-full bg-gradient-to-r from-cyan-400 to-fuchsia-500 transition-all" style="width: 50%"></div>
-                </div>
-                <div class="flex justify-between font-mono-tech text-[11px] text-slate-400">
-                    <span>COLLECT CYAN N2O TANKS</span>
-                    <span id="drift-slip-status" class="text-amber-300">DRIFT SPEC: ACTIVE</span>
-                </div>
-            </div>
-
-            <!-- Digital Tachometer, Gear Indicator & Speedometer -->
-            <div class="nexus-glass rounded-2xl px-6 py-4 min-w-[290px] border-r-4 border-r-amber-400">
-                <div class="flex items-center justify-between gap-4 mb-2">
-                    <div class="flex items-center gap-2">
-                        <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center font-tac text-2xl font-black text-amber-300" id="drift-gear">
-                            3
-                        </div>
-                        <div>
-                            <div class="font-mono-tech text-[10px] text-slate-400">SEQUENTIAL</div>
-                            <div id="drift-rpm-txt" class="font-mono-tech text-xs text-white">5,400 RPM</div>
-                        </div>
-                    </div>
-                    <div class="text-right">
-                        <span id="drift-speed" class="font-tac text-4xl sm:text-5xl font-black text-white">185</span>
-                        <span class="font-mono-tech text-xs text-amber-400 ml-1">KM/H</span>
-                    </div>
-                </div>
-                <!-- RPM Redline Bar -->
-                <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
-                    <div id="drift-rpm-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-75" style="width: 65%"></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- =========================================================================
-         HUD 2: IMPERIAL BREACH // BLASTER COMMAND (STAR WARS FPS)
-         ========================================================================= -->
-    <section id="hud-fps" class="hidden fixed inset-0 pointer-events-none z-20 p-5 sm:p-8 flex flex-col justify-between pt-20">
-        <!-- Dynamic Blaster Reticle & Critical Hitmarker -->
-        <div class="fixed inset-0 flex items-center justify-center pointer-events-none">
-            <div id="fps-reticle" class="relative w-8 h-8 flex items-center justify-center">
-                <div class="w-1.5 h-1.5 rounded-full bg-rose-400 shadow-[0_0_8px_#f43f5e]"></div>
-                <div class="absolute w-2.5 h-[2px] bg-cyan-300/85 -left-2"></div>
-                <div class="absolute w-2.5 h-[2px] bg-cyan-300/85 -right-2"></div>
-                <div class="absolute h-2.5 w-[2px] bg-cyan-300/85 -top-2"></div>
-                <div class="absolute h-2.5 w-[2px] bg-cyan-300/85 -bottom-2"></div>
-            </div>
-            <div id="fps-hitmarker" class="absolute w-7 h-7 opacity-0 transition-opacity duration-75">
-                <svg viewBox="0 0 24 24" class="w-full h-full stroke-current text-amber-400" stroke-width="2.5" fill="none">
-                    <line x1="4" y1="4" x2="9" y2="9"/><line x1="20" y1="4" x2="15" y2="9"/>
-                    <line x1="4" y1="20" x2="9" y2="15"/><line x1="20" y1="20" x2="15" y2="15"/>
-                </svg>
-            </div>
-        </div>
-
-        <!-- Top Row -->
-        <div class="flex flex-wrap justify-between items-start gap-4">
-            <div class="nexus-glass rounded-2xl px-5 py-3 border-l-4 border-l-cyan-400">
-                <div class="font-mono-tech text-xs text-cyan-300">IMPERIAL HANGAR TELEMETRY</div>
-                <div id="fps-score" class="font-tac text-3xl sm:text-4xl font-black text-white">000000</div>
-                <div id="fps-wave" class="font-mono-tech text-xs text-amber-300 mt-0.5">WAVE 1 // BX-DROIDS REMAINING: 6</div>
-            </div>
-
-            <div id="fps-lock-banner" class="nexus-glass px-4 py-2 rounded-xl border border-cyan-400/50 font-mono-tech text-xs text-cyan-200">
-                CLICK VIEWPORT TO LOCK BLASTER AIM • [RMB] OPTICAL SCOPE • [C] CROUCH
-            </div>
-        </div>
-
-        <!-- Bottom Row: Deflector Shield / Armor & Tibanna Blaster Heat -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-4">
-            <div class="nexus-glass rounded-2xl p-4 w-full sm:w-80">
-                <div class="flex justify-between font-mono-tech text-xs text-cyan-300 mb-1">
-                    <span>RAY DEFLECTOR SHIELD</span>
-                    <span id="fps-shield-txt">100%</span>
-                </div>
-                <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden mb-2.5">
-                    <div id="fps-shield-bar" class="h-full bg-cyan-400 transition-all" style="width: 100%"></div>
-                </div>
-                <div class="flex justify-between font-mono-tech text-xs text-emerald-400 mb-1">
-                    <span>PLASTEEL TROOPER ARMOR</span>
-                    <span id="fps-armor-txt">100%</span>
-                </div>
-                <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden">
-                    <div id="fps-armor-bar" class="h-full bg-emerald-400 transition-all" style="width: 100%"></div>
-                </div>
-            </div>
-
-            <!-- Blaster Heat & Firing Mode Selector -->
-            <div class="nexus-glass rounded-2xl p-4 w-full sm:w-96 text-right border-r-4 border-r-rose-500">
-                <div class="flex items-center justify-between mb-1">
-                    <span id="fps-heat-status" class="font-mono-tech text-xs text-emerald-400">TIBANNA CHAMBER: NOMINAL</span>
-                    <span id="fps-blaster-title" class="font-tac text-sm font-bold text-rose-400">E-11 PLASMA RIFLE</span>
-                </div>
-
-                <!-- Blaster Heat Bar -->
-                <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700 my-2">
-                    <div id="fps-heat-bar" class="h-full bg-gradient-to-r from-cyan-400 via-amber-400 to-rose-600 transition-all duration-75" style="width: 0%"></div>
-                </div>
-
-                <div class="flex items-center justify-between font-mono-tech text-[11px] text-slate-400 mb-2">
-                    <span>PRESS [R] ACTIVE COOLING FLUSH</span>
-                    <span id="fps-heat-pct">HEAT: 0%</span>
-                </div>
-
-                <div class="grid grid-cols-3 gap-1.5 font-mono-tech text-[11px] text-center">
-                    <div id="fps-mode-0" class="py-1 rounded bg-rose-500/30 border border-rose-400 text-white font-bold">[1] E-11 RIFLE</div>
-                    <div id="fps-mode-1" class="py-1 rounded bg-slate-900 border border-slate-700 text-slate-400">[2] DL-44 HEAVY</div>
-                    <div id="fps-mode-2" class="py-1 rounded bg-slate-900 border border-slate-700 text-slate-400">[3] SX-21 ION</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- =========================================================================
-         MISSION TERMINATED / PAUSE MODAL
-         ========================================================================= -->
-    <div id="gameover-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="nexus-glass max-w-md w-full rounded-2xl p-7 border border-cyan-400/50 text-center">
-            <div class="inline-block px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 font-mono-tech text-xs text-rose-300 uppercase mb-2">
-                TELEMETRY RECORDED
-            </div>
-            <h2 id="modal-title" class="font-tac text-2xl sm:text-3xl font-black text-white uppercase mb-1">
-                SIMULATION ENDED
-            </h2>
-            <p id="modal-reason" class="font-mono-tech text-xs text-slate-400 mb-5">
-                HULL INTEGRITY DEPLETED
-            </p>
-
-            <div class="grid grid-cols-2 gap-3 mb-6 p-4 rounded-xl bg-slate-900/90 border border-slate-800">
-                <div>
-                    <div class="font-mono-tech text-xs text-slate-400">FINAL SCORE</div>
-                    <div id="modal-score" class="font-tac text-2xl font-black text-cyan-400 mt-1">0</div>
-                </div>
-                <div class="border-l border-slate-800">
-                    <div class="font-mono-tech text-xs text-slate-400">PERSONAL RECORD</div>
-                    <div id="modal-best" class="font-tac text-2xl font-black text-amber-400 mt-1">0</div>
-                </div>
-            </div>
-
-            <div class="flex flex-col sm:flex-row gap-3">
-                <button id="modal-retry-btn" class="flex-1 py-3.5 rounded-xl font-tac text-xs font-black tracking-widest uppercase bg-gradient-to-r from-cyan-400 to-blue-600 text-slate-950 cursor-pointer">
-                    REDEPLOY MODULE
-                </button>
-                <button id="modal-hub-btn" class="flex-1 py-3.5 rounded-xl font-tac text-xs font-bold tracking-widest uppercase bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 cursor-pointer">
-                    GARAGE / ARMORY
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- =========================================================================
-         MAIN ES MODULE APPLICATION SCRIPT
-         ========================================================================= -->
-    <script type="module">
-        import * as THREE from 'three';
-        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-        import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-        import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-        import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-
-        /* =====================================================================
-           1. PROCEDURAL WEB AUDIO SYNTHESIZER (TURBO, TIRE SCREECH & BLASTER)
-           ===================================================================== */
-        class SoundSynthesizer {
-            constructor() {
-                this.ctx = null;
-                this.enabled = true;
-            }
-            init() {
-                if (!this.ctx) {
-                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-                }
-                if (this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
-            }
-            playGearShiftBlowoff() {
-                if (!this.enabled) return;
-                this.init();
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(1450, now);
-                osc.frequency.exponentialRampToValueAtTime(260, now + 0.14);
-                gain.gain.setValueAtTime(0.08, now);
-                gain.gain.linearRampToValueAtTime(0.005, now + 0.14);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.14);
-            }
-            playTireScreech() {
-                if (!this.enabled) return;
-                this.init();
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(680 + Math.random() * 140, now);
-                osc.frequency.linearRampToValueAtTime(510, now + 0.08);
-                gain.gain.setValueAtTime(0.035, now);
-                gain.gain.linearRampToValueAtTime(0.002, now + 0.08);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.08);
-            }
-            playCrash() {
-                if (!this.enabled) return;
-                this.init();
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(125, now);
-                osc.frequency.exponentialRampToValueAtTime(24, now + 0.38);
-                gain.gain.setValueAtTime(0.32, now);
-                gain.gain.linearRampToValueAtTime(0.01, now + 0.38);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.38);
-            }
-            playStarWarsBlaster(modeIdx = 0) {
-                if (!this.enabled) return;
-                this.init();
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sawtooth';
-                const startFreq = modeIdx === 1 ? 820 : (modeIdx === 2 ? 1200 : 980);
-                osc.frequency.setValueAtTime(startFreq, now);
-                osc.frequency.exponentialRampToValueAtTime(135, now + 0.14);
-                gain.gain.setValueAtTime(0.18, now);
-                gain.gain.linearRampToValueAtTime(0.005, now + 0.14);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.14);
-            }
-            playDroidBlaster() {
-                if (!this.enabled) return;
-                this.init();
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(620, now);
-                osc.frequency.exponentialRampToValueAtTime(140, now + 0.12);
-                gain.gain.setValueAtTime(0.09, now);
-                gain.gain.linearRampToValueAtTime(0.005, now + 0.12);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.12);
-            }
-            playCoolingVent() {
-                if (!this.enabled) return;
-                this.init();
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(520, now);
-                osc.frequency.exponentialRampToValueAtTime(190, now + 0.25);
-                gain.gain.setValueAtTime(0.14, now);
-                gain.gain.linearRampToValueAtTime(0.005, now + 0.25);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.25);
-            }
-            playNitroPickup() {
-                if (!this.enabled) return;
-                this.init();
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(520, now);
-                osc.frequency.exponentialRampToValueAtTime(1280, now + 0.22);
-                gain.gain.setValueAtTime(0.18, now);
-                gain.gain.linearRampToValueAtTime(0.005, now + 0.22);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.22);
-            }
-        }
-        const sfx = new SoundSynthesizer();
-
-        /* =====================================================================
-           2. PROCEDURAL NORMAL, ASPHALT, BARRIER, CARBON & SKYLINE TEXTURES
-           ===================================================================== */
-        function generatePBRTextures() {
-            // 1. Micro-grain normal map for asphalt & brushed durasteel
-            const nCanvas = document.createElement('canvas');
-            nCanvas.width = nCanvas.height = 512;
-            const nCtx = nCanvas.getContext('2d');
-            nCtx.fillStyle = '#8080ff';
-            nCtx.fillRect(0, 0, 512, 512);
-            for (let i = 0; i < 42000; i++) {
-                const x = Math.random() * 512;
-                const y = Math.random() * 512;
-                const v = 108 + Math.random() * 38;
-                nCtx.fillStyle = `rgb(${v},${v},255)`;
-                nCtx.fillRect(x, y, 2, 2);
-            }
-            const normalMap = new THREE.CanvasTexture(nCanvas);
-            normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping;
-            normalMap.repeat.set(8, 30);
-
-            // 2. Detailed 3-Lane Highway Asphalt Diffuse + Roughness Texture (Tire tracks, aggregate & 2 lane dividers)
-            const rCanvas = document.createElement('canvas');
-            rCanvas.width = rCanvas.height = 1024;
-            const rCtx = rCanvas.getContext('2d');
-            rCtx.fillStyle = '#141821';
-            rCtx.fillRect(0, 0, 1024, 1024);
-
-            // Asphalt aggregate speckles
-            for (let i = 0; i < 55000; i++) {
-                const x = Math.random() * 1024;
-                const y = Math.random() * 1024;
-                const lum = 15 + Math.floor(Math.random() * 24);
-                rCtx.fillStyle = `rgb(${lum},${lum + 2},${lum + 6})`;
-                rCtx.fillRect(x, y, 2, 3);
-            }
-
-            // Darker worn tire-polished grooves down the 3 lane centers
-            const laneCentersPx = [204, 512, 820];
-            laneCentersPx.forEach((lx) => {
-                const grad = rCtx.createLinearGradient(lx - 90, 0, lx + 90, 0);
-                grad.addColorStop(0, 'rgba(5, 8, 15, 0)');
-                grad.addColorStop(0.3, 'rgba(5, 8, 15, 0.45)');
-                grad.addColorStop(0.5, 'rgba(25, 33, 48, 0.15)');
-                grad.addColorStop(0.7, 'rgba(5, 8, 15, 0.45)');
-                grad.addColorStop(1, 'rgba(5, 8, 15, 0)');
-                rCtx.fillStyle = grad;
-                rCtx.fillRect(lx - 90, 0, 180, 1024);
-            });
-
-            // Outer emergency shoulder solid lines (White + Red/Amber hazard rumble strips)
-            rCtx.fillStyle = '#e2e8f0';
-            rCtx.fillRect(36, 0, 14, 1024);
-            rCtx.fillRect(974, 0, 14, 1024);
-            for (let y = 0; y < 1024; y += 64) {
-                rCtx.fillStyle = (y / 64) % 2 === 0 ? '#f59e0b' : '#1e293b';
-                rCtx.fillRect(10, y, 22, 64);
-                rCtx.fillRect(992, y, 22, 64);
-            }
-
-            // 2 High-Contrast Dashed Lane Dividers separating the 3 Lanes
-            for (let y = 0; y < 1024; y += 128) {
-                rCtx.fillStyle = '#f59e0b';
-                rCtx.fillRect(352, y + 16, 14, 76);
-                rCtx.fillRect(658, y + 16, 14, 76);
-            }
-
-            const roadMap = new THREE.CanvasTexture(rCanvas);
-            roadMap.wrapS = roadMap.wrapT = THREE.RepeatWrapping;
-            roadMap.repeat.set(1, 20);
-            roadMap.anisotropy = 8;
-
-            // 3. Concrete Jersey Barrier Hazard Texture (Diagonal Black & Amber/White Chevrons + Weathered Concrete)
-            const bCanvas = document.createElement('canvas');
-            bCanvas.width = 512;
-            bCanvas.height = 256;
-            const bCtx = bCanvas.getContext('2d');
-            bCtx.fillStyle = '#334155';
-            bCtx.fillRect(0, 0, 512, 256);
-            for (let i = 0; i < 9000; i++) {
-                const c = 40 + Math.floor(Math.random() * 35);
-                bCtx.fillStyle = `rgb(${c},${c + 4},${c + 10})`;
-                bCtx.fillRect(Math.random() * 512, Math.random() * 256, 3, 2);
-            }
-            bCtx.fillStyle = '#f59e0b';
-            bCtx.fillRect(0, 28, 512, 46);
-            bCtx.fillStyle = '#0f172a';
-            for (let x = -64; x < 576; x += 64) {
-                bCtx.beginPath();
-                bCtx.moveTo(x, 28);
-                bCtx.lineTo(x + 32, 28);
-                bCtx.lineTo(x + 12, 74);
-                bCtx.lineTo(x - 20, 74);
-                bCtx.closePath();
-                bCtx.fill();
-            }
-            const barrierMap = new THREE.CanvasTexture(bCanvas);
-            barrierMap.wrapS = barrierMap.wrapT = THREE.RepeatWrapping;
-            barrierMap.repeat.set(45, 1);
-
-            // 4. Carbon Fiber Weave Texture for Spoilers, Splitters & Diffusers
-            const cCanvas = document.createElement('canvas');
-            cCanvas.width = cCanvas.height = 64;
-            const cCtx = cCanvas.getContext('2d');
-            cCtx.fillStyle = '#090d16';
-            cCtx.fillRect(0, 0, 64, 64);
-            cCtx.fillStyle = '#1e293b';
-            for (let y = 0; y < 64; y += 8) {
-                for (let x = 0; x < 64; x += 8) {
-                    if ((x + y) % 16 === 0) cCtx.fillRect(x, y, 6, 4);
-                    else cCtx.fillRect(x + 2, y + 4, 4, 6);
-                }
-            }
-            const carbonMap = new THREE.CanvasTexture(cCanvas);
-            carbonMap.wrapS = carbonMap.wrapT = THREE.RepeatWrapping;
-            carbonMap.repeat.set(8, 8);
-
-            // 5. Nighttime Cyberpunk City Building Window Façade Texture
-            const wCanvas = document.createElement('canvas');
-            wCanvas.width = 256;
-            wCanvas.height = 512;
-            const wCtx = wCanvas.getContext('2d');
-            wCtx.fillStyle = '#050814';
-            wCtx.fillRect(0, 0, 256, 512);
-            const winPalette = ['#38bdf8', '#f59e0b', '#e2e8f0', '#0284c7', '#1e293b'];
-            for (let wy = 16; wy < 496; wy += 18) {
-                for (let wx = 12; wx < 244; wx += 22) {
-                    if (Math.random() < 0.42) {
-                        wCtx.fillStyle = winPalette[Math.floor(Math.random() * winPalette.length)];
-                        wCtx.fillRect(wx, wy, 14, 10);
-                    }
-                }
-            }
-            const buildingMap = new THREE.CanvasTexture(wCanvas);
-            buildingMap.wrapS = buildingMap.wrapT = THREE.RepeatWrapping;
-
-            // 6. Imperial Hangar Deck Grating Texture
-            const dCanvas = document.createElement('canvas');
-            dCanvas.width = dCanvas.height = 512;
-            const dCtx = dCanvas.getContext('2d');
-            dCtx.fillStyle = '#0f172a';
-            dCtx.fillRect(0, 0, 512, 512);
-            dCtx.strokeStyle = '#1e293b';
-            dCtx.lineWidth = 6;
-            for (let i = 0; i <= 512; i += 64) {
-                dCtx.beginPath(); dCtx.moveTo(i, 0); dCtx.lineTo(i, 512); dCtx.stroke();
-                dCtx.beginPath(); dCtx.moveTo(0, i); dCtx.lineTo(512, i); dCtx.stroke();
-            }
-            const deckMap = new THREE.CanvasTexture(dCanvas);
-            deckMap.wrapS = deckMap.wrapT = THREE.RepeatWrapping;
-            deckMap.repeat.set(20, 20);
-
-            return { normalMap, roadMap, barrierMap, carbonMap, buildingMap, deckMap };
-        }
-        const Textures = generatePBRTextures();
-
-        /* =====================================================================
-           3. CORE THREE.JS RENDERER, POST-PROCESSING & INPUT PIPELINE
-           ===================================================================== */
-        const container = document.getElementById('webgl-container');
-        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.18;
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        container.appendChild(renderer.domElement);
-
-        const pmremGenerator = new THREE.PMREMGenerator(renderer);
-        const envMap = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
-
-        let scene = new THREE.Scene();
-        let camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 650);
-
-        const composer = new EffectComposer(renderer);
-        const renderPass = new RenderPass(scene, camera);
-        const bloomPass = new UnrealBloomPass(
-            new THREE.Vector2(window.innerWidth, window.innerHeight),
-            0.65,
-            0.35,
-            0.82
-        );
-        composer.addPass(renderPass);
-        composer.addPass(bloomPass);
-
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            composer.setSize(window.innerWidth, window.innerHeight);
-        });
-
-        let currentMode = 'hub';
-        let selectedCarSpec = 0;
-        let activeSim = null;
-
-        const BestScores = {
-            drift: parseInt(localStorage.getItem('nexus_dual_drift') || '0', 10),
-            fps: parseInt(localStorage.getItem('nexus_dual_fps') || '0', 10)
-        };
-
-        function refreshHighScoresUI() {
-            document.getElementById('best-drift').textContent = BestScores.drift.toLocaleString();
-            document.getElementById('best-fps').textContent = BestScores.fps.toLocaleString();
-            document.getElementById('global-rating').textContent = (BestScores.drift + BestScores.fps).toLocaleString();
-        }
-        refreshHighScoresUI();
-
-        function flashScreen(colorCss) {
-            const fx = document.getElementById('screen-fx');
-            fx.style.background = colorCss;
-            fx.style.opacity = '1';
-            clearTimeout(fx._timer);
-            fx._timer = setTimeout(() => { fx.style.opacity = '0'; }, 160);
-        }
-
-        const Keys = {};
-        const Mouse = { x: 0, y: 0, dx: 0, dy: 0, left: false, right: false };
-
-        window.addEventListener('keydown', (e) => {
-            Keys[e.code] = true;
-            if (e.code === 'Escape' && currentMode !== 'hub') {
-                switchToHub();
-                return;
-            }
-            if (activeSim && activeSim.onKeyDown) {
-                activeSim.onKeyDown(e.code);
-            }
-        });
-        window.addEventListener('keyup', (e) => { Keys[e.code] = false; });
-        window.addEventListener('mousemove', (e) => {
-            Mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-            Mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
-            Mouse.dx += e.movementX || 0;
-            Mouse.dy += e.movementY || 0;
-        });
-        window.addEventListener('mousedown', (e) => {
-            if (e.button === 0) Mouse.left = true;
-            if (e.button === 2) Mouse.right = true;
-        });
-        window.addEventListener('mouseup', (e) => {
-            if (e.button === 0) Mouse.left = false;
-            if (e.button === 2) Mouse.right = false;
-        });
-        window.addEventListener('contextmenu', (e) => e.preventDefault());
-
-        async function preloadGLTFModels() {
-            const bar = document.getElementById('loader-bar');
-            const status = document.getElementById('loader-status');
-            const loaderEl = document.getElementById('asset-loader');
-
-            status.textContent = 'Compiling Procedural PBR Materials, Carbon Shaders & Blaster Geometry...';
-            bar.style.width = '65%';
-            await new Promise((r) => setTimeout(r, 180));
-            bar.style.width = '100%';
-            status.textContent = 'Dual Core Engine Ready.';
-            setTimeout(() => {
-                loaderEl.style.opacity = '0';
-                setTimeout(() => loaderEl.classList.add('hidden'), 450);
-            }, 180);
-        }
-
-        /* =====================================================================
-           4. PROCEDURAL MULTI-MESH VEHICLE BUILDERS (PLAYER & 5 TRAFFIC TYPES)
-           ===================================================================== */
-        function buildPlayerVehicle(specIdx = 0) {
-            const root = new THREE.Group();
-            const chassis = new THREE.Group();
-            root.add(chassis);
-
-            const palettes = [
-                { body: 0xf59e0b, accent: 0x38bdf8 }, // RX-78 Wangan Amber
-                { body: 0x06b6d4, accent: 0xf43f5e }, // Valkyrie GT-R Cyan
-                { body: 0xe11d48, accent: 0xa855f7 }  // Nightshade V12 Crimson
-            ];
-            const pal = palettes[specIdx] || palettes[0];
-
-            const paintMat = new THREE.MeshPhysicalMaterial({
-                color: pal.body,
-                metalness: 0.78,
-                roughness: 0.16,
-                clearcoat: 1.0,
-                clearcoatRoughness: 0.06
-            });
-            const carbonMat = new THREE.MeshStandardMaterial({
-                map: Textures.carbonMap,
-                roughness: 0.35,
-                metalness: 0.55
-            });
-            const glassMat = new THREE.MeshPhysicalMaterial({
-                color: 0x050811,
-                metalness: 0.9,
-                roughness: 0.05,
-                transparent: true,
-                opacity: 0.88
-            });
-            const tailMat = new THREE.MeshBasicMaterial({ color: 0x990011 });
-            const headMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
-            const n2oMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0 });
-
-            // Main sculpted supercar body + aerodynamic splitter + cabin + GT wing
-            const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.52, 4.35), paintMat);
-            lowerBody.position.y = 0.46;
-            lowerBody.castShadow = true;
-
-            const splitter = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.08, 4.48), carbonMat);
-            splitter.position.y = 0.22;
-
-            const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.46, 2.05), glassMat);
-            cabin.position.set(0, 0.90, -0.15);
-
-            // Rear GT Wing
-            const strutL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.38, 0.28), carbonMat);
-            strutL.position.set(-0.68, 0.88, 1.92);
-            const strutR = strutL.clone();
-            strutR.position.x = 0.68;
-            const wingBlade = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.07, 0.42), carbonMat);
-            wingBlade.position.set(0, 1.08, 1.98);
-
-            // LED Taillight bar & Dual N2O Exhaust Flames
-            const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.14, 0.08), tailMat);
-            tailBar.position.set(0, 0.58, 2.18);
-
-            const headL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.08), headMat);
-            headL.position.set(-0.68, 0.52, -2.18);
-            const headR = headL.clone();
-            headR.position.x = 0.68;
-
-            const flameGeo = new THREE.ConeGeometry(0.16, 1.15, 10);
-            flameGeo.rotateX(Math.PI / 2);
-            const flameL = new THREE.Mesh(flameGeo, n2oMat);
-            flameL.position.set(-0.48, 0.30, 2.65);
-            const flameR = flameL.clone();
-            flameR.position.x = 0.48;
-
-            chassis.add(lowerBody, splitter, cabin, strutL, strutR, wingBlade, tailBar, headL, headR, flameL, flameR);
-
-            // 4 Spinning Alloy Wheels
-            const wheels = [];
-            const tireMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.75 });
-            const rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 });
-            const wheelPositions = [
-                [-0.96, 0.36, -1.35, true],
-                [0.96, 0.36, -1.35, true],
-                [-0.96, 0.36, 1.35, false],
-                [0.96, 0.36, 1.35, false]
-            ];
-            wheelPositions.forEach(([wx, wy, wz, isFront]) => {
-                const wGroup = new THREE.Group();
-                const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.28, 18), tireMat);
-                tire.rotation.z = Math.PI / 2;
-                const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.30, 12), rimMat);
-                rim.rotation.z = Math.PI / 2;
-                wGroup.add(tire, rim);
-                wGroup.position.set(wx, wy, wz);
-                wGroup.userData.isFront = isFront;
-                chassis.add(wGroup);
-                wheels.push(wGroup);
-            });
-
-            return { root, chassis, wheels, tailMat, n2oMat };
-        }
-
-        function buildTrafficVehicle(typeIndex = 0) {
-            const group = new THREE.Group();
-            // Oncoming vehicle faces +Z (toward the player)
-            group.rotation.y = Math.PI;
-
-            const colors = [0x94a3b8, 0x1e293b, 0x3b82f6, 0x10b981, 0xe2e8f0];
-            const paintMat = new THREE.MeshStandardMaterial({
-                color: colors[typeIndex % colors.length],
-                metalness: 0.7,
-                roughness: 0.25
-            });
-            const glassMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.1, metalness: 0.9 });
-
-            let halfWidth = 0.98;
-            let halfLength = 2.25;
-
-            if (typeIndex === 0) {
-                // Heavy Semi-Truck
-                halfWidth = 1.15;
-                halfLength = 3.6;
-                const cab = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.5, 2.4), paintMat);
-                cab.position.set(0, 1.4, -2.0);
-                const trailer = new THREE.Mesh(
-                    new THREE.BoxGeometry(2.35, 2.85, 4.6),
-                    new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5, roughness: 0.4 })
-                );
-                trailer.position.set(0, 1.65, 1.6);
-                group.add(cab, trailer);
-            } else {
-                const body = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.65, 4.3), paintMat);
-                body.position.y = 0.52;
-                const top = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.52, 2.2), glassMat);
-                top.position.set(0, 1.05, 0.1);
-                group.add(body, top);
-
-                if (typeIndex === 1) {
-                    // Police Interceptor Roof Siren Bar
-                    const sirenRed = new THREE.Mesh(
-                        new THREE.BoxGeometry(0.65, 0.14, 0.22),
-                        new THREE.MeshBasicMaterial({ color: 0xff1133 })
-                    );
-                    sirenRed.position.set(-0.34, 1.38, 0.1);
-                    const sirenBlue = new THREE.Mesh(
-                        new THREE.BoxGeometry(0.65, 0.14, 0.22),
-                        new THREE.MeshBasicMaterial({ color: 0x0088ff })
-                    );
-                    sirenBlue.position.set(0.34, 1.38, 0.1);
-                    group.add(sirenRed, sirenBlue);
-                    group.userData.sirenRed = sirenRed;
-                    group.userData.sirenBlue = sirenBlue;
-                }
-            }
-
-            // Bright Oncoming Headlights & Turn-Signal Blinkers
-            const headMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-            const hL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 0.1), headMat);
-            hL.position.set(-0.68, 0.55, -halfLength);
-            const hR = hL.clone();
-            hR.position.x = 0.68;
-
-            const blinkLMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0 });
-            const blinkRMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0 });
-            const bL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.12), blinkLMat);
-            bL.position.set(-halfWidth + 0.15, 0.55, -halfLength - 0.02);
-            const bR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.12), blinkRMat);
-            bR.position.set(halfWidth - 0.15, 0.55, -halfLength - 0.02);
-
-            group.add(hL, hR, bL, bR);
-            group.userData.typeIndex = typeIndex;
-            group.userData.halfWidth = halfWidth;
-            group.userData.halfLength = halfLength;
-            group.userData.blinkLMat = blinkLMat;
-            group.userData.blinkRMat = blinkRMat;
-            return group;
-        }
-
-        /* =====================================================================
-           5. STAR WARS BLASTER VIEWMODEL, HUMANOID DROID & HUB TURNTABLE
-           ===================================================================== */
-        function buildStarWarsBlasterViewmodel() {
-            const blaster = new THREE.Group();
-            const gunSteel = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.9, roughness: 0.22 });
-            const matteBlack = new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.6, roughness: 0.45 });
-            const chamberGlowMat = new THREE.MeshBasicMaterial({ color: 0xff1133 });
-
-            const receiver = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.58, 16), gunSteel);
-            receiver.rotation.x = Math.PI / 2;
-            const shroud = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.36, 16), matteBlack);
-            shroud.rotation.x = Math.PI / 2;
-            shroud.position.z = -0.18;
-
-            // T-Track cooling fins around barrel
-            for (let i = 0; i < 6; i++) {
-                const fin = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.014, 0.34), matteBlack);
-                const ang = (i / 6) * Math.PI * 2;
-                fin.position.set(Math.cos(ang) * 0.058, Math.sin(ang) * 0.058, -0.18);
-                blaster.add(fin);
-            }
-
-            // Glowing Tibanna gas plasma core strip
-            const plasmaCore = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.024, 0.28), chamberGlowMat);
-            plasmaCore.position.set(0.042, 0.02, 0.02);
-
-            // Top Macro-Optic Scope
-            const scopeTube = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.022, 0.26, 14), matteBlack);
-            scopeTube.rotation.x = Math.PI / 2;
-            scopeTube.position.set(0, 0.088, 0.02);
-
-            // Side-mounted Tibanna power cell magazine
-            const mag = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.036, 0.08), gunSteel);
-            mag.position.set(-0.075, 0.01, -0.04);
-
-            blaster.add(receiver, shroud, plasmaCore, scopeTube, mag);
-            return { blaster, chamberGlowMat };
-        }
-
-        function buildHumanoidCombatDroid(waveNum = 1) {
-            const root = new THREE.Group();
-            const armorMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.28 });
-            const jointMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.2 });
-            const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff2244 });
-
-            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.05, 0.48), armorMat);
-            torso.position.y = 1.55;
-            const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.46, 0.44), armorMat);
-            head.position.y = 2.42;
-            const visor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.10, 0.06), eyeMat);
-            visor.position.set(0, 2.44, 0.22);
-
-            const armL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.85, 0.22), jointMat);
-            armL.position.set(-0.56, 1.55, 0.15);
-            armL.rotation.x = -0.45;
-            const armR = armL.clone();
-            armR.position.x = 0.56;
-
-            const legL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.95, 0.26), jointMat);
-            legL.position.set(-0.24, 0.52, 0);
-            const legR = legL.clone();
-            legR.position.x = 0.24;
-
-            root.add(torso, head, visor, armL, armR, legL, legR);
-
-            return {
-                root,
-                legL,
-                legR,
-                hp: 90 + waveNum * 20,
-                phase: Math.random() * Math.PI * 2,
-                strafeDir: Math.random() < 0.5 ? -1 : 1,
-                strafeTimer: 1.2 + Math.random() * 1.5,
-                fireTimer: 0.8 + Math.random() * 1.2
-            };
-        }
-
-        function createHubTurntableScene() {
-            scene = new THREE.Scene();
-            scene.environment = envMap;
-            scene.background = new THREE.Color(0x030712);
-            scene.fog = new THREE.FogExp2(0x030712, 0.025);
-
-            camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 300);
-            camera.position.set(0, 2.35, 6.8);
-            renderPass.scene = scene;
-            renderPass.camera = camera;
-
-            const floor = new THREE.Mesh(
-                new THREE.PlaneGeometry(80, 80),
-                new THREE.MeshStandardMaterial({
-                    map: Textures.deckMap,
-                    normalMap: Textures.normalMap,
-                    roughness: 0.25,
-                    metalness: 0.8
-                })
-            );
-            floor.rotation.x = -Math.PI / 2;
-            scene.add(floor);
-
-            const podium = new THREE.Group();
-            scene.add(podium);
-
-            const ring = new THREE.Mesh(
-                new THREE.TorusGeometry(2.75, 0.04, 16, 64),
-                new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-            );
-            ring.rotation.x = Math.PI / 2;
-            ring.position.y = 0.05;
-            podium.add(ring);
-
-            const showcaseCar = buildPlayerVehicle(selectedCarSpec);
-            podium.add(showcaseCar.root);
-
-            const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
-            keyLight.position.set(8, 14, 10);
-            scene.add(keyLight);
-
-            return {
-                update(dt, elapsed) {
-                    podium.rotation.y = elapsed * 0.45 + Mouse.x * 0.35;
-                    camera.lookAt(0, 0.8, 0);
-                }
-            };
-        }
-
-        /* =====================================================================
-           6. GAME 1: APEX DRIFT: WANGAN OVERDRIVE (3-LANE DRIFT + ROAD NITRO)
-              - 100% Custom Procedural Vehicles (Zero external car GLTFs)
-              - 3-Lane Highway with Movable Lane-Changing Oncoming Traffic
-              - Permanent Handbrake-Style Slip-Angle Drift Physics on Steering
-              - Collectible N2O Nitro Canisters on the Road (Only way to gain N2O)
-           ===================================================================== */
-        function createWanganOverdriveGame(carSpecIdx) {
-            scene = new THREE.Scene();
-            scene.environment = envMap;
-            scene.background = new THREE.Color(0x030611);
-            scene.fog = new THREE.FogExp2(0x030611, 0.0085);
-
-            camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 650);
-            renderPass.scene = scene;
-            renderPass.camera = camera;
-
-            // Ambient & Cool Moonlight Directional Illumination
-            const ambLight = new THREE.AmbientLight(0x1e293b, 1.35);
-            const dirLight = new THREE.DirectionalLight(0x93c5fd, 1.6);
-            dirLight.position.set(25, 60, 30);
-            scene.add(ambLight, dirLight);
-
-            // 1. Textured 3-Lane Wangan Highway Asphalt (16.5m width for 3 spacious lanes)
-            const road = new THREE.Mesh(
-                new THREE.PlaneGeometry(16.5, 600),
-                new THREE.MeshStandardMaterial({
-                    map: Textures.roadMap,
-                    normalMap: Textures.normalMap,
-                    normalScale: new THREE.Vector2(0.45, 0.45),
-                    roughness: 0.24,
-                    metalness: 0.62
-                })
-            );
-            road.rotation.x = -Math.PI / 2;
-            road.position.z = -240;
-            road.receiveShadow = true;
-            scene.add(road);
-
-            // 2. Textured Concrete Jersey Barriers (Left & Right 3-Lane Highway Walls)
-            const barrierMat = new THREE.MeshStandardMaterial({
-                map: Textures.barrierMap,
-                normalMap: Textures.normalMap,
-                roughness: 0.55,
-                metalness: 0.25
-            });
-            const barrierL = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.15, 600), barrierMat);
-            barrierL.position.set(-8.1, 0.57, -240);
-            const barrierR = barrierL.clone();
-            barrierR.position.x = 8.1;
-            scene.add(barrierL, barrierR);
-
-            // 3. Double-Sided Highway Streetlights + Glowing Lamps + Road Light Pools + Skyline Buildings
-            const streetLights = [];
-            const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.88, roughness: 0.25 });
-            const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffb74d });
-            const poolMat = new THREE.MeshBasicMaterial({
-                color: 0xf59e0b,
-                transparent: true,
-                opacity: 0.14,
-                depthWrite: false
-            });
-            const bldgMat = new THREE.MeshStandardMaterial({
-                color: 0x0f172a,
-                map: Textures.buildingMap,
-                roughness: 0.4,
-                metalness: 0.6
-            });
-
-            const numLightRows = 12;
-            const lightSpacing = 32;
-            for (let i = 0; i < numLightRows; i++) {
-                const rowGroup = new THREE.Group();
-                const zPos = 20 - i * lightSpacing;
-                rowGroup.position.z = zPos;
-
-                [-8.4, 8.4].forEach((sideX) => {
-                    const isLeft = sideX < 0;
-                    // Vertical tapered lamppost
-                    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 8.8, 10), poleMat);
-                    pole.position.set(sideX, 4.4, 0);
-                    // Overhanging mast arm reaching over the 3 highway lanes
-                    const arm = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 0.16), poleMat);
-                    arm.position.set(sideX + (isLeft ? 1.6 : -1.6), 8.6, 0);
-                    // Glowing Sodium-Vapor LED Fixture
-                    const housing = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.18, 0.42), poleMat);
-                    housing.position.set(sideX + (isLeft ? 3.0 : -3.0), 8.55, 0);
-                    const bulb = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.34), bulbMat);
-                    bulb.rotation.x = Math.PI / 2;
-                    bulb.position.set(sideX + (isLeft ? 3.0 : -3.0), 8.44, 0);
-
-                    // Warm circular light pool projected onto the wet asphalt below each lamp
-                    const pool = new THREE.Mesh(new THREE.CircleGeometry(4.8, 20), poolMat);
-                    pool.rotation.x = -Math.PI / 2;
-                    pool.position.set(sideX + (isLeft ? 3.2 : -3.2), 0.03, 0);
-
-                    rowGroup.add(pole, arm, housing, bulb, pool);
-                });
-
-                // Add real-time PointLight on nearest clusters for authentic specular sheen on car paint
-                if (i % 3 === 0) {
-                    const ptLight = new THREE.PointLight(0xffa726, 22, 34, 1.6);
-                    ptLight.position.set(0, 8.0, 0);
-                    rowGroup.add(ptLight);
-                }
-
-                // Distant Illuminated Wangan Skyscrapers flanking the highway bridge
-                const hL = 22 + (i % 4) * 14;
-                const bldgL = new THREE.Mesh(new THREE.BoxGeometry(12, hL, 18), bldgMat);
-                bldgL.position.set(-21 - (i % 2) * 6, hL / 2 - 4, 0);
-                const hR = 26 + ((i + 2) % 4) * 12;
-                const bldgR = new THREE.Mesh(new THREE.BoxGeometry(12, hR, 18), bldgMat);
-                bldgR.position.set(21 + (i % 2) * 6, hR / 2 - 4, 0);
-                rowGroup.add(bldgL, bldgR);
-
-                scene.add(rowGroup);
-                streetLights.push(rowGroup);
-            }
-
-            // 4. Vehicle Spec Performance Profiles (Tuned for Permanent Handbrake-Style Drift Handling)
-            const specs = [
-                { topSpeed: 345, accel: 1.02, steerRate: 30, driftDamping: 2.35, n2oDrain: 24 },
-                { topSpeed: 365, accel: 1.12, steerRate: 34, driftDamping: 2.65, n2oDrain: 25 },
-                { topSpeed: 380, accel: 1.20, steerRate: 28, driftDamping: 2.15, n2oDrain: 19 }
-            ];
-            const carStats = specs[carSpecIdx] || specs[0];
-            const playerCar = buildPlayerVehicle(carSpecIdx);
-            // Start in Center Lane (x = 0) of the 3-Lane Highway
-            playerCar.root.position.set(0, 0, 0);
-            scene.add(playerCar.root);
-
-            // 5. Permanent Handbrake-Drift Physics State
-            const laneCenters = [-4.8, 0.0, 4.8];
-            let speedKmh = 155;
-            let gear = 3;
-            let rpm = 4800;
-            const gearMaxSpeeds = [0, 88, 145, 202, 258, 314, carStats.topSpeed];
-            let posX = 0.0;
-            let latVel = 0;
-            let headingAngle = 0;
-            let slipAngle = 0;
-            let pitchAngle = 0;
-            let rollAngle = 0;
-
-            let score = 0;
-            let n2o = 50; // Start with 50% N2O; ONLY refilled by collecting road N2O canisters!
-            let nearMissStreak = 0;
-
-            // Tire Smoke Particle Pool
-            const particles = [];
-            function spawnSmoke(pos, colorHex, scaleVal) {
-                const p = new THREE.Mesh(
-                    new THREE.DodecahedronGeometry(scaleVal, 0),
-                    new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.7 })
-                );
-                p.position.copy(pos);
-                p.userData = { life: 0.42, velY: 1.4 };
-                scene.add(p);
-                particles.push(p);
-            }
-
-            // 6. COLLECTIBLE ROAD N2O NITRO CANISTERS (Only way to replenish N2O!)
-            function buildNitroCanisterMesh() {
-                const group = new THREE.Group();
-                const bottleMat = new THREE.MeshStandardMaterial({
-                    color: 0x06b6d4,
-                    emissive: 0x0284c7,
-                    emissiveIntensity: 0.85,
-                    metalness: 0.8,
-                    roughness: 0.15
-                });
-                const capMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.9, roughness: 0.2 });
-                const glowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-
-                const cylinder = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.15, 16), bottleMat);
-                cylinder.position.y = 0.9;
-                const dome = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 12), capMat);
-                dome.position.y = 1.45;
-                const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.28, 12), glowMat);
-                nozzle.position.y = 1.85;
-
-                // Glowing ground hologram ring around the N2O bottle
-                const holoRing = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.06, 12, 32), glowMat);
-                holoRing.rotation.x = Math.PI / 2;
-                holoRing.position.y = 0.12;
-
-                group.add(cylinder, dome, nozzle, holoRing);
-                group.userData.holoRing = holoRing;
-                return group;
-            }
-
-            // 7. 3-LANE ONCOMING TRAFFIC (With Active Lane-Switching!)
-            const trafficList = [];
-            const numTraffic = 9;
-
-            function pickSafeLane(zTarget, excludeVehicle = null) {
-                const occupied = new Set();
-                for (const other of trafficList) {
-                    if (other === excludeVehicle) continue;
-                    if (Math.abs(other.mesh.position.z - zTarget) < 32) {
-                        occupied.add(other.laneIdx);
-                        if (other.switching) occupied.add(other.prevLaneIdx ?? other.laneIdx);
-                    }
-                }
-                const available = [0, 1, 2].filter((l) => !occupied.has(l));
-                // Always leave at least 1 of the 3 lanes open so the player is never boxed in by an impossible wall
-                if (occupied.size >= 2 && available.length === 1) {
-                    return -1;
-                }
-                const pool = available.length > 0 ? available : [0, 1, 2];
-                return pool[Math.floor(Math.random() * pool.length)];
-            }
-
-            for (let i = 0; i < numTraffic; i++) {
-                const typeIdx = i % 5;
-                const mesh = buildTrafficVehicle(typeIdx);
-                const zStart = -68 - i * 38;
-                const laneIdx = i % 3;
-                mesh.position.set(laneCenters[laneIdx], 0, zStart);
-                scene.add(mesh);
-
-                trafficList.push({
-                    mesh,
-                    laneIdx,
-                    prevLaneIdx: laneIdx,
-                    targetX: laneCenters[laneIdx],
-                    speedKmh: 112 + (i % 4) * 20,
-                    blinkerTimer: 0.9 + (i % 3) * 0.7,
-                    signaling: false,
-                    signalTimer: 0,
-                    nextLaneIdx: laneIdx,
-                    switching: false,
-                    nearMissed: false
-                });
-            }
-
-            // Spawn 4 Collectible N2O Canisters in open lanes along the 3-lane highway
-            const nitroPickups = [];
-            function placeNitroInClearSpot(pickup, minZ = -90, maxZ = -320) {
-                for (let attempt = 0; attempt < 12; attempt++) {
-                    const candidateZ = minZ - Math.random() * Math.abs(maxZ - minZ);
-                    const candidateLane = Math.floor(Math.random() * 3);
-                    const candidateX = laneCenters[candidateLane];
-                    const tooCloseToCar = trafficList.some(
-                        (t) => Math.abs(t.mesh.position.z - candidateZ) < 18 && Math.abs(t.targetX - candidateX) < 2.2
-                    );
-                    if (!tooCloseToCar) {
-                        pickup.laneIdx = candidateLane;
-                        pickup.mesh.position.set(candidateX, 0, candidateZ);
-                        return;
-                    }
-                }
-                pickup.laneIdx = Math.floor(Math.random() * 3);
-                pickup.mesh.position.set(laneCenters[pickup.laneIdx], 0, minZ - 45);
-            }
-
-            for (let i = 0; i < 4; i++) {
-                const mesh = buildNitroCanisterMesh();
-                scene.add(mesh);
-                const pickup = { mesh, laneIdx: i % 3 };
-                placeNitroInClearSpot(pickup, -75 - i * 65, -120 - i * 65);
-                nitroPickups.push(pickup);
-            }
-
-            function showCallout(text) {
-                const el = document.getElementById('drift-callout');
-                el.textContent = text;
-                el.style.opacity = '1';
-                clearTimeout(el._t);
-                el._t = setTimeout(() => (el.style.opacity = '0'), 950);
-            }
-
-            return {
-                update(dt, elapsed) {
-                    const throttle = Keys['KeyW'] || Keys['ArrowUp'];
-                    const brake = Keys['KeyS'] || Keys['ArrowDown'] || Keys['Space'];
-                    const nitroActive = (Keys['ShiftLeft'] || Keys['ShiftRight']) && n2o > 0.5;
-
-                    // 1. Longitudinal Acceleration, Aerodynamic Drag & Braking (NO passive or drift N2O regen!)
-                    const drag = 0.00042 * speedKmh * speedKmh;
-                    playerCar.tailMat.color.setHex(brake ? 0xff0022 : 0x990011);
-
-                    if (nitroActive) {
-                        speedKmh += 98 * carStats.accel * dt;
-                        n2o = Math.max(0, n2o - carStats.n2oDrain * dt);
-                        playerCar.n2oMat.opacity = 0.95;
-                        pitchAngle = THREE.MathUtils.lerp(pitchAngle, -0.045, dt * 8);
-                    } else {
-                        playerCar.n2oMat.opacity = 0;
-                        if (throttle) {
-                            const gearTorque = 1.24 - gear * 0.11;
-                            speedKmh += 64 * gearTorque * carStats.accel * dt;
-                            pitchAngle = THREE.MathUtils.lerp(pitchAngle, -0.025, dt * 6);
-                        } else if (brake) {
-                            speedKmh -= 155 * dt;
-                            pitchAngle = THREE.MathUtils.lerp(pitchAngle, 0.06, dt * 9);
-                        } else {
-                            speedKmh -= 20 * dt;
-                            pitchAngle = THREE.MathUtils.lerp(pitchAngle, 0, dt * 6);
-                        }
-                    }
-
-                    const maxAllowed = nitroActive ? carStats.topSpeed + 32 : carStats.topSpeed;
-                    speedKmh = THREE.MathUtils.clamp(speedKmh - drag * dt, 90, maxAllowed);
-
-                    // 2. 6-Speed Sequential Gearbox & Live RPM Calculation
-                    let newGear = 1;
-                    for (let g = 1; g <= 6; g++) {
-                        if (speedKmh > gearMaxSpeeds[g - 1] + 5) newGear = g;
-                    }
-                    if (newGear !== gear) {
-                        gear = newGear;
-                        sfx.playGearShiftBlowoff();
-                    }
-                    const minSpd = gearMaxSpeeds[gear - 1];
-                    const maxSpd = gearMaxSpeeds[gear];
-                    const ratio = THREE.MathUtils.clamp((speedKmh - minSpd) / (maxSpd - minSpd), 0.18, 0.99);
-                    rpm = Math.floor(2500 + ratio * 6300);
-
-                    // 3. Permanent Handbrake-Style Slip-Angle Drift Steering Physics
-                    // Every lateral steering input slides the rear tail out and glides with handbrake momentum!
-                    const steerInput = (Keys['KeyD'] || Keys['ArrowRight'] ? 1 : 0) - (Keys['KeyA'] || Keys['ArrowLeft'] ? 1 : 0);
-                    const speedFactor = THREE.MathUtils.clamp(speedKmh / 240, 0.68, 1.25);
-
-                    if (steerInput !== 0) {
-                        const accelLat = steerInput * carStats.steerRate * speedFactor;
-                        latVel += accelLat * dt * 3.4;
-                    }
-
-                    // Always use the low handbrake lateral damping so the car slides & drifts smoothly at all times
-                    latVel = THREE.MathUtils.lerp(latVel, 0, Math.min(1, carStats.driftDamping * dt));
-                    latVel = THREE.MathUtils.clamp(latVel, -22, 22);
-
-                    posX += latVel * dt;
-
-                    // 3-Lane Concrete Jersey Barrier Scrape / Bounce
-                    if (posX < -6.65 || posX > 6.65) {
-                        posX = THREE.MathUtils.clamp(posX, -6.65, 6.65);
-                        latVel *= -0.38;
-                        speedKmh = Math.max(95, speedKmh - 40 * dt);
-                        if (Math.random() < 0.35) {
-                            spawnSmoke(new THREE.Vector3(posX, 0.5, 0), 0xf59e0b, 0.22);
-                        }
-                    }
-
-                    // Permanent Handbrake Heading & Tail-Out Slip Angle Calculation
-                    headingAngle = THREE.MathUtils.lerp(headingAngle, -latVel * 0.015, dt * 12);
-                    const targetSlip = -steerInput * 0.44 - latVel * 0.015;
-                    slipAngle = THREE.MathUtils.lerp(slipAngle, targetSlip, dt * 7.5);
-                    rollAngle = THREE.MathUtils.lerp(rollAngle, -latVel * 0.014, dt * 10);
-
-                    playerCar.root.position.x = posX;
-                    playerCar.chassis.rotation.y = headingAngle + slipAngle;
-                    playerCar.chassis.rotation.z = rollAngle;
-                    playerCar.chassis.rotation.x = pitchAngle;
-
-                    // Spin all 4 wheels & visually counter-steer front wheels into the slide
-                    playerCar.wheels.forEach((w) => {
-                        w.rotation.x -= (speedKmh / 3.6) * dt * 0.65;
-                        if (w.userData.isFront) {
-                            w.rotation.y = THREE.MathUtils.lerp(w.rotation.y, -steerInput * 0.42, dt * 15);
-                        }
-                    });
-
-                    // Emit Tire Smoke & Screech whenever sliding sideways (Does NOT add free N2O)
-                    const isDrifting = Math.abs(slipAngle) > 0.12 && speedKmh > 110;
-                    if (isDrifting) {
-                        score += Math.floor(260 * dt);
-                        if (Math.random() < 0.58) {
-                            spawnSmoke(new THREE.Vector3(posX - 0.85, 0.22, 1.85), 0xe2e8f0, 0.30);
-                            spawnSmoke(new THREE.Vector3(posX + 0.85, 0.22, 1.85), 0xe2e8f0, 0.30);
-                        }
-                        if (Math.random() < 0.28) sfx.playTireScreech();
-                    }
-
-                    // 4. Scroll Highway Textures, Barrier Chevrons & Overhead Streetlights
-                    const worldStep = (speedKmh / 3.6) * dt;
-                    const mult = 1.0 + nearMissStreak * 0.25 + (isDrifting ? 0.5 : 0);
-                    score += Math.floor(worldStep * mult * 1.8);
-
-                    Textures.roadMap.offset.y -= worldStep * 0.033;
-                    Textures.normalMap.offset.y -= worldStep * 0.05;
-                    Textures.barrierMap.offset.x += worldStep * 0.075;
-
-                    const totalLightSpan = numLightRows * lightSpacing;
-                    for (const row of streetLights) {
-                        row.position.z += worldStep;
-                        if (row.position.z > 28) {
-                            row.position.z -= totalLightSpan;
-                        }
-                    }
-
-                    // 5. Update Collectible Road N2O Canisters (Only way to refill N2O!)
-                    for (const p of nitroPickups) {
-                        p.mesh.position.z += worldStep;
-                        p.mesh.rotation.y += 3.2 * dt;
-                        p.mesh.userData.holoRing.scale.setScalar(1 + Math.sin(elapsed * 8) * 0.12);
-
-                        const dz = Math.abs(p.mesh.position.z - playerCar.root.position.z);
-                        const dx = Math.abs(p.mesh.position.x - posX);
-                        if (dz < 2.5 && dx < 1.55) {
-                            n2o = Math.min(100, n2o + 35);
-                            score += 500;
-                            sfx.playNitroPickup();
-                            flashScreen('rgba(56, 189, 248, 0.40)');
-                            showCallout('N2O TANK COLLECTED! +35% NITRO');
-                            placeNitroInClearSpot(p, -260, -350);
-                        } else if (p.mesh.position.z > 22) {
-                            placeNitroInClearSpot(p, -260, -350);
-                        }
-                    }
-
-                    // 6. Update 3-Lane Oncoming Traffic with Active Lane-Switching & ONE-HIT ELIMINATION
-                    for (const t of trafficList) {
-                        const closingKmh = speedKmh + t.speedKmh;
-                        t.mesh.position.z += (closingKmh / 3.6) * dt;
-
-                        // Police Cruiser Roof Siren Strobe
-                        if (t.mesh.userData.typeIndex === 1) {
-                            const flash = Math.sin(elapsed * 24) > 0;
-                            t.mesh.userData.sirenRed.material.color.setHex(flash ? 0xff1133 : 0x220008);
-                            t.mesh.userData.sirenBlue.material.color.setHex(!flash ? 0x0088ff : 0x001133);
-                        }
-
-                        // Frequent Oncoming Lane-Change AI across the 3 Lanes
-                        t.blinkerTimer -= dt;
-                        if (t.blinkerTimer <= 0 && !t.signaling && !t.switching && t.mesh.position.z < -45 && t.mesh.position.z > -270) {
-                            const dirs = t.laneIdx === 1 ? [-1, 1] : (t.laneIdx === 0 ? [1] : [-1]);
-                            const chosenDir = dirs[Math.floor(Math.random() * dirs.length)];
-                            const nextLane = t.laneIdx + chosenDir;
-
-                            // Ensure target lane & safety gap are clear before initiating lane change
-                            const conflictCount = trafficList.filter(
-                                (o) => o !== t && Math.abs(o.mesh.position.z - t.mesh.position.z) < 34
-                            ).length;
-                            const laneBlocked = trafficList.some(
-                                (o) => o !== t && (o.laneIdx === nextLane || o.nextLaneIdx === nextLane) && Math.abs(o.mesh.position.z - t.mesh.position.z) < 34
-                            );
-
-                            if (!laneBlocked && conflictCount < 2) {
-                                t.signaling = true;
-                                t.signalTimer = 0.35; // Brief blinker warning before gliding across lanes
-                                t.nextLaneIdx = nextLane;
-                            }
-                            t.blinkerTimer = 1.4 + Math.random() * 2.2;
-                        }
-
-                        if (t.signaling) {
-                            t.signalTimer -= dt;
-                            const movingRight = laneCenters[t.nextLaneIdx] > t.mesh.position.x;
-                            const blinkOn = Math.sin(elapsed * 24) > 0;
-                            t.mesh.userData.blinkLMat.opacity = !movingRight && blinkOn ? 1 : 0;
-                            t.mesh.userData.blinkRMat.opacity = movingRight && blinkOn ? 1 : 0;
-
-                            if (t.signalTimer <= 0) {
-                                t.signaling = false;
-                                t.switching = true;
-                                t.prevLaneIdx = t.laneIdx;
-                                t.laneIdx = t.nextLaneIdx;
-                                t.targetX = laneCenters[t.laneIdx];
-                            }
-                        }
-
-                        if (t.switching) {
-                            const dxLane = t.targetX - t.mesh.position.x;
-                            const movingRight = dxLane > 0;
-                            const blinkOn = Math.sin(elapsed * 24) > 0;
-                            t.mesh.userData.blinkLMat.opacity = !movingRight && blinkOn ? 1 : 0;
-                            t.mesh.userData.blinkRMat.opacity = movingRight && blinkOn ? 1 : 0;
-
-                            // Smoothly steer and yaw the oncoming vehicle into its new lane
-                            t.mesh.position.x = THREE.MathUtils.lerp(t.mesh.position.x, t.targetX, dt * 4.5);
-                            t.mesh.rotation.y = Math.PI + THREE.MathUtils.clamp(dxLane * 0.08, -0.22, 0.22);
-
-                            if (Math.abs(dxLane) < 0.08) {
-                                t.mesh.position.x = t.targetX;
-                                t.mesh.rotation.y = Math.PI;
-                                t.switching = false;
-                                t.prevLaneIdx = t.laneIdx;
-                                t.mesh.userData.blinkLMat.opacity = 0;
-                                t.mesh.userData.blinkRMat.opacity = 0;
-                            }
-                        }
-
-                        // Strict Bounding-Box Collision Check: ONE CRASH = INSTANT GAME OVER
-                        const dz = Math.abs(t.mesh.position.z - playerCar.root.position.z);
-                        const dx = Math.abs(t.mesh.position.x - posX);
-                        const hitZ = t.mesh.userData.halfLength + 1.98;
-                        const hitX = t.mesh.userData.halfWidth + 0.80;
-
-                        if (dz < hitZ && dx < hitX) {
-                            sfx.playCrash();
-                            flashScreen('rgba(239, 68, 68, 0.85)');
-                            document.getElementById('drift-hull-pct').textContent = '0% // WRECKED';
-                            document.getElementById('drift-hull-bar').style.width = '0%';
-                            endSimulation(score, `HEAD-ON COLLISION AT ${Math.round(speedKmh)} KM/H // ONE-HIT ELIMINATION`);
-                            return;
-                        }
-
-                        // High-Speed Oncoming Near-Miss Bonus Detection
-                        if (!t.nearMissed && t.mesh.position.z > 1.8 && dz < hitZ + 2.4 && dx < hitX + 1.45) {
-                            t.nearMissed = true;
-                            nearMissStreak = Math.min(5, nearMissStreak + 1);
-                            const bonus = 400 + nearMissStreak * 150;
-                            score += bonus;
-                            showCallout(`ONCOMING NEAR MISS +${bonus}! (${nearMissStreak}x STREAK)`);
-                        }
-
-                        // Recycle Oncoming Vehicle once it passes behind the camera
-                        if (t.mesh.position.z > 24) {
-                            let newZ = -320 - Math.random() * 65;
-                            let safeLane = pickSafeLane(newZ, t);
-                            if (safeLane === -1) {
-                                newZ -= 38;
-                                safeLane = Math.floor(Math.random() * 3);
-                            }
-                            t.laneIdx = safeLane;
-                            t.prevLaneIdx = safeLane;
-                            t.nextLaneIdx = safeLane;
-                            t.targetX = laneCenters[safeLane];
-                            t.mesh.position.set(t.targetX, 0, newZ);
-                            t.mesh.rotation.y = Math.PI;
-                            t.signaling = false;
-                            t.switching = false;
-                            t.nearMissed = false;
-                            t.blinkerTimer = 0.8 + Math.random() * 1.8;
-                            t.mesh.userData.blinkLMat.opacity = 0;
-                            t.mesh.userData.blinkRMat.opacity = 0;
-                            t.speedKmh = 112 + Math.floor(Math.random() * 4) * 22 + Math.min(60, score * 0.0015);
-                        }
-                    }
-
-                    // 7. Update Tire Smoke Particles
-                    for (let i = particles.length - 1; i >= 0; i--) {
-                        const p = particles[i];
-                        p.userData.life -= dt;
-                        p.position.y += p.userData.velY * dt;
-                        p.position.z += worldStep * 0.45;
-                        p.scale.multiplyScalar(1 + 2.4 * dt);
-                        p.material.opacity = Math.max(0, p.userData.life * 1.6);
-                        if (p.userData.life <= 0) {
-                            scene.remove(p);
-                            particles.splice(i, 1);
-                        }
-                    }
-
-                    // 8. Dynamic Chase Camera with Speed FOV & Lateral Lag
-                    const targetFov = nitroActive ? 82 : 66 + (speedKmh - 130) * 0.045;
-                    camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, dt * 6);
-                    camera.updateProjectionMatrix();
-                    camera.position.x = THREE.MathUtils.lerp(camera.position.x, posX * 0.76, dt * 8);
-                    camera.position.y = THREE.MathUtils.lerp(camera.position.y, nitroActive ? 2.15 : 2.4, dt * 6);
-                    camera.position.z = THREE.MathUtils.lerp(camera.position.z, nitroActive ? 5.5 : 6.5, dt * 6);
-                    camera.lookAt(posX * 0.62, 0.88, -22);
-
-                    // 9. Update HUD Telemetry
-                    document.getElementById('drift-score').textContent = String(score).padStart(6, '0');
-                    document.getElementById('drift-multiplier').textContent = isDrifting
-                        ? `TAIL-OUT DRIFT // ${(mult).toFixed(2)}x MULTIPLIER`
-                        : `3-LANE SUDDEN DEATH // ${(mult).toFixed(2)}x MULTIPLIER`;
-                    document.getElementById('drift-speed').textContent = Math.round(speedKmh);
-                    document.getElementById('drift-gear').textContent = gear;
-                    document.getElementById('drift-rpm-txt').textContent = `${rpm.toLocaleString()} RPM`;
-                    document.getElementById('drift-rpm-bar').style.width = `${(rpm / 8800) * 100}%`;
-                    document.getElementById('drift-n2o-txt').textContent = `${Math.round(n2o)}%`;
-                    document.getElementById('drift-n2o-bar').style.width = `${n2o}%`;
-                    document.getElementById('drift-slip-status').textContent = isDrifting
-                        ? 'SLIP ANGLE: FULL DRIFT'
-                        : 'DRIFT SPEC: READY';
-                    document.getElementById('drift-heat-stars').textContent = '★'.repeat(nearMissStreak) + '☆'.repeat(5 - nearMissStreak);
-                }
-            };
-        }
-
-        /* =====================================================================
-           7. GAME 2: IMPERIAL BREACH // BLASTER COMMAND (STAR WARS FPS)
-              - 28-Part Star Wars E-11 / DL-44 Blaster Viewmodel + Macro-Scope ADS
-              - 3 Tibanna Firing Modes + Active Cooling Flush [R]
-              - Multi-Zone Imperial Orbital Hangar Map + Space Battle Window
-              - Articulated Humanoid BX-Series Combat Droids with Physical Laser Bolts
-           ===================================================================== */
-        function createImperialBreachFPS() {
-            scene = new THREE.Scene();
-            scene.environment = envMap;
-            scene.background = new THREE.Color(0x02040a);
-            scene.fog = new THREE.FogExp2(0x02040a, 0.012);
-
-            camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.06, 600);
-            renderPass.scene = scene;
-            renderPass.camera = camera;
-
-            // Build Multi-Zone Imperial Star Destroyer Orbital Hangar Map
-            const wallMat = new THREE.MeshStandardMaterial({
-                color: 0x1e293b,
-                metalness: 0.85,
-                roughness: 0.3,
-                normalMap: Textures.normalMap
-            });
-            const darkSteel = new THREE.MeshStandardMaterial({
-                color: 0x0f172a,
-                metalness: 0.9,
-                roughness: 0.22
-            });
-
-            // Main Hangar Deck
-            const deck = new THREE.Mesh(
-                new THREE.PlaneGeometry(96, 96),
-                new THREE.MeshStandardMaterial({
-                    map: Textures.deckMap,
-                    normalMap: Textures.normalMap,
-                    roughness: 0.26,
-                    metalness: 0.82
-                })
-            );
-            deck.rotation.x = -Math.PI / 2;
-            deck.receiveShadow = true;
-            scene.add(deck);
-
-            // Zone 1: Central Sunken Command Pit & Glowing Tactical Holotable
-            const holoBase = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.8, 0.9, 16), darkSteel);
-            holoBase.position.set(0, 0.45, 0);
-            const holoProj = new THREE.Mesh(
-                new THREE.IcosahedronGeometry(1.35, 1),
-                new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true })
-            );
-            holoProj.position.set(0, 2.1, 0);
-            scene.add(holoBase, holoProj);
-
-            // Zone 2: Waist-High Durasteel Cover Crates (For Player & Droids)
-            const coverPositions = [
-                [-10, 8], [10, 8], [-10, -8], [10, -8],
-                [-18, 0], [18, 0], [0, 14], [0, -14]
-            ];
-            const crateGeo = new THREE.BoxGeometry(3.6, 1.55, 1.8);
-            coverPositions.forEach(([cx, cz]) => {
-                const crate = new THREE.Mesh(crateGeo, wallMat);
-                crate.position.set(cx, 0.78, cz);
-                const stripe = new THREE.Mesh(
-                    new THREE.BoxGeometry(3.64, 0.14, 1.84),
-                    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-                );
-                stripe.position.set(cx, 1.25, cz);
-                scene.add(crate, stripe);
-            });
-
-            // Zone 3: Reactor Cooling Columns & Imperial Light Strips
-            [[-22, -18], [22, -18], [-22, 18], [22, 18]].forEach(([px, pz]) => {
-                const col = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 14, 16), darkSteel);
-                col.position.set(px, 7, pz);
-                const lightBar = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.25, 11, 0.25),
-                    new THREE.MeshBasicMaterial({ color: 0xe2e8f0 })
-                );
-                lightBar.position.set(px > 0 ? px - 1.42 : px + 1.42, 7, pz);
-                scene.add(col, lightBar);
-            });
-
-            // Zone 4: North Magnetic Force-Field Hangar Shield Window + Imperial Star Destroyer Silhouette
-            const shieldWindow = new THREE.Mesh(
-                new THREE.PlaneGeometry(54, 18),
-                new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
-            );
-            shieldWindow.position.set(0, 9, -42);
-            scene.add(shieldWindow);
-
-            // Distant Wedge-Shaped Star Destroyer Cruiser & Ringed Planet Outside Hangar Bay
-            const cruiser = new THREE.Group();
-            const wedge = new THREE.Mesh(
-                new THREE.ConeGeometry(16, 48, 4),
-                new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7, roughness: 0.4 })
-            );
-            wedge.rotation.x = Math.PI / 2;
-            wedge.rotation.z = Math.PI / 4;
-            wedge.scale.set(1.2, 0.28, 1);
-            const bridge = new THREE.Mesh(new THREE.BoxGeometry(6, 4, 4), wallMat);
-            bridge.position.set(0, 3.5, 14);
-            cruiser.add(wedge, bridge);
-            cruiser.position.set(-22, 16, -135);
-            cruiser.rotation.y = 0.35;
-            scene.add(cruiser);
-
-            // First-Person Player Controller & 28-Part Star Wars Blaster Viewmodel
-            const yawObj = new THREE.Object3D();
-            const pitchObj = new THREE.Object3D();
-            yawObj.position.set(0, 1.85, 22);
-            yawObj.add(pitchObj);
-            pitchObj.add(camera);
-            scene.add(yawObj);
-
-            const { blaster, chamberGlowMat } = buildStarWarsBlasterViewmodel();
-            blaster.position.set(0.24, -0.21, -0.44);
-            camera.add(blaster);
-
-            // 3 Blaster Firing Modes
-            const modes = [
-                { name: 'E-11 PLASMA RIFLE', rate: 0.13, heatCost: 8.5, dmg: 34, bolts: 1, spread: 0.012, color: 0xff1133, speed: 115 },
-                { name: 'DL-44 HEAVY BLASTER', rate: 0.42, heatCost: 22.0, dmg: 92, bolts: 1, spread: 0.004, color: 0xf59e0b, speed: 145 },
-                { name: 'SX-21 ION SCATTER', rate: 0.55, heatCost: 26.0, dmg: 28, bolts: 5, spread: 0.068, color: 0x38bdf8, speed: 95 }
-            ];
-            let curMode = 0;
-            let cooldown = 0;
-            let heat = 0;
-            let overheated = false;
-
-            let score = 0;
-            let wave = 1;
-            let shield = 100;
-            let armor = 100;
-            let velY = 0;
-            let grounded = true;
-
-            const droids = [];
-            const laserBolts = [];
-            const sparks = [];
-
-            function spawnDroidWave(waveNum) {
-                wave = waveNum;
-                const count = 4 + waveNum * 2;
-                for (let i = 0; i < count; i++) {
-                    const d = buildHumanoidCombatDroid(waveNum);
-                    const angle = (i / count) * Math.PI * 2;
-                    const dist = 24 + Math.random() * 10;
-                    d.root.position.set(Math.cos(angle) * dist, 0, Math.sin(angle) * dist - 6);
-                    scene.add(d.root);
-                    droids.push(d);
-                }
-            }
-            spawnDroidWave(1);
-
-            function spawnHitSparks(pt, colorHex, count = 7) {
-                for (let i = 0; i < count; i++) {
-                    const s = new THREE.Mesh(
-                        new THREE.BoxGeometry(0.08, 0.08, 0.08),
-                        new THREE.MeshBasicMaterial({ color: colorHex })
-                    );
-                    s.position.copy(pt);
-                    s.userData = {
-                        vel: new THREE.Vector3((Math.random() - 0.5) * 8, 2 + Math.random() * 5, (Math.random() - 0.5) * 8),
-                        life: 0.32
-                    };
-                    scene.add(s);
-                    sparks.push(s);
-                }
-            }
-
-            function fireBlaster() {
-                if (cooldown > 0 || overheated) return;
-                const m = modes[curMode];
-                cooldown = m.rate;
-                heat = Math.min(100, heat + m.heatCost);
-                if (heat >= 100) {
-                    overheated = true;
-                    sfx.playCoolingVent();
-                    flashScreen('rgba(245, 158, 11, 0.35)');
-                }
-
-                sfx.playStarWarsBlaster(curMode);
-                blaster.position.z += 0.09;
-                pitchObj.rotation.x += 0.014;
-
-                const muzzleWorld = new THREE.Vector3();
-                blaster.getWorldPosition(muzzleWorld);
-
-                for (let b = 0; b < m.bolts; b++) {
-                    const dir = new THREE.Vector3(
-                        (Math.random() - 0.5) * m.spread,
-                        (Math.random() - 0.5) * m.spread,
-                        -1
-                    ).normalize();
-                    dir.applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));
-
-                    const bolt = new THREE.Mesh(
-                        new THREE.CylinderGeometry(0.032, 0.032, 1.85, 8),
-                        new THREE.MeshBasicMaterial({ color: m.color })
-                    );
-                    bolt.geometry.rotateX(Math.PI / 2);
-                    bolt.position.copy(muzzleWorld).addScaledVector(dir, 0.7);
-                    bolt.lookAt(bolt.position.clone().add(dir));
-                    bolt.userData = {
-                        vel: dir.multiplyScalar(m.speed),
-                        dmg: m.dmg,
-                        color: m.color,
-                        friendly: true,
-                        life: 1.8
-                    };
-                    scene.add(bolt);
-                    laserBolts.push(bolt);
-                }
-            }
-
-            const onCanvasClick = () => {
-                if (currentMode === 'fps' && document.pointerLockElement !== renderer.domElement) {
-                    renderer.domElement.requestPointerLock();
-                }
-            };
-            renderer.domElement.addEventListener('click', onCanvasClick);
-
-            return {
-                cleanup() {
-                    renderer.domElement.removeEventListener('click', onCanvasClick);
-                    document.getElementById('blaster-scope-overlay').style.display = 'none';
-                },
-                onKeyDown(code) {
-                    if (code === 'Digit1') curMode = 0;
-                    if (code === 'Digit2') curMode = 1;
-                    if (code === 'Digit3') curMode = 2;
-                    chamberGlowMat.color.setHex(modes[curMode].color);
-
-                    // Active Cooling Vent Flush [R]
-                    if (code === 'KeyR' && heat > 15) {
-                        heat = 0;
-                        overheated = false;
-                        sfx.playCoolingVent();
-                    }
-                    // Jump
-                    if (code === 'Space' && grounded) {
-                        grounded = false;
-                        velY = 8.2;
-                    }
-                },
-                update(dt, elapsed) {
-                    holoProj.rotation.y += 0.8 * dt;
-                    if (cooldown > 0) cooldown -= dt;
-
-                    // Passive Tibanna Cooling
-                    const coolRate = overheated ? 34 : 22;
-                    heat = Math.max(0, heat - coolRate * dt);
-                    if (overheated && heat <= 0) overheated = false;
-
-                    // Mouse Look
-                    if (document.pointerLockElement === renderer.domElement || Mouse.left) {
-                        const sens = Mouse.right ? 0.0011 : 0.0021;
-                        yawObj.rotation.y -= Mouse.dx * sens;
-                        pitchObj.rotation.x = THREE.MathUtils.clamp(pitchObj.rotation.x - Mouse.dy * sens, -1.35, 1.35);
-                    }
-                    Mouse.dx = 0;
-                    Mouse.dy = 0;
-
-                    // Right-Click Optical Scope ADS
-                    const scopeEl = document.getElementById('blaster-scope-overlay');
-                    const reticleEl = document.getElementById('fps-reticle');
-                    if (Mouse.right) {
-                        camera.fov = THREE.MathUtils.lerp(camera.fov, 26, dt * 14);
-                        blaster.visible = false;
-                        scopeEl.style.display = 'flex';
-                        reticleEl.style.display = 'none';
-                    } else {
-                        camera.fov = THREE.MathUtils.lerp(camera.fov, 72, dt * 14);
-                        blaster.visible = true;
-                        scopeEl.style.display = 'none';
-                        reticleEl.style.display = 'flex';
-                    }
-                    camera.updateProjectionMatrix();
-
-                    // Viewmodel Recoil Recovery & Idle Bob
-                    blaster.position.z = THREE.MathUtils.lerp(blaster.position.z, -0.44, dt * 14);
-
-                    if (Mouse.left) fireBlaster();
-
-                    // WASD Movement + Crouch Cover [KeyC / ControlLeft]
-                    const crouching = Keys['KeyC'] || Keys['ControlLeft'];
-                    const targetEyeY = crouching ? 1.05 : 1.85;
-                    const fwd = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), yawObj.rotation.y);
-                    const right = new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), yawObj.rotation.y);
-                    const move = new THREE.Vector3();
-                    if (Keys['KeyW'] || Keys['ArrowUp']) move.add(fwd);
-                    if (Keys['KeyS'] || Keys['ArrowDown']) move.sub(fwd);
-                    if (Keys['KeyD'] || Keys['ArrowRight']) move.add(right);
-                    if (Keys['KeyA'] || Keys['ArrowLeft']) move.sub(right);
-                    if (move.lengthSq() > 0) move.normalize();
-
-                    const moveSpeed = crouching ? 6.0 : 10.8;
-                    yawObj.position.addScaledVector(move, moveSpeed * dt);
-                    yawObj.position.x = THREE.MathUtils.clamp(yawObj.position.x, -40, 40);
-                    yawObj.position.z = THREE.MathUtils.clamp(yawObj.position.z, -38, 40);
-
-                    if (!grounded) {
-                        yawObj.position.y += velY * dt;
-                        velY -= 19 * dt;
-                        if (yawObj.position.y <= targetEyeY) {
-                            yawObj.position.y = targetEyeY;
-                            grounded = true;
-                        }
-                    } else {
-                        yawObj.position.y = THREE.MathUtils.lerp(yawObj.position.y, targetEyeY, dt * 10);
-                    }
-
-                    // Shield Regeneration
-                    shield = Math.min(100, shield + 6 * dt);
-
-                    // Update Articulated Humanoid Combat Droids
-                    for (const d of droids) {
-                        d.root.lookAt(yawObj.position.x, 0, yawObj.position.z);
-
-                        const toPlayer = new THREE.Vector3().subVectors(yawObj.position, d.root.position);
-                        toPlayer.y = 0;
-                        const dist = toPlayer.length();
-                        toPlayer.normalize();
-
-                        // Strafe + Advance Tactical Movement
-                        d.strafeTimer -= dt;
-                        if (d.strafeTimer <= 0) {
-                            d.strafeDir *= -1;
-                            d.strafeTimer = 1.4 + Math.random() * 2;
-                        }
-                        const perp = new THREE.Vector3(-toPlayer.z * d.strafeDir, 0, toPlayer.x * d.strafeDir);
-                        if (dist > 11) {
-                            d.root.position.addScaledVector(toPlayer, 4.8 * dt);
-                        }
-                        d.root.position.addScaledVector(perp, 3.4 * dt);
-
-                        // Animate Humanoid Legs Walking Cycle
-                        d.phase += 9 * dt;
-                        d.legL.rotation.x = Math.sin(d.phase) * 0.55;
-                        d.legR.rotation.x = -Math.sin(d.phase) * 0.55;
-
-                        // Droid Fires Visible Crimson Laser Bolt at Player
-                        d.fireTimer -= dt;
-                        if (d.fireTimer <= 0) {
-                            d.fireTimer = Math.max(0.75, 1.9 - wave * 0.1) + Math.random() * 0.7;
-                            sfx.playDroidBlaster();
-
-                            const startPos = d.root.position.clone().add(new THREE.Vector3(0, 1.75, 0));
-                            const aimTarget = yawObj.position.clone().add(new THREE.Vector3(
-                                (Math.random() - 0.5) * 1.1,
-                                (Math.random() - 0.5) * 0.6,
-                                (Math.random() - 0.5) * 1.1
-                            ));
-                            const bDir = new THREE.Vector3().subVectors(aimTarget, startPos).normalize();
-
-                            const eBolt = new THREE.Mesh(
-                                new THREE.CylinderGeometry(0.04, 0.04, 1.9, 8),
-                                new THREE.MeshBasicMaterial({ color: 0xff2244 })
-                            );
-                            eBolt.geometry.rotateX(Math.PI / 2);
-                            eBolt.position.copy(startPos);
-                            eBolt.lookAt(startPos.clone().add(bDir));
-                            eBolt.userData = {
-                                vel: bDir.multiplyScalar(42),
-                                dmg: 16,
-                                friendly: false,
-                                life: 2.5
-                            };
-                            scene.add(eBolt);
-                            laserBolts.push(eBolt);
-                        }
-                    }
-
-                    // Update Physical 3D Laser Bolts & Locational Damage (Headshot = 3x)
-                    for (let i = laserBolts.length - 1; i >= 0; i--) {
-                        const b = laserBolts[i];
-                        b.position.addScaledVector(b.userData.vel, dt);
-                        b.userData.life -= dt;
-
-                        if (b.userData.friendly) {
-                            let hitRegistered = false;
-                            for (let j = droids.length - 1; j >= 0; j--) {
-                                const d = droids[j];
-                                const headCenter = d.root.position.clone().add(new THREE.Vector3(0, 2.42, 0));
-                                const bodyCenter = d.root.position.clone().add(new THREE.Vector3(0, 1.35, 0));
-
-                                const isHeadshot = b.position.distanceTo(headCenter) < 0.52;
-                                const isBodyHit = !isHeadshot && b.position.distanceTo(bodyCenter) < 0.95;
-
-                                if (isHeadshot || isBodyHit) {
-                                    hitRegistered = true;
-                                    const finalDmg = isHeadshot ? b.userData.dmg * 3.0 : b.userData.dmg;
-                                    d.hp -= finalDmg;
-
-                                    spawnHitSparks(b.position, isHeadshot ? 0xf59e0b : 0x38bdf8, isHeadshot ? 12 : 6);
-
-                                    const hm = document.getElementById('fps-hitmarker');
-                                    hm.style.opacity = '1';
-                                    clearTimeout(hm._t);
-                                    hm._t = setTimeout(() => (hm.style.opacity = '0'), 90);
-
-                                    if (d.hp <= 0) {
-                                        sfx.playCrash();
-                                        score += isHeadshot ? 450 : 200;
-                                        scene.remove(d.root);
-                                        droids.splice(j, 1);
-                                        if (droids.length === 0) {
-                                            setTimeout(() => spawnDroidWave(wave + 1), 1200);
-                                        }
-                                    }
-                                    break;
-                                }
-                            }
-                            if (hitRegistered) b.userData.life = 0;
-                        } else {
-                            // Enemy laser bolt hitting player
-                            if (b.position.distanceTo(yawObj.position) < 0.95) {
-                                b.userData.life = 0;
-                                flashScreen('rgba(244, 63, 94, 0.5)');
-                                if (shield >= b.userData.dmg) {
-                                    shield -= b.userData.dmg;
-                                } else {
-                                    const rem = b.userData.dmg - shield;
-                                    shield = 0;
-                                    armor -= rem;
-                                }
-                                if (armor <= 0) {
-                                    endSimulation(score, 'TROOPER ARMOR BREACHED BY BX-DROIDS');
-                                    return;
-                                }
-                            }
-                        }
-
-                        if (b.userData.life <= 0) {
-                            scene.remove(b);
-                            laserBolts.splice(i, 1);
-                        }
-                    }
-
-                    // Update Sparks
-                    for (let i = sparks.length - 1; i >= 0; i--) {
-                        const s = sparks[i];
-                        s.position.addScaledVector(s.userData.vel, dt);
-                        s.userData.vel.y -= 14 * dt;
-                        s.userData.life -= dt;
-                        if (s.userData.life <= 0) {
-                            scene.remove(s);
-                            sparks.splice(i, 1);
-                        }
-                    }
-
-                    // Update HUD
-                    const m = modes[curMode];
-                    document.getElementById('fps-score').textContent = String(score).padStart(6, '0');
-                    document.getElementById('fps-wave').textContent = `WAVE ${wave} // BX-DROIDS REMAINING: ${droids.length}`;
-                    document.getElementById('fps-shield-txt').textContent = `${Math.round(shield)}%`;
-                    document.getElementById('fps-shield-bar').style.width = `${shield}%`;
-                    document.getElementById('fps-armor-txt').textContent = `${Math.max(0, Math.round(armor))}%`;
-                    document.getElementById('fps-armor-bar').style.width = `${Math.max(0, armor)}%`;
-                    document.getElementById('fps-blaster-title').textContent = m.name;
-                    document.getElementById('fps-heat-bar').style.width = `${heat}%`;
-                    document.getElementById('fps-heat-pct').textContent = `HEAT: ${Math.round(heat)}%`;
-                    document.getElementById('fps-heat-status').textContent = overheated
-                        ? 'OVERHEATED! PRESS [R] VENT FLUSH!'
-                        : 'TIBANNA CHAMBER: NOMINAL';
-
-                    for (let idx = 0; idx < 3; idx++) {
-                        document.getElementById(`fps-mode-${idx}`).className = idx === curMode
-                            ? 'py-1 rounded bg-rose-500/30 border border-rose-400 text-white font-bold'
-                            : 'py-1 rounded bg-slate-900 border border-slate-700 text-slate-400';
-                    }
-                }
-            };
-        }
-
-        /* =====================================================================
-           8. NAVIGATION, CAR SPEC SELECTION & MAIN LOOP
-           ===================================================================== */
-        function launchSimulation(modeKey) {
-            sfx.init();
-            if (activeSim && activeSim.cleanup) activeSim.cleanup();
-
-            currentMode = modeKey;
-            document.getElementById('hub-overlay').classList.add('hidden');
-            document.getElementById('gameover-modal').classList.add('hidden');
-            document.getElementById('back-to-hub-btn').classList.remove('hidden');
-            document.getElementById('back-to-hub-btn').classList.add('flex');
-            document.getElementById('active-module-banner').classList.remove('hidden');
-
-            document.getElementById('hud-drift').classList.toggle('hidden', modeKey !== 'drift');
-            document.getElementById('hud-fps').classList.toggle('hidden', modeKey !== 'fps');
-
-            if (modeKey === 'drift') {
-                document.getElementById('active-module-banner').textContent = '01 // APEX DRIFT: WANGAN OVERDRIVE';
-                activeSim = createWanganOverdriveGame(selectedCarSpec);
-            } else {
-                document.getElementById('active-module-banner').textContent = '02 // IMPERIAL BREACH: BLASTER COMMAND';
-                activeSim = createImperialBreachFPS();
-            }
-        }
-
-        function switchToHub() {
-            if (activeSim && activeSim.cleanup) activeSim.cleanup();
-            if (document.pointerLockElement) document.exitPointerLock();
-
-            currentMode = 'hub';
-            document.getElementById('hub-overlay').classList.remove('hidden');
-            document.getElementById('hud-drift').classList.add('hidden');
-            document.getElementById('hud-fps').classList.add('hidden');
-            document.getElementById('gameover-modal').classList.add('hidden');
-            document.getElementById('back-to-hub-btn').classList.add('hidden');
-            document.getElementById('active-module-banner').classList.add('hidden');
-
-            activeSim = createHubTurntableScene();
-        }
-
-        function endSimulation(finalScore, reasonText) {
-            if (document.pointerLockElement) document.exitPointerLock();
-            const key = currentMode;
-            if (finalScore > (BestScores[key] || 0)) {
-                BestScores[key] = finalScore;
-                localStorage.setItem(`nexus_dual_${key}`, String(finalScore));
-                refreshHighScoresUI();
-            }
-
-            const prevMode = currentMode;
-            currentMode = 'gameover';
-            document.getElementById('modal-reason').textContent = reasonText;
-            document.getElementById('modal-score').textContent = finalScore.toLocaleString();
-            document.getElementById('modal-best').textContent = (BestScores[key] || 0).toLocaleString();
-            document.getElementById('gameover-modal').classList.remove('hidden');
-
-            document.getElementById('modal-retry-btn').onclick = () => launchSimulation(prevMode);
-        }
-
-        // Bind UI Controls
-        document.querySelectorAll('.spec-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.spec-btn').forEach((b) => b.classList.remove('active'));
-                btn.classList.add('active');
-                selectedCarSpec = parseInt(btn.dataset.car, 10);
-                if (currentMode === 'hub') {
-                    activeSim = createHubTurntableScene();
-                }
-            });
-        });
-
-        document.getElementById('launch-drift-btn').addEventListener('click', () => launchSimulation('drift'));
-        document.getElementById('launch-fps-btn').addEventListener('click', () => launchSimulation('fps'));
-        document.getElementById('back-to-hub-btn').addEventListener('click', switchToHub);
-        document.getElementById('modal-hub-btn').addEventListener('click', switchToHub);
-
-        document.getElementById('audio-btn').addEventListener('click', (e) => {
-            sfx.enabled = !sfx.enabled;
-            e.target.textContent = `SYNTH AUDIO: ${sfx.enabled ? 'ON' : 'OFF'}`;
-        });
-
-        // Boot Sequence
-        await preloadGLTFModels();
-        activeSim = createHubTurntableScene();
-
-        const clock = new THREE.Clock();
-        function animateLoop() {
-            requestAnimationFrame(animateLoop);
-            const dt = Math.min(clock.getDelta(), 0.05);
-            const elapsed = clock.getElapsedTime();
-
-            if (activeSim && currentMode !== 'gameover') {
-                activeSim.update(dt, elapsed);
-            }
-            composer.render();
-        }
-        animateLoop();
-    </script>
-</body>
-</html>
+<header><div class="top"><div class="brand"><span class="brandmark"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 20h5l3-9 5 17 5-22 4 14h6"/></svg></span>Pulsefield</div><span class="studio">Performance Studio</span><div class="headright"><button id="guide" class="subtle"></button><span class="engine"><i></i><span id="status">Studio ready</span></span></div></div></header>
+<main>
+ <div class="titlebar"><div><h1>Launchpad</h1><p>Play the pads with your keyboard or touch.</p></div><div class="studio-tools"><button title="Choose an audio file, or drop one onto the studio" id="importAudio" class="accent-button">Import audio</button><button id="reopen" class="quiet" hidden>Edit slices</button><div class="kitbox"><span id="kiticon"></span><label for="kit">Sound kit</label><select id="kit"><option>Afterhours</option><option>Daybreak</option></select></div></div></div>
+ <div class="workspace"><section class="instrument" aria-label="Performance pads"><div class="faceplate"><div class="facebrand"><span class="matrixmark" aria-hidden="true"></span> PULSEFIELD</div><div class="grille" aria-hidden="true"></div></div><div class="padwell"><div class="padgrid" id="pads"></div></div><div class="legend" id="legend"></div><i class="screw tl" aria-hidden="true"></i><i class="screw tr" aria-hidden="true"></i><i class="screw bl" aria-hidden="true"></i><i class="screw br" aria-hidden="true"></i></section>
+ <aside>
+ <section class="module monitor"><div class="modulehead"><span class="uniticon" id="scopeicon"></span><h2>Signal monitor</h2><span class="live"><i></i><span id="live">Idle</span></span></div><div class="scope"><canvas id="scope"></canvas><div class="scopefoot"><span id="scopename">MASTER OUT</span><span>WAVEFORM</span></div></div><div class="levelstrip"><span>LEVEL</span><div id="levelbars" aria-hidden="true"></div></div><div class="master"><label for="volume">Master volume</label><output id="volval">80%</output></div><input id="volume" type="range" min="0" max="100" value="80" aria-label="Master volume"></section>
+ <section class="module transport"><div class="modulehead"><span class="uniticon" id="transporticon"></span><h2>Transport</h2></div><div class="params"><div><label for="bpm">Tempo</label><div class="tempobox"><button id="down" aria-label="Decrease tempo">−</button><input id="bpm" type="number" value="128" min="60" max="180" aria-label="Tempo in BPM"><button id="up" aria-label="Increase tempo">+</button></div></div><div><label for="bars">Loop length</label><select id="bars"><option value="1">1 bar</option><option value="2" selected>2 bars</option><option value="4">4 bars</option></select></div></div><div class="switchrow"><label for="quant">Quantize <small>1/16</small></label><input type="checkbox" class="switch" id="quant" checked></div><div class="switchrow"><label for="metro">Metronome</label><input type="checkbox" class="switch" id="metro"></div><div class="actions"><button id="play"></button><button id="record"></button></div></section>
+ </aside></div>
+ <section class="module inspector" aria-label="Pad editor"><div class="editname"><h2>Pad editor</h2><select id="editPad" aria-label="Pad to edit"></select></div>
+ <label class="strip-control" title="Sampler pitch changes playback speed and duration." for="pitch">Pitch <output id="pitchValue"></output><input id="pitch" type="range" min="-24" max="24" step="1" value="0"></label>
+ <label class="strip-control" for="padGain">Level <output id="gainValue"></output><input id="padGain" type="range" min="-36" max="6" step="1" value="0"></label>
+ <label class="flip"><input id="reverse" type="checkbox" class="switch"> Reverse</label><button id="audition" class="quiet">Audition</button></section>
+ <section class="module sequence"><div class="seqhead"><span class="uniticon" id="seqicon"></span><h2>Loop sequencer</h2><span id="position">01.1</span><div class="seqactions"><button class="quiet" id="demo">Load groove</button><button class="quiet" id="undo" title="Undo last take" aria-label="Undo last take"></button><button class="quiet" id="export" title="Download loop as WAV" aria-label="Download loop as WAV"></button><button class="quiet" id="clear" title="Clear loop" aria-label="Clear loop"></button></div></div><div class="ruler" id="ruler"></div><div class="tracks" id="tracks"></div><div id="notice" role="status">Record a loop or load a starter groove.</div></section>
+</main>
+<dialog id="help"><div class="modulehead"><h2>Keyboard guide</h2><button class="quiet" id="close" aria-label="Close guide">✕</button></div><div id="keys"></div><p>Press Record to start a take. Play your pads, then press Record again to keep the loop playing. Record another pass to layer more sounds.</p><p>Drop a track into the studio to chop it. Use the Pad editor to change a sound’s pitch, level, or direction. Your loop saves in this browser. Use the download button in the sequencer to export a WAV.</p></dialog>
+<input id="audioFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac,.aif,.aiff" hidden>
+<dialog id="sampleEditor" aria-labelledby="editorTitle"><div class="modulehead"><h2 id="editorTitle">Sample editor</h2><button class="quiet" id="closeEditor" aria-label="Close sample editor">×</button></div>
+<div class="fileline"><strong id="trackName"></strong><span id="trackTime"></span><button id="replaceTrack" class="quiet">Change file</button></div>
+<div class="wavebox"><canvas id="overview" aria-label="Track waveform. Drag to select a region, or enter start and end times below."></canvas></div>
+<div class="region-controls"><label>Start (s)<input id="regionStart" type="number" step="0.01" min="0" value="0"></label><label>End (s)<input id="regionEnd" type="number" step="0.01" min="0"></label><label>Chop mode<select id="chopMode"><option value="attack">Snap to attacks</option><option value="even">Even slices</option></select></label><button id="previewRegion" class="quiet">Play region</button></div>
+<div class="stemhead"><h3>Pad mapping</h3><button id="separate" class="quiet">Separate vocals &amp; bass</button><button id="cancelAI" class="quiet" hidden>Cancel</button></div>
+<p class="editor-copy" id="stemNote">Each row gets four slices. AI separation replaces the mid band with isolated vocals and the low band with the bass stem. First use downloads a 166 MB model.</p>
+<div id="sliceRows"></div>
+<footer class="editor-footer"><span id="sampleMessage" role="status" aria-live="polite"></span><button id="mapKit" class="accent-button">Map 16 pads</button></footer></dialog>
+<script>"use strict";
+const families = ["Drums","Percussion","Melodic","Vocals"];
+const tones = ["#ff7958","#ffc64c","#59dfc3","#b29aff"];
+const keycaps = "1234QWERASDFZXCV".split("");
+const banks = [
+  ["Deep kick","Snap snare","Closed hat","Wide clap","Rim click","Shaker","Woodblock","Floor tom","Sub bass","Minor stab","Glass keys","Air pad","Ah chop","Oh cut","Yeah slice","Vocal roll"],
+  ["Soft kick","Dust snare","Bright hat","Room clap","High rim","Sand shake","Bell hit","Low tom","Round bass","Warm stab","Pluck keys","Haze pad","Eh chop","Oo cut","Ay slice","Vowel roll"]
+];
+const sampleRate = 24000;
+let audio, master, analyser, voices, bank = 0, sampleBank = [], bufferCache = new WeakMap();
+let importedKit=null;
+const settings=Array.from({length:3},()=>Array.from({length:16},()=>({pitch:0,db:0,reverse:false})));
+function padNames(){return bank===2?importedKit.names:banks[bank]}
+function rowNames(){return bank===2?importedKit.rows:families}
+const tau = Math.PI * 2;
+function makeSample(id, kit) {
+  const duration = [.55,.35,.15,.43,.19,.28,.32,.6,.93,.82,1.13,1.6,.43,.52,.57,.88][id];
+  const pcm = new Float32Array(Math.ceil(duration * sampleRate));
+  let seed = 1257 + id * 712 + kit * 57, previousNoise = 0, phase = 0, smoothNoise = 0;
+  const root = kit ? 65.406 : 73.416;
+  const chord = id === 11 ? [1,1.189207,1.498307,1.781797] : [1,1.189207,1.498307];
+  const vowels = kit ? [[530,1840,2470],[330,870,2250],[650,1720,2610],[430,1140,2570]] : [[770,1240,2580],[440,860,2540],[610,1740,2450],[730,1180,2520]];
+  let peak = .001;
+  for (let i=0;i<pcm.length;i++) {
+    const t = i/sampleRate, progress = t/duration;
+    seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
+    const noise = seed/2147483648-1, high = (noise-previousNoise)*.55;
+    previousNoise = noise; smoothNoise += .22*(noise-smoothNoise);
+    const decay = k => Math.exp(-k*t);
+    const osc = f => Math.sin(tau*f*t);
+    let value = 0;
+    if(id === 0) {
+      phase += tau*((kit?46:49)+115*decay(38))/sampleRate;
+      value = Math.tanh(1.5*Math.sin(phase))*decay(8)+high*.28*decay(125);
+    } else if(id === 1) {
+      value = (high*.68+smoothNoise*.65)*decay(16) + osc(kit?187:175)*decay(27)*.7;
+    } else if(id === 2) {
+      value = (high*.8+osc(5371)*osc(3171)*.27)*decay(kit?27:42);
+    } else if(id === 3) {
+      const burst = t<.031 ? Math.exp(-210*(t%.0105)) : Math.exp(-22*(t-.031));
+      value = (high*.55+smoothNoise)*burst;
+    } else if(id === 4) {
+      value = (osc(kit?1040:830)+.6*osc(1720))*decay(65)+high*decay(200);
+    } else if(id === 5) {
+      value = (high+.2*osc(5714))*Math.pow(Math.sin(Math.PI*progress),2)*(.28+.72*Math.pow(Math.sin(t*33),2));
+    } else if(id === 6) {
+      value = (osc(kit?611:700)+.55*osc(kit?1211:1040))*decay(23)+high*.4*decay(100);
+    } else if(id === 7) {
+      phase += tau*((kit?78:98)+80*decay(24))/sampleRate;
+      value = (Math.sin(phase)+.23*Math.sin(phase*1.51))*decay(8.5);
+    } else if(id === 8) {
+      const f=root*.5;
+      value = (osc(f)+.39*osc(2*f)+.17*osc(3*f)*decay(3))*decay(3.6);
+    } else if(id === 9 || id === 11) {
+      for(const ratio of chord){
+        const f=root*2*ratio;
+        value += osc(f)+.75*osc(f*1.0025)+.34*osc(f*2)*decay(2.8)+.13*osc(f*3)*decay(4);
+      }
+      value *= id===9 ? decay(6) : Math.min(1,t/.21)*Math.pow(1-progress,1.5);
+    } else if(id === 10) {
+      const f=root*6;
+      value = Math.sin(tau*f*t+1.8*decay(6)*osc(f*2.01))*decay(4)+.35*osc(f*1.5)*decay(3);
+    } else {
+      const k=id-12, f=root*[3,2.667,3.564,3][k];
+      const local=id===15?t%.195:t;
+      const pitch=f*(1+.04*Math.sin(t*32)+.15*Math.exp(-local*45))*(id===15 && t>.39?1.1892:1);
+      phase+=tau*pitch/sampleRate;
+      const vf=vowels[k], change=Math.min(1,local*6);
+      const f1=vf[0]*(1.18-.18*change), f2=vf[1]*(1.14-.14*change);
+      for(let h=1;h<=20;h++){
+        const freq=h*pitch;
+        const bell=(center,width)=>1/(1+Math.pow((freq-center)/width,2));
+        value+=Math.sin(phase*h)*(.26/h+bell(f1,100)+.62*bell(f2,135)+.21*bell(vf[2],175))/Math.sqrt(h);
+      }
+      value=(value+.06*high*Math.exp(-local*32))*Math.min(1,local*100)*Math.exp(-local*(id===15?13:5));
+    }
+    value *= Math.min(1,t/(id===8?.009:.002),Math.max(0,(duration-t)/.023));
+    pcm[i]=value; peak=Math.max(peak,Math.abs(value));
+  }
+  const levels=[.92,.65,.32,.58,.47,.35,.42,.65,.77,.51,.4,.47,.57,.57,.57,.55];
+  for(let i=0;i<pcm.length;i++) pcm[i]*=levels[id]/peak;
+  return pcm;
+}
+function setBank(n){bank=n;sampleBank=n===2?[]:banks[n].map((_,i)=>makeSample(i,n));bufferCache=new WeakMap()}
+function bufferFor(ctx,id){
+  let buffers=bufferCache.get(ctx);
+  if(!buffers){buffers=[];bufferCache.set(ctx,buffers)}
+  const reverse=settings[bank][id].reverse, key=id+(reverse?16:0);
+  if(!buffers[key]){
+    const channels=bank===2?importedKit.slices[id]:[sampleBank[id]];
+    const b=ctx.createBuffer(channels.length,channels[0].length,bank===2?importedKit.rate:sampleRate);
+    channels.forEach((pcm,c)=>{b.copyToChannel(pcm,c);if(reverse)b.getChannelData(c).reverse()});
+    buffers[key]=b;
+  }
+  return buffers[key];
+}
+function audioGraph(ctx,volume){
+  const bus=ctx.createGain(), send=ctx.createGain(), delay=ctx.createDelay(1), feedback=ctx.createGain(), filter=ctx.createBiquadFilter(), limiter=ctx.createDynamicsCompressor(), gain=ctx.createGain();
+  delay.delayTime.value=.218;feedback.gain.value=.23;send.gain.value=.2;filter.type="lowpass";filter.frequency.value=2600;
+  send.connect(delay);delay.connect(filter);filter.connect(bus);filter.connect(feedback);feedback.connect(delay);
+  limiter.threshold.value=-12;limiter.ratio.value=5;limiter.attack.value=.004;bus.connect(limiter);limiter.connect(gain);gain.gain.value=volume;
+  const meter=ctx.createAnalyser();meter.fftSize=1024;gain.connect(meter);meter.connect(ctx.destination);
+  return {bus,send,gain,meter};
+}
+function wake(){
+  if(!audio){audio=new AudioContext({latencyHint:"interactive"});voices=audioGraph(audio,Number(document.querySelector("#volume").value)/100);master=voices.gain;analyser=voices.meter}
+  if(audio.state!=="running")return audio.resume();return Promise.resolve();
+}
+function sound(ctx,graph,id,when){
+  const source=ctx.createBufferSource(), level=ctx.createGain(), edit=settings[bank][id];
+  source.buffer=bufferFor(ctx,id);source.playbackRate.value=2**(edit.pitch/12);
+  level.gain.value=10**(edit.db/20);source.connect(level);level.connect(graph.bus);
+  if(bank!==2 && id>=9)level.connect(graph.send);
+  source.start(when);return source;
+}
+</script><script>"use strict";
+const $=id=>document.getElementById(id);
+const icons={
+  keyboard:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M6 12h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M8 15h8"/>',
+  layers:'<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
+  pulse:'<path d="M2 12h5l2-7 5 14 3-11 2 4h3"/>',
+  sliders:'<path d="M4 7h8m5 0h3M4 17h3m5 0h8"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/>',
+  seq:'<path d="M3 5h11v3H3zM8 11h12v3H8zM3 17h8v3H3z"/>',
+  play:'<path d="m6 3 14 9-14 9z" fill="currentColor" stroke="none"/>',
+  stop:'<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>',
+  rec:'<circle cx="12" cy="12" r="6"/>',
+  undo:'<path d="m8 4-5 5 5 5M4 9h10a6 6 0 0 1 0 12"/>',
+  export:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+  trash:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>'
+};
+function icon(name){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[name]+'</svg>'}
+for(const [id,name] of Object.entries({kiticon:"layers",scopeicon:"pulse",transporticon:"sliders",seqicon:"seq",undo:"undo",export:"export",clear:"trash"}))$(id).innerHTML=icon(name);
+$("guide").innerHTML=icon("keyboard")+"<span>Key guide</span>";$("guide").setAttribute("aria-label","Keyboard guide");
+let events=[], history=[], running=false, recording=false, origin=0, scheduled=0, timer, lastHit=-100, lastPad=0, lastStep=-1, activeSources=new Set(), flashes=new Set();
+const held=new Set(), hitTimers=[], storageKey="pulsefield-studio-v1";
+let busy=false, selectedPad=0, restoreImported=false;
+function save(){try{localStorage.setItem(storageKey,JSON.stringify({events,settings,kit:bank,bpm:tempo(),bars:bars(),volume:+$("volume").value,quant:$("quant").checked,metro:$("metro").checked}))}catch{}}
+function restore(){try{
+  const data=JSON.parse(localStorage.getItem(storageKey));if(!data)return;
+  restoreImported=data.kit===2;
+  $("kit").selectedIndex=data.kit===1?1:0;
+  settings.forEach((kit,k)=>kit.forEach((edit,i)=>{
+    const old=data.settings?.[k]?.[i];if(!old)return;
+    if(Number.isInteger(old.pitch))edit.pitch=Math.max(-24,Math.min(24,old.pitch));
+    if(Number.isFinite(old.db))edit.db=Math.max(-36,Math.min(6,old.db));edit.reverse=old.reverse===true;
+  }));
+  if([1,2,4].includes(data.bars))$("bars").value=data.bars;
+  if(data.bpm>=60&&data.bpm<=180)$("bpm").value=data.bpm;
+  if(data.volume>=0&&data.volume<=100)$("volume").value=data.volume;
+  $("quant").checked=data.quant!==false;$("metro").checked=!!data.metro;
+  if(Array.isArray(data.events))events=data.events.filter(e=>Number.isInteger(e.id)&&e.id>=0&&e.id<16&&Number.isFinite(e.beat)&&e.beat>=0&&e.beat<16);
+}catch{}}
+function bars(){return Number($("bars").value)}
+function tempo(){return Math.max(60,Math.min(180,Math.round(Number($("bpm").value)||128)))}
+function cycle(){return 4*bars()*60/tempo()}
+function checkpoint(){history.push(events.map(e=>({...e})));if(history.length>24)history.shift()}
+function info(message){$("notice").textContent=message}
+function visibleEvents(){return events.filter(e=>e.beat<bars()*4)}
+function renderPads(){
+  $("pads").replaceChildren();
+  padNames().forEach((name,id)=>{
+    const button=document.createElement("button"),family=Math.floor(id/4);button.className="pad";button.style.setProperty("--tone",tones[family]);button.style.setProperty("--ink",["#40271d","#412f19","#223a30","#302e48"][family]);
+    button.setAttribute("aria-label",name+", key "+keycaps[id]);
+    button.innerHTML='<span class="padrow"><span class="key">'+keycaps[id]+'</span><span class="pilot" aria-hidden="true"></span></span><span class="padname">'+name+'</span>';
+    button.onpointerdown=e=>{if(e.button===0)hit(id)};button.onclick=e=>{if(e.detail===0)hit(id)};
+    $("pads").append(button);
+  });
+}
+function renderTimeline(){
+  const steps=16*bars(), active=visibleEvents(), filled=families.map(()=>new Set());
+  for(const e of active)filled[Math.floor(e.id/4)].add(Math.floor(e.beat*4)%steps);
+  $("ruler").innerHTML='<span></span><div class="beats">'+Array.from({length:steps/4},(_,i)=>'<span>'+((i%4===0)?(Math.floor(i/4)+1)+'.1':'·')+'</span>').join("")+'</div>';
+  $("tracks").innerHTML=rowNames().map((f,k)=>'<div class="track"><span class="tracklabel">'+f+'</span><div class="steps" style="--tone:'+tones[k]+'">'+Array.from({length:steps},(_,i)=>'<span class="cell '+(i%4===0?'group ':'')+(filled[k].has(i)?'on':'')+'"></span>').join("")+'</div></div>').join("");
+  lastStep=-1;$("undo").disabled=!history.length;$("clear").disabled=!events.length;$("export").disabled=!active.length||busy;
+}
+function controls(){
+  $("play").innerHTML=icon(running?"stop":"play")+(running?"Stop":"Play");
+  $("record").innerHTML=icon("rec")+(recording?"Finish":"Record");$("record").classList.toggle("active",recording);$("record").setAttribute("aria-pressed",String(recording));
+  $("status").textContent=recording?"Recording":running?"Loop playing":audio?.state==="running"?"Audio online":"Studio ready";
+}
+function light(id){
+  const pad=$("pads").children[id];pad.classList.add("hit");clearTimeout(hitTimers[id]);hitTimers[id]=setTimeout(()=>pad.classList.remove("hit"),125);
+  lastHit=performance.now();lastPad=id;$("live").textContent="Live";$("scopename").textContent=padNames()[id].toUpperCase();
+}
+function hit(id){
+  selectPad(id);
+  const playNow=()=>{const now=audio.currentTime;sound(audio,voices,id,now);light(id);controls();
+    if(recording){
+      const length=bars()*4,elapsed=Math.max(0,now-origin)*tempo()/60;
+      const beat=($("quant").checked?Math.round(elapsed*4)/4:elapsed)%length;
+      events.push({id,beat});renderTimeline();save();
+    }
+  };
+  if(audio?.state==="running")playNow();else wake().then(playNow).catch(()=>info("Audio could not start. Press a pad to retry."));
+}
+function scheduleSound(id,when){
+  const src=sound(audio,voices,id,when);activeSources.add(src);src.onended=()=>activeSources.delete(src);
+  const timeout=setTimeout(()=>{light(id);flashes.delete(timeout)},Math.max(0,(when-audio.currentTime)*1000));flashes.add(timeout);
+}
+function clickBeat(when,accent){
+  const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=accent?1450:950;g.gain.setValueAtTime(.16,when);g.gain.exponentialRampToValueAtTime(.001,when+.033);o.connect(g);g.connect(voices.bus);o.start(when);o.stop(when+.035);activeSources.add(o);o.onended=()=>activeSources.delete(o);
+}
+function schedule(){
+  if(!running)return;
+  const now=audio.currentTime, from=Math.max(scheduled,now), to=now+.11, len=cycle(), beatDur=60/tempo();
+  for(let n=Math.max(0,Math.floor((from-origin)/len));n<=Math.floor((to-origin)/len);n++){
+    const start=origin+n*len;
+    for(const e of visibleEvents()){const when=start+e.beat*beatDur;if(when>=from&&when<to)scheduleSound(e.id,when)}
+    if($("metro").checked)for(let i=0;i<4*bars();i++){const when=start+i*beatDur;if(when>=from&&when<to)clickBeat(when,i%4===0)}
+  }
+  scheduled=to;
+}
+function start(){running=true;origin=audio.currentTime+.035;scheduled=origin;schedule();timer=setInterval(schedule,25);controls()}
+function stop(){
+  clearInterval(timer);running=false;recording=false;for(const src of activeSources){try{src.stop()}catch{}}activeSources.clear();for(const t of flashes)clearTimeout(t);flashes.clear();
+  $("position").textContent="01.1";document.querySelectorAll(".now").forEach(c=>c.classList.remove("now"));lastStep=-1;controls();save();
+}
+async function play(){await wake();if(running){stop();info(events.length?"Loop saved in this browser.":"Record a loop or load a starter groove.")}else{start();info(visibleEvents().length?"Playing your loop.":"Loop is empty. Press Record and play some pads.")}}
+async function record(){await wake();if(recording){recording=false;info("Take saved. Press Record to add another layer.")}else{checkpoint();recording=true;if(!running)start();info("Recording · Play pads to add hits. Press Enter to finish.")}controls();renderTimeline();save()}
+function loadGroove(){
+  if(running)stop();checkpoint();events=[];
+  for(let bar=0;bar<bars();bar++){
+    const add=(id,beats)=>beats.forEach(b=>events.push({id,beat:bar*4+b}));
+    add(0,[0,1,2,3]);add(3,[1,3]);add(2,[.5,1.5,2.5,3.5]);add(5,[1.75,3.75]);add(8,[0,2.75]);add(9,[.75,2.5]);add(bar%2?15:12,[3.25]);
+  }renderTimeline();save();wake().then(()=>{if(!running)start();info("Starter groove loaded. Play along or record a layer.")});
+}
+function volume(){const v=+$("volume").value;$("volval").value=v+"%";$("volume").style.setProperty("--fill",v+"%");if(master)master.gain.setTargetAtTime(v/100,audio.currentTime,.015)}
+function changeTiming(){const was=running;if(was)stop();$("bpm").value=tempo();renderTimeline();if(was)start();save()}
+$("volume").oninput=()=>{volume();save()};$("play").onclick=play;$("record").onclick=record;$("demo").onclick=loadGroove;
+$("clear").onclick=()=>{stop();checkpoint();events=[];renderTimeline();info("Loop cleared. Undo restores it.");save()};
+$("undo").onclick=()=>{if(!history.length)return;stop();events=history.pop();renderTimeline();save();info("Last edit undone.")};
+$("kit").onchange=()=>{restoreImported=false;if(running)stop();setBank($("kit").selectedIndex);refreshKit();save();info("Sound kit ready.")};
+$("up").onclick=()=>{$("bpm").value=tempo()+1;changeTiming()};$("down").onclick=()=>{$("bpm").value=tempo()-1;changeTiming()};$("bpm").onchange=changeTiming;$("bars").onchange=changeTiming;$("metro").onchange=save;$("quant").onchange=save;
+$("legend").innerHTML=families.map((f,i)=>'<span><i style="background:'+tones[i]+'"></i>'+f+'</span>').join("");
+$("keys").innerHTML=[...families.map((f,i)=>[keycaps.slice(i*4,i*4+4).join("  "),f]),["Space","Play / stop"],["Enter","Record / finish"]].map(([k,t])=>'<div><kbd>'+k+'</kbd>'+t+'</div>').join("");
+$("guide").onclick=()=>$("help").showModal();$("close").onclick=()=>$("help").close();
+const codes=keycaps.map(k=>(/\d/.test(k)?"Digit":"Key")+k);
+window.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||$("help").open||$("sampleEditor").open||e.target.matches('input[type="number"],select,textarea,[contenteditable="true"]'))return;
+  const id=codes.indexOf(e.code);
+  if(id<0&&e.code!=="Space"&&e.code!=="Enter")return;
+  if((e.code==="Space"||e.code==="Enter")&&e.target.matches("button,input")&&e.detail===0&&e.target.matches(":focus-visible"))return;
+  e.preventDefault();if(e.repeat||held.has(e.code))return;held.add(e.code);
+  if(id>=0)hit(id);else if(e.code==="Space")play();else record();
+});
+window.addEventListener("keyup",e=>held.delete(e.code));window.addEventListener("blur",()=>held.clear());
+async function exportWav(){
+  if(busy||!visibleEvents().length)return;busy=true;renderTimeline();info("Rendering your loop…");
+  try{
+    const rate=44100,frames=Math.round(cycle()*rate),ctx=new OfflineAudioContext(2,frames*2,rate),graph=audioGraph(ctx,+$("volume").value/100);
+    for(const e of visibleEvents())for(let n=0;n<2;n++)sound(ctx,graph,e.id,n*frames/rate+e.beat*60/tempo());
+    const rendered=await ctx.startRendering(), left=rendered.getChannelData(0).subarray(frames), right=rendered.getChannelData(1).subarray(frames);
+    const size=frames*4,file=new ArrayBuffer(44+size),v=new DataView(file);
+    const tag=(s,offset)=>[...s].forEach((c,i)=>v.setUint8(offset+i,c.charCodeAt(0)));
+    tag("RIFF",0);v.setUint32(4,36+size,true);tag("WAVEfmt ",8);v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,rate,true);v.setUint32(28,rate*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);tag("data",36);v.setUint32(40,size,true);
+    for(let i=0;i<frames;i++){v.setInt16(44+i*4,Math.round(Math.max(-1,Math.min(1,left[i]))*32767),true);v.setInt16(46+i*4,Math.round(Math.max(-1,Math.min(1,right[i]))*32767),true)}
+    const url=URL.createObjectURL(new Blob([file],{type:"audio/wav"})),a=document.createElement("a");a.href=url;a.download="Pulsefield-"+$("kit").value+"-"+tempo()+"bpm.wav";a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);info("WAV exported.");
+  }catch{info("Export failed. Please try again.")}finally{busy=false;renderTimeline()}
+}
+$("export").onclick=exportWav;
+for(let i=0;i<24;i++) $("levelbars").append(document.createElement("i"));
+const scope=$("scope"),pen=scope.getContext("2d"),signal=new Uint8Array(1024);
+function display(){
+  const w=scope.clientWidth,h=scope.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);if(scope.width!==Math.round(w*dpr)||scope.height!==Math.round(h*dpr)){scope.width=Math.round(w*dpr);scope.height=Math.round(h*dpr)}pen.setTransform(dpr,0,0,dpr,0,0);pen.clearRect(0,0,w,h);
+  const live=!!analyser && performance.now()-lastHit<1400;
+  if(live&&analyser)analyser.getByteTimeDomainData(signal);
+  let peak=0;
+  if(live){for(let i=0;i<signal.length;i+=4) peak=Math.max(peak,Math.abs(signal[i]-128)/128)}
+  const level=Math.round(24*Math.sqrt(peak));
+  if($("levelbars").dataset.level!==String(level)){
+    $("levelbars").dataset.level=String(level);
+    [...$("levelbars").children].forEach((light,i)=>light.classList.toggle("lit",i<level));
+  }
+  pen.strokeStyle="#c9f77e";pen.lineWidth=1.5;pen.beginPath();
+  for(let x=0;x<=w;x++){const p=x/w;const y=live?(signal[Math.min(1023,Math.floor(p*1023))]-128)/128:audio?0:(Math.sin(p*96+Math.sin(p*26)*3)*.66+Math.sin(p*217)*.18)*(.1+Math.pow(Math.sin(p*8),6)*.75);const py=h*(.52-.43*y);if(!x)pen.moveTo(x,py);else pen.lineTo(x,py)}pen.stroke();
+  if(!live){$("live").textContent="Idle";$("scopename").textContent=audio?"MASTER OUT":"KIT PREVIEW"}
+  if(running){const step=Math.floor(Math.max(0,audio.currentTime-origin)*tempo()/60*4)%(16*bars());if(step!==lastStep){document.querySelectorAll(".now").forEach(c=>c.classList.remove("now"));document.querySelectorAll(".steps").forEach(row=>row.children[step]?.classList.add("now"));$("position").textContent=String(Math.floor(step/16)+1).padStart(2,"0")+"."+(Math.floor(step/4)%4+1);lastStep=step}}
+  requestAnimationFrame(display);
+}
+function selectPad(id){
+  selectedPad=id;$("editPad").value=id;
+  const edit=settings[bank][id];$("pitch").value=edit.pitch;$("padGain").value=edit.db;$("reverse").checked=edit.reverse;
+  $("pitchValue").value=(edit.pitch>0?"+":"")+edit.pitch+" st";$("gainValue").value=(edit.db>0?"+":"")+edit.db+" dB";
+  [...$("pads").children].forEach((pad,i)=>pad.classList.toggle("selected",i===id));
+}
+function refreshKit(){
+  renderPads();renderTimeline();
+  $("editPad").replaceChildren(...padNames().map((name,id)=>new Option(keycaps[id]+"  /  "+name,id)));
+  $("legend").innerHTML=rowNames().map((f,i)=>'<span><i style="background:'+tones[i]+'"></i>'+f+'</span>').join("");
+  const guides=$("keys").children;rowNames().forEach((name,i)=>guides[i].lastChild.textContent=name);
+  selectPad(selectedPad);
+}
+for(const [id,prop] of [["pitch","pitch"],["padGain","db"],["reverse","reverse"]]){
+  $(id).oninput=()=>{settings[bank][selectedPad][prop]=id==="reverse"?$(id).checked:Number($(id).value);selectPad(selectedPad);save()};
+}
+$("editPad").onchange=()=>selectPad(Number($("editPad").value));$("audition").onclick=()=>hit(selectedPad);
+restore();setBank($("kit").selectedIndex);refreshKit();volume();controls();if(events.length)info("Your saved loop is ready.");requestAnimationFrame(display);
+</script><script>"use strict";
+const trackRate=44100, maxRegionSeconds=32;
+let track=null, trackFile="", peaks=[], regionA=0, regionB=0, cuts=[], layerCache=new Map();
+let aiLayers=null, inferenceWorker=null, previewSource=null, decoding=false, fileRevision=0, mappingRevision=0;
+const editor=$("sampleEditor"), message=text=>{$("sampleMessage").textContent=text};
+const layerNames=()=>aiLayers?["Full mix","Bass","Treble","Vocals"]:["Full mix","Low band","Treble","Mid band"];
+const signedTime=s=>(Math.floor(s/60))+":"+String(Math.floor(s%60)).padStart(2,"0");
+function biquad(input,rate,hz,high){
+  const a=2*Math.PI*hz/rate, cosine=Math.cos(a), alpha=Math.sin(a)/Math.SQRT2, scale=1/(1+alpha);
+  const b=(high?1+cosine:1-cosine)*.5*scale, b1=(high?-2:2)*b;
+  const a1=-2*cosine*scale, a2=(1-alpha)*scale, result=new Float32Array(input.length);
+  let x1=0,x2=0,y1=0,y2=0;
+  for(let i=0;i<input.length;i++){
+    const x=input[i],y=b*x+b1*x1+b*x2-a1*y1-a2*y2;
+    result[i]=y;x2=x1;x1=x;y2=y1;y1=y;
+  }
+  return result;
+}
+function boundaries(pcm,snap){
+  const n=pcm.length,edges=[0],hop=128;
+  for(let s=1;s<4;s++){
+    const target=Math.round(n*s/4);
+    let best=target;
+    if(snap){
+      const radius=Math.floor(n/11),first=Math.max(2*hop,target-radius),end=Math.min(n-hop,target+radius);
+      let previous=0,score=0;
+      for(let i=first-hop;i<end;i+=hop){
+        let energy=0;for(let j=0;j<hop;j+=4)energy+=Math.abs(pcm[i+j]||0);
+        const rise=(energy-previous)*(.65+.35*(1-Math.abs(i-target)/Math.max(1,radius)));
+        if(i>=first && rise>score+.06){best=i;score=rise}
+        previous=energy;
+      }
+    }
+    edges.push(Math.min(n-(4-s),Math.max(edges[s-1]+1,best)));
+  }
+  edges.push(n);return edges;
+}
+function channelsFor(row){
+  if(layerCache.has(row))return layerCache.get(row);
+  let channels=Array.from({length:Math.min(track.numberOfChannels,2)},(_,c)=>track.getChannelData(c).subarray(regionA,regionB));
+  if(aiLayers && (row===1||row===3))channels=aiLayers[row===1?"bass":"vocals"];
+  else if(row===1)channels=channels.map(p=>biquad(p,trackRate,220,false));
+  else if(row===2)channels=channels.map(p=>biquad(p,trackRate,3500,true));
+  else if(row===3)channels=channels.map(p=>biquad(biquad(p,trackRate,250,true),trackRate,3500,false));
+  layerCache.set(row,channels);return channels;
+}
+function getSlice(row,i){
+  return channelsFor(row).map(channel=>{
+    const clip=channel.slice(cuts[i],cuts[i+1]),fade=Math.min(120,Math.floor(clip.length/3));
+    for(let j=0;j<fade;j++){const g=j/fade;clip[j]*=g;clip[clip.length-1-j]*=g}
+    return clip;
+  });
+}
+function stopPreview(){
+  if(previewSource){previewSource.onended=null;try{previewSource.stop()}catch{}previewSource=null}
+  $("previewRegion").textContent="Play region";
+}
+async function auditionClip(channels){
+  stopPreview();await wake();stopPreview();
+  const buf=audio.createBuffer(channels.length,channels[0].length,trackRate);
+  channels.forEach((p,c)=>buf.copyToChannel(p,c));
+  const src=audio.createBufferSource();src.buffer=buf;src.connect(voices.bus);
+  previewSource=src;src.onended=()=>{if(previewSource===src){previewSource=null;$("previewRegion").textContent="Play region"}};src.start();
+}
+function drawWave(){
+  if(!track||!editor.open)return;
+  const canvas=$("overview"),w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
+  if(!w||!h)return;
+  canvas.width=w*dpr;canvas.height=h*dpr;
+  const g=canvas.getContext("2d");g.scale(dpr,dpr);
+  const x0=w*regionA/track.length,x1=w*regionB/track.length;
+  g.fillStyle="#141817";g.fillRect(0,0,w,h);
+  g.strokeStyle="#303633";g.lineWidth=1;
+  for(let x=0;x<w;x+=32){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}
+  g.fillStyle="#273e36";g.fillRect(x0,0,Math.max(1,x1-x0),h);
+  for(let x=0;x<w;x+=2){const y=peaks[Math.min(peaks.length-1,Math.floor(x/w*peaks.length))];g.fillStyle=x>=x0&&x<=x1?"#9ff3d2":"#677d74";g.fillRect(x,(h-h*y*.88)/2,1.5,Math.max(1,h*y*.88))}
+  for(let i=0;i<cuts.length;i++){
+    const x=(regionA+cuts[i])*w/track.length;
+    g.fillStyle=(i===0||i===4)?"#fff3ce":"#eab775";g.fillRect(x,0,1.5,h);
+  }
+}
+function renderLanes(){
+  $("sliceRows").replaceChildren();
+  layerNames().forEach((name,row)=>{
+    const lane=document.createElement("div");lane.className="slice-lane";lane.style.setProperty("--lane",tones[row]);
+    const label=document.createElement("b");label.textContent=name;lane.append(label);
+    for(let i=0;i<4;i++){
+      const b=document.createElement("button");b.className="slice-key";b.textContent=keycaps[row*4+i]+"  ·  "+(i+1);
+      b.title="Audition "+name+" slice "+(i+1);b.onclick=()=>auditionClip(getSlice(row,i)).catch(()=>message("Unable to start audio."));lane.append(b);
+    }
+    $("sliceRows").append(lane);
+  });
+  $("separate").disabled=!track||decoding||!!aiLayers||!!inferenceWorker;
+  $("separate").textContent=aiLayers?"AI stems ready":"Separate vocals & bass";
+  $("mapKit").disabled=!track||decoding||!!inferenceWorker;
+}
+function cancelAnalysis(){
+  if(inferenceWorker){inferenceWorker.terminate();inferenceWorker=null}
+  $("cancelAI").hidden=true;if(track)renderLanes();
+}
+function setRegion(a,b){
+  if(!track)return;
+  cancelAnalysis();stopPreview();
+  const n=track.length,min=Math.min(n,Math.round(trackRate*.08)),max=Math.round(maxRegionSeconds*trackRate);
+  regionA=Math.round(Math.max(0,Math.min(n-min,a)));
+  regionB=Math.round(Math.min(n,Math.max(regionA+min,Math.min(regionA+max,b))));
+  aiLayers=null;layerCache.clear();reChop();
+  $("regionStart").value=(regionA/trackRate).toFixed(3);$("regionEnd").value=(regionB/trackRate).toFixed(3);
+  message("Drag the waveform to select up to "+maxRegionSeconds+" s. Click a slice to hear it.");
+}
+function reChop(){
+  cuts=boundaries(track.getChannelData(0).subarray(regionA,regionB),$("chopMode").value==="attack");renderLanes();drawWave();
+}
+function showEditor(){
+  if(!editor.open)editor.showModal();requestAnimationFrame(drawWave);
+}
+async function importFile(file){
+  if(!file)return;
+  const rev=++fileRevision;decoding=true;cancelAnalysis();stopPreview();showEditor();message("Decoding "+file.name+"…");
+  $("mapKit").disabled=true;$("separate").disabled=true;
+  try{
+    const decoder=new OfflineAudioContext(2,1,trackRate);
+    const decoded=await decoder.decodeAudioData(await file.arrayBuffer());
+    if(rev!==fileRevision)return;
+    if(decoded.length<16)throw Error("The file contains too little audio.");
+    const left=decoded.getChannelData(0),right=decoded.getChannelData(Math.min(1,decoded.numberOfChannels-1));
+    const count=Math.min(2048,left.length),newPeaks=[];
+    for(let k=0;k<count;k++){
+      const begin=Math.floor(k*left.length/count),end=Math.floor((k+1)*left.length/count),stride=Math.max(1,Math.floor((end-begin)/64));let pk=0;
+      for(let j=begin;j<end;j+=stride)pk=Math.max(pk,Math.abs(left[j]),Math.abs(right[j]));
+      newPeaks.push(pk);
+    }
+    const norm=Math.max(.01,...newPeaks);peaks=newPeaks.map(x=>x/norm);
+    decoding=false;track=decoded;trackFile=file.name;$("trackName").textContent=file.name;$("trackTime").textContent=signedTime(decoded.duration)+" · "+decoded.numberOfChannels+" ch";
+    $("reopen").hidden=false;setRegion(0,Math.min(decoded.length,Math.round(trackRate*cycle())));
+  }catch(err){if(rev===fileRevision){decoding=false;renderLanes();message("Could not decode this file. Try an unprotected WAV, MP3, or another browser-supported audio file.")}}
+}
+$("importAudio").onclick=$("replaceTrack").onclick=()=>$("audioFile").click();
+$("audioFile").onchange=e=>{const file=e.target.files[0];e.target.value="";importFile(file)};
+$("reopen").onclick=showEditor;$("closeEditor").onclick=()=>editor.close();editor.onclose=stopPreview;
+$("regionStart").onchange=()=>setRegion(Number($("regionStart").value)*trackRate,regionB);
+$("regionEnd").onchange=()=>setRegion(regionA,Number($("regionEnd").value)*trackRate);
+$("chopMode").onchange=()=>{if(track)reChop()};
+$("previewRegion").onclick=async()=>{if(!track)return;if(previewSource){stopPreview();return}await auditionClip(channelsFor(0));$("previewRegion").textContent="Stop preview"};
+const overview=$("overview");let dragStart=null;
+function frameAt(e){const rect=overview.getBoundingClientRect();return Math.round(Math.min(1,Math.max(0,(e.clientX-rect.left)/rect.width))*track.length)}
+overview.onpointerdown=e=>{if(track){dragStart=frameAt(e);overview.setPointerCapture(e.pointerId)}};
+overview.onpointerup=e=>{if(dragStart===null)return;const end=frameAt(e),start=dragStart;dragStart=null;
+  if(Math.abs(end-start)<track.length/Math.max(1,overview.clientWidth)*3)setRegion(start,start+(regionB-regionA));
+  else setRegion(Math.min(start,end),Math.max(start,end));
+};
+overview.onpointercancel=()=>{dragStart=null};window.addEventListener("resize",drawWave);
+function kitDatabase(){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open("pulsefield-samples",1);
+    request.onupgradeneeded=()=>request.result.createObjectStore("kits");
+    request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+  });
+}
+async function storeKit(kit){
+  const db=await kitDatabase();
+  try{await new Promise((resolve,reject)=>{const tx=db.transaction("kits","readwrite");tx.objectStore("kits").put(kit,"imported");tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error)})}finally{db.close()}
+}
+async function recoverKit(){
+  const revision=mappingRevision;
+  try{
+    const db=await kitDatabase();let kit;
+    try{kit=await new Promise((resolve,reject)=>{const req=db.transaction("kits").objectStore("kits").get("imported");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}finally{db.close()}
+    if(!kit||revision!==mappingRevision)return;
+    installKit(kit,restoreImported);
+  }catch{if(restoreImported)info("The saved samples could not be opened. Import the track again.")}
+}
+function installKit(kit,activate){
+  importedKit=kit;
+  let option=$("kit").options[2];if(!option){option=new Option();$("kit").add(option)}option.textContent="Imported · "+kit.title;
+  if(activate){if(running)stop();$("kit").selectedIndex=2;setBank(2);refreshKit();save()}
+}
+$("mapKit").onclick=async()=>{
+  if(!track||decoding||inferenceWorker)return;
+  const rev=++mappingRevision;stopPreview();const rows=layerNames(),kit={rate:trackRate,title:trackFile,rows,names:[],slices:[]};
+  for(let r=0;r<4;r++)for(let i=0;i<4;i++){kit.names.push(rows[r]+" "+(i+1));kit.slices.push(getSlice(r,i))}
+  settings[2].forEach(s=>Object.assign(s,{pitch:0,db:0,reverse:false}));
+  installKit(kit,true);editor.close();info("16 slices mapped. Play a pad to edit pitch, level, or reverse.");
+  try{await storeKit(kit)}catch{if(rev===mappingRevision)info("Samples are playable for this session. Browser storage was unavailable.")}
+};
+recoverKit();
+
+// The worker owns inference memory. Terminating it also cancels a running render.
+async function separationWorker(event){
+  let session;
+  try{
+    const ortBase="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
+    const modelURL="https://huggingface.co/StemSplitio/htdemucs-onnx/resolve/main/htdemucs_fp16weights.onnx";
+    const progress=text=>self.postMessage({text});
+    progress("Loading the audio separation engine…");
+    const ort=await import(ortBase+"ort.wasm.min.mjs");
+    ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=ortBase;ort.env.wasm.proxy=false;
+    let cache=null,cached=null;
+    try{cache=await caches.open("pulsefield-htdemucs-v1");cached=await cache.match(modelURL)}catch{}
+    let bytes;
+    if(cached){progress("Opening cached model…");bytes=await cached.arrayBuffer()}
+    else{
+      progress("Downloading the 166 MB model…");
+      const response=await fetch(modelURL);if(!response.ok)throw Error("Model download returned "+response.status);
+      const reader=response.body.getReader(),parts=[];let total=0,previousMB=-1;
+      while(true){const chunk=await reader.read();if(chunk.done)break;parts.push(chunk.value);total+=chunk.value.length;
+        const mb=Math.floor(total/1000000);if(mb!==previousMB){progress("Downloading model · "+mb+" MB received");previousMB=mb}}
+      const data=new Uint8Array(total);let offset=0;
+      for(const part of parts){data.set(part,offset);offset+=part.length}parts.length=0;bytes=data.buffer;
+      if(cache){try{await cache.put(modelURL,new Response(bytes))}catch{}}
+    }
+    progress("Preparing the model…");session=await ort.InferenceSession.create(bytes,{executionProviders:["wasm"]});bytes=null;
+    const {left,right}=event.data,n=left.length,block=343980,overlap=Math.floor(block/4),stride=block-overlap;
+    const count=1+Math.ceil(Math.max(0,n-block)/stride);
+    const weights=new Float32Array(n),vocals=[new Float32Array(n),new Float32Array(n)],bass=[new Float32Array(n),new Float32Array(n)];
+    for(let k=0;k<count;k++){
+      const start=k*stride,size=Math.min(block,n-start),input=new Float32Array(block*2);
+      input.set(left.subarray(start,start+size));input.set(right.subarray(start,start+size),block);
+      progress("Separating vocals and bass · "+(k+1)+" / "+count);
+      const tensor=new ort.Tensor("float32",input,[1,2,block]);
+      const outputs=await session.run({mix:tensor}),result=outputs.stems;
+      if(!result||result.data.length!==8*block)throw Error("Unexpected model output");
+      for(let i=0;i<size;i++){
+        const w=Math.min(1,k===0?1:(i+1)/overlap,k===count-1?1:(block-i)/overlap);
+        weights[start+i]+=w;
+        for(let c=0;c<2;c++){vocals[c][start+i]+=result.data[(6+c)*block+i]*w;bass[c][start+i]+=result.data[(2+c)*block+i]*w}
+      }
+      for(const output of Object.values(outputs))output.dispose();tensor.dispose();
+    }
+    for(let c=0;c<2;c++)for(let i=0;i<n;i++){vocals[c][i]/=weights[i];bass[c][i]/=weights[i]}
+    self.postMessage({vocals,bass},[...vocals,...bass].map(channel=>channel.buffer));
+  }catch(err){self.postMessage({error:String(err.message||err)})}
+  finally{if(session)await session.release()}
+}
+$("separate").onclick=()=>{
+  if(!track||decoding||inferenceWorker||aiLayers)return;
+  stopPreview();
+  let workerURL;
+  try{
+    const code="self.onmessage="+separationWorker.toString()+";";
+    workerURL=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));
+    inferenceWorker=new Worker(workerURL,{type:"module"});
+  }catch{message("AI separation is unavailable in this browser. The three frequency bands are ready.");return}
+  finally{if(workerURL)URL.revokeObjectURL(workerURL)}
+  const worker=inferenceWorker;
+  $("cancelAI").hidden=false;renderLanes();message("Starting separation…");
+  const failed=()=>{if(worker!==inferenceWorker)return;cancelAnalysis();message("AI separation could not finish. Check your connection and try a shorter region in desktop Chrome or Edge. The original bands are ready.")};
+  worker.onerror=failed;
+  worker.onmessage=e=>{
+    if(worker!==inferenceWorker)return;
+    if(e.data.error){failed();return}
+    if(e.data.text){message(e.data.text);return}
+    aiLayers={vocals:e.data.vocals,bass:e.data.bass};layerCache.clear();cancelAnalysis();
+    message("Vocals and bass separated. Audition the four rows, then map them to your pads.");
+  };
+  const channels=channelsFor(0),left=channels[0].slice(),right=(channels[1]||channels[0]).slice();
+  worker.postMessage({left,right},[left.buffer,right.buffer]);
+};
+$("cancelAI").onclick=()=>{cancelAnalysis();message("Separation cancelled. The original bands are ready.")};
+
+document.addEventListener("dragover",event=>{if(event.dataTransfer?.types.includes("Files"))event.preventDefault()});
+document.addEventListener("drop",event=>{
+  const file=event.dataTransfer?.files[0];if(!file)return;
+  event.preventDefault();importFile(file);
+});
+</script></body></html>
