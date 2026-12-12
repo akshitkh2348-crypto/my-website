@@ -927,6 +927,22 @@ input#crossfade::-moz-range-thumb{width:23px;height:34px;border:1px solid #08090
 }
 .audio-test{margin:16px 0}
 .audio-test span{flex:1;color:var(--lime)}
+/* Fix the canvas block size so its backing-store height cannot resize the rack. */
+#wave{flex:none;height:clamp(40px,calc(100svh - 869px),98px)}
+#sampleMessage{overflow-wrap:anywhere}
+@media(min-width:941px){
+  .looper{flex:1}
+  .instrument{min-height:0}
+  #grid,body.stage #grid{min-height:clamp(404px,calc(100svh - 316px),780px)}
+}
+@media(min-width:941px) and (max-height:875px){
+  #grid,body.stage #grid{min-height:clamp(404px,calc(100svh - 278px),640px)}
+  #wave{height:32px}
+}
+@media(max-width:940px){
+  #wave{height:58px}
+  .encoder:first-child output{line-height:1.25}
+}
 
 </style>
 </head>
@@ -986,14 +1002,14 @@ input#crossfade::-moz-range-thumb{width:23px;height:34px;border:1px solid #08090
       <div class="transport-buttons">
         <button class="go" id="play" data-icon="play" aria-label="Play" title="Play or pause (Space)"></button>
         <button id="stop" data-icon="stop" title="Stop and return to start (Esc)" aria-label="Stop"></button>
-        <button id="record" title="Record an overdub (Enter)" aria-label="Record" aria-pressed="false"><i></i></button>
+        <button id="record" title="Record pad hits as a pattern (Enter)" aria-label="Record" aria-pressed="false"><i></i></button>
         <button id="metro" data-icon="metro" title="Metronome" aria-label="Metronome"></button>
       </div>
       <div class="tempo field">
         <button id="slower" aria-label="Decrease BPM" title="Nudge down">−</button>
         <label><input id="bpm" type="number" min="60" max="200" step="1" value="128" aria-label="Tempo in beats per minute">BPM</label>
         <button id="faster" aria-label="Increase BPM" title="Nudge up">+</button>
-        <button id="tap">Tap</button>
+        <button id="tap" title="Tap at least twice to set BPM">Tap</button>
       </div>
       <div class="clock">
         <output id="position">01.1.1</output>
@@ -1071,7 +1087,7 @@ input#crossfade::-moz-range-thumb{width:23px;height:34px;border:1px solid #08090
             <div class="vox-controls">
               <select id="voxScope" aria-label="Vocal source"><option value="auto">Vox + imports</option><option value="all">All pads</option></select>
               <select id="voxMode" aria-label="Vocal character"><option value="lead">Lead vocal</option><option value="high">Chipmunk</option><option value="deep">Deep −7</option><option value="gate">Chop gate</option></select>
-              <select id="voxShift" aria-label="Pitch up in semitones" title="Choose a pitch to engage Chipmunk"><option value="5">+5 st</option><option value="7">+7 st</option><option value="12">+12 st</option></select>
+              <select id="voxShift" aria-label="Pitch up in semitones" title="Choose a pitch to engage Chipmunk"><option value="0" disabled>Pitch ↑</option><option value="5">+5 st</option><option value="7">+7 st</option><option value="12">+12 st</option></select>
             </div>
             <label>Bleed <input id="isolate" aria-label="Vocal isolation" type="range" min="0" max="100"> Isolation <output id="isolateOut"></output></label>
             <small>Center channel · 300 Hz – 3.5 kHz · Other centered sounds can bleed through.</small>
@@ -1083,7 +1099,7 @@ input#crossfade::-moz-range-thumb{width:23px;height:34px;border:1px solid #08090
           </div>
         </section>
         <section class="hardware effects">
-          <div class="moduleTitle"><h2><span data-icon="sliders"></span>Performance FX</h2><button id="fxMode" aria-pressed="false" title="Switch between momentary hold and latching effects">Hold</button><button class="text-button" id="resetFX" data-icon="reset">Reset</button></div>
+          <div class="moduleTitle"><h2><span data-icon="sliders"></span>Performance FX</h2><button id="fxMode" aria-pressed="false" title="Switch between momentary hold and latching effects">Hold</button><button class="text-button" id="resetFX" data-icon="reset" title="Release effects and reset encoders">Reset</button></div>
           <div id="knobs"></div>
           <div class="holds" id="fxStrip">
             <button id="repeat" title="Repeat the last beat at the Rate setting (9)">Repeat</button>
@@ -1109,7 +1125,7 @@ input#crossfade::-moz-range-thumb{width:23px;height:34px;border:1px solid #08090
           <div id="matrix" aria-label="Loop tracks, select a track label to mute"></div>
           <div class="loop-actions">
             <button id="undo" data-icon="undo">Undo</button><button id="clear" data-icon="trash">Clear</button>
-            <button id="export" data-icon="save">Export WAV</button>
+            <button id="export" data-icon="save" title="Render one cycle of the selected pad arrangement as stereo WAV">Export WAV</button>
           </div>
         </section>
       </aside>
@@ -1540,7 +1556,7 @@ function buildGraph(ctx){
   compressor.connect(master).connect(analyser).connect(ctx.destination);
   const graph={ctx,bus,mix,tracks,vocal,lp,hp,dry,wet,drive,grit,left,right,echo,feedback,reverb,tailFeed,freeze,space,
     repeat,feed,recycle,loopGain,direct,gate,tape,slow,normal,master,analyser,
-    playing:new Set(),chokes:new Map(),repeatOn:false,braking:false,gateOn:false};
+    playing:new Set(),repeatOn:false,braking:false,gateOn:false};
   setEffects(graph,state.fx,true);updateVocal(graph,true);
   return graph;
 }
@@ -1575,13 +1591,17 @@ function setEffects(g,fx,instant=false){
   set(g.repeat.delayTime,rates[fx.rate]*60/state.bpm);
   set(g.master.gain,state.volume/100);tapeBrake(g,!!fx.brake);
 }
-function switchRepeat(on){
-  if(!live||on===live.repeatOn)return;
-  live.repeatOn=on;
+function switchRepeat(on,g=live){
+  if(!g||on===g.repeatOn)return;
+  g.repeatOn=on;
   // Leave some input open so a new hit can seed an empty capture.
-  for(const [node,value] of [[live.direct,.24],[live.feed,.22],[live.recycle,.925],[live.loopGain,.96]]){
-    smooth(node.gain,on?value:Number(node===live.direct||node===live.feed),audio);
+  for(const [node,value] of [[g.direct,.24],[g.feed,.22],[g.recycle,.925],[g.loopGain,.96]]){
+    smooth(node.gain,on?value:Number(node===g.direct||node===g.feed),g.ctx);
   }
+}
+function gatePulse(g,start,length){
+  g.gate.gain.setTargetAtTime(1,start,.002);
+  g.gate.gain.setTargetAtTime(.038,start+length*.56,.003);
 }
 function fadeVoice(v,when){
   const t=Math.max(when,v.start);
@@ -1892,8 +1912,7 @@ function schedule(){
     const length=rates[currentFX().rate]*secondsPerBeat();
     nextGate=Math.max(nextGate,now);
     while(nextGate<ahead){
-      live.gate.gain.setTargetAtTime(1,nextGate,.002);
-      live.gate.gain.setTargetAtTime(.038,nextGate+length*.56,.003);
+      gatePulse(live,nextGate,length);
       nextGate+=length;
     }
   }
@@ -2254,7 +2273,7 @@ function syncVox(){
   $("voxState").classList.toggle("active",v.on&&!!live);
   pressed($("voxPanel"),v.on);$("voxPanel").classList.toggle("expanded",!$("vocalBox").hidden);
   $("voxPanel").setAttribute("aria-expanded",String(!$("vocalBox").hidden));
-  $("voxMode").value=v.mode;$("voxScope").value=v.scope;$("voxShift").value=v.shift;
+  $("voxMode").value=v.mode;$("voxScope").value=v.scope;$("voxShift").value=v.mode==="high"?v.shift:0;
   $("isolate").value=v.isolation;$("isolateOut").value=v.isolation+"%";fillSlider($("isolate"));
 }
 function bindVox(){
@@ -2267,7 +2286,11 @@ function bindVox(){
   $("voxMode").onchange=()=>change({mode:$("voxMode").value});
   $("voxShift").onchange=()=>change({shift:Number($("voxShift").value),mode:"high"});
   $("isolate").oninput=()=>change({isolation:Number($("isolate").value)});
-  $("voxTest").onclick=()=>{change({});manual(padID(40),1,false)};
+  $("voxTest").onclick=()=>{
+    change({});
+    const voice=Array.from({length:8},(_,i)=>padID(i+40)).find(id=>!custom.has(id)&&audible(id));
+    manual(voice??padID(40),1,false);
+  };
   syncVox();
 }
 function bindPerformance(){
@@ -2419,9 +2442,45 @@ async function checkAudio(){
     const chopped=await render("gate"),blocks=Array.from({length:80},(_,i)=>rms(chopped,.1+i*.01,.11+i*.01));
     if(!(Math.min(...blocks)<Math.max(...blocks)*.24))throw Error("gate");
     report.push("Gate");
-    out.textContent="Passed · "+report.join(" · ")+" · Stereo master";
+    out.textContent="Testing seven FX on the stereo master…";
+    await checkEffects();report.push("7 FX","Stereo master");
+    out.textContent="Passed · "+report.join(" · ");
   }catch(err){out.textContent="Check failed · "+err.message}
   finally{b.disabled=false}
+}
+// Compare each effect against dry PCM, including delayed energy on both channels.
+async function checkEffects(){
+  const sr=44100;
+  async function testRender(which){
+    const ctx=new OfflineAudioContext(2,2*sr,sr),g=buildGraph(ctx);
+    const fx={...defaults,drive:0,delay:0,reverb:0};
+    if(which==="sweep")fx.filter=-78;
+    if(which==="crush"){fx.drive=70;fx.crush=true}
+    if(which==="space"){fx.space=true;fx.reverb=82}
+    if(which==="echo")fx.delay=80;
+    if(which==="brake")fx.brake=true;
+    setEffects(g,fx,true);g.master.gain.value=1;
+    if(which==="repeat")switchRepeat(true,g);
+    if(which==="gate")for(let t=0;t<1;t+=.125)gatePulse(g,t,.125);
+    const src=ctx.createBufferSource(),pulse=ctx.createBuffer(1,sr*.42,sr);
+    const data=pulse.getChannelData(0);
+    for(let i=0;i<data.length;i++)data[i]=.11*Math.sin(tau*i*1550/sr)+.03*Math.cos(tau*i*217/sr);
+    src.buffer=pulse;src.connect(g.bus);src.start(.05);
+    return ctx.startRendering();
+  }
+  const dry=await testRender("");
+  for(const name of fxTypes){
+    const wet=await testRender(name);
+    for(let channel=0;channel<2;channel++){
+      const data=wet.getChannelData(channel),reference=dry.getChannelData(channel);
+      let diff=0,energy=0;
+      const start=["echo","space","repeat"].includes(name)?Math.floor(sr*.5):0;
+      for(let i=start;i<data.length;i++){
+        diff+=(data[i]-reference[i])**2;energy+=data[i]**2;
+      }
+      if(!(energy>.0001&&diff>.001))throw Error(name+" output");
+    }
+  }
 }
 
   </script>
@@ -3131,6 +3190,7 @@ function renderLanes(){
   $("mapKit").title="Replace pads starting at "+keyLabel(first);
   $("mappingHint").textContent=overwrite?"Replaces "+overwrite+" custom pad"+(overwrite===1?"":"s")+" in this bank.":"";
   $("separate").title="Optional AI stem separation. Center vox is ready without a download.";
+  $("stemNote").textContent=aiLayers?"Local AI · vocals and bass":"Optional AI · 166 MB on first use";
   $("previewRegion").disabled=decoding||!track;
   $("mapping").disabled=busy;
   for(const id of ["regionStart","regionEnd","chopMode","destination"])$(id).disabled=decoding||!track;
@@ -3392,7 +3452,7 @@ window.addEventListener("pagehide",endMic);
 async function separationWorker(event){
   let session;
   try{
-    const ortBase="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
+    const ortBase="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.3/dist/";
     const modelURL="https://huggingface.co/StemSplitio/htdemucs-onnx/resolve/main/htdemucs_fp16weights.onnx";
     const progress=text=>self.postMessage({text});
     progress("Loading the audio separation engine…");
@@ -3412,7 +3472,9 @@ async function separationWorker(event){
       for(const part of parts){data.set(part,offset);offset+=part.length}parts.length=0;bytes=data.buffer;
       if(cache){try{await cache.put(modelURL,new Response(bytes))}catch{}}
     }
-    progress("Preparing the model…");session=await ort.InferenceSession.create(bytes,{executionProviders:["wasm"]});bytes=null;
+    progress("Preparing the model…");session=await ort.InferenceSession.create(new Uint8Array(bytes),{
+      executionProviders:["wasm"],executionMode:"sequential",graphOptimizationLevel:"basic",enableCpuMemArena:false
+    });bytes=null;
     const {left,right}=event.data,n=left.length,block=343980,overlap=Math.floor(block/4),stride=block-overlap;
     const count=1+Math.ceil(Math.max(0,n-block)/stride);
     const weights=new Float32Array(n),vocals=[new Float32Array(n),new Float32Array(n)],bass=[new Float32Array(n),new Float32Array(n)];
@@ -3432,7 +3494,7 @@ async function separationWorker(event){
     }
     for(let c=0;c<2;c++)for(let i=0;i<n;i++){vocals[c][i]/=weights[i];bass[c][i]/=weights[i]}
     self.postMessage({vocals,bass},[...vocals,...bass].map(channel=>channel.buffer));
-  }catch(err){self.postMessage({error:String(err.message||err)})}
+  }catch(err){self.postMessage({error:String(err?.message||err)})}
   finally{if(session)await session.release()}
 }
 $("separate").onclick=()=>{
@@ -3447,11 +3509,16 @@ $("separate").onclick=()=>{
   finally{if(workerURL)URL.revokeObjectURL(workerURL)}
   const worker=inferenceWorker;
   $("cancelAI").hidden=false;renderLanes();message("Starting separation…");
-  const failed=()=>{if(worker!==inferenceWorker)return;cancelAnalysis();message("AI unavailable. The local Center vox and Low band slices are ready. Try a shorter region or check your connection.")};
-  worker.onerror=failed;
+  const failed=reason=>{
+    if(worker!==inferenceWorker)return;
+    cancelAnalysis();
+    const cause=String(reason||"The browser closed the model worker").replace(/https?:\/\/[^ ]+/g,"model host").slice(0,310);
+    message("AI unavailable · "+cause+". Center vox and Low band are ready locally.");
+  };
+  worker.onerror=e=>failed(e.message);
   worker.onmessage=e=>{
     if(worker!==inferenceWorker)return;
-    if(e.data.error){failed();return}
+    if(e.data.error){failed(e.data.error);return}
     if(e.data.text){message(e.data.text);return}
     aiLayers={vocals:e.data.vocals,bass:e.data.bass};layerCache.clear();cancelAnalysis();
     message("Vocals and bass separated. Audition the four rows, then map them to your pads.");
@@ -4332,7 +4399,7 @@ function startDJStudio(){
     const display=node.querySelector("output");
     const update=()=>{
       const v=d.eq[key];
-      const name=key==="filter"?(v===0?"Open":(v<0?"LP ":"HP ")+Math.abs(v)):fmt(v)+" dB";
+      const name=key==="filter"?(v===0?"Open":(v<0?"LP ":"HP ")+Math.round(v<0?20000*2**(v*.072):18*2**(v*.088))+" Hz"):fmt(v)+" dB";
       dialPosition(node,.5+.5*v/(v<0?-min:max));
       display.value=name;node.setAttribute("aria-valuenow",v);node.setAttribute("aria-valuetext",name);
     };
