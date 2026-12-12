@@ -686,6 +686,80 @@ input#crossfade::-moz-range-thumb{width:23px;height:34px;border:1px solid #08090
 }
 
 </style>
+  <style>
+/* Live sources stay on their original channel strip. */
+.dj-stream,.dj-load{height:35px;gap:5px;padding:0 10px;white-space:nowrap}
+.dj-stream{background:color-mix(in srgb,var(--accent) 10%,#1c1f23);border-color:color-mix(in srgb,var(--accent) 50%,#212427);color:var(--accent);font-size:13px}
+.dj-stream svg{width:16px;height:16px}
+.has-input .dj-stream{background:var(--accent);color:#0d1014;box-shadow:0 0 10px color-mix(in srgb,var(--accent) 20%,transparent)}
+.has-input .track-intro span{color:var(--accent)}
+.has-input>.dj-display,.has-input>.turntable,.has-input>.hot-row,.has-input>.deck-controls{display:none}
+#deckView.receiving i{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+#deckView.receiving.capturing i{background:#ff5266;box-shadow:0 0 7px #f46777}
+.live-monitor{flex:1;display:flex;flex-direction:column;gap:var(--space);justify-content:space-between;min-width:0}
+.stream-wave{display:block;width:100%;height:clamp(50px,8.4vh,84px);margin:6px 0 4px;background:linear-gradient(transparent 49%,#ffffff20 49% 51%,transparent 51%),repeating-linear-gradient(#ffffff09 0 1px,transparent 1px 12px),repeating-linear-gradient(90deg,#ffffff09 0 1px,transparent 1px 15px)}
+.live-monitor .dj-status b{color:var(--accent);font-weight:600}
+.live-monitor .dj-status b:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor;margin-right:6px}
+.monitor-visual{position:relative;flex:1;min-height:clamp(155px,calc(var(--disk) - 20px),280px);display:grid;place-items:center}
+.monitor-visual canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.monitor-core{
+  display:grid;place-items:center;align-content:center;gap:5px;width:clamp(76px,calc(var(--disk) * .4),120px);aspect-ratio:1;
+  color:var(--accent);font:700 12px var(--mono);letter-spacing:.15em;
+  border-radius:50%;box-shadow:0 0 0 2px #111318,0 0 0 4px var(--accent),0 0 0 7px #151719,0 0 26px #0006,inset 0 2px 0 #ffffff30;
+  background:radial-gradient(circle at 32% 20%,#33373d,#101216 73%)
+}
+.monitor-core svg{width:34%;height:auto;stroke-width:1.6}
+.input-strip{display:grid;gap:9px}
+.input-strip>span{font-size:13px;line-height:1.3;color:#d1d4da;text-align:center}
+.input-strip label{display:flex;align-items:center;gap:12px;text-transform:uppercase;font:600 12px var(--mono);color:#bfc6cc}
+.input-strip input{flex:1;min-width:0}
+.input-strip output{min-width:62px;text-align:right;color:var(--accent);text-transform:none}
+.input-controls{display:grid;grid-template-columns:1fr 1.35fr;gap:9px;padding-top:var(--space);border-top:1px solid #ffffff22}
+.input-controls button{height:41px;padding:0 6px}
+.input-controls [data-live=disconnect]{border-color:#935563;color:#ffc1c9;background:#40272d}
+#streamBox{--accent:var(--cyan);width:min(445px,94vw);background:linear-gradient(150deg,#292d32,#1b1e23);border-color:#50545b;padding:23px}
+#streamBox[data-side=B]{--accent:var(--rose)}
+#streamTitle{font-size:21px}
+#streamBox .source-switch,#streamBox .music-pages{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:17px}
+#streamBox .source-switch{background:#131518;border-radius:9px;padding:4px;border:1px solid #34373c;gap:4px}
+#streamBox .source-switch button{padding:9px 5px;color:#bdc3ca;background:none;border:1px solid transparent;box-shadow:none}
+#streamBox .source-switch button[aria-pressed=true]{background:#30353b;border-color:#484d54;color:var(--accent);box-shadow:0 2px 4px #0005}
+#streamBox .share-step{display:flex;align-items:baseline;gap:10px;color:#ebecef;line-height:1.5;margin:18px 0 9px}
+#streamBox .share-step b{color:var(--accent);font:600 13px/22px var(--mono);background:#14161a;min-width:22px;text-align:center;border-radius:50%}
+#streamBox .music-pages{margin:0 0 0 32px}
+.music-pages a,#openPlayer{display:flex;align-items:center;justify-content:space-between;gap:4px;text-decoration:none;font-size:13px;font-weight:600;color:#f3f6f7;background:#191c20;border:1px solid #50555a;border-radius:7px;padding:10px 12px}
+.music-pages a:hover,#openPlayer:hover{background:#282b30;border-color:var(--accent)}
+.music-pages a:first-child span{color:#55e591}
+.music-pages a:last-child span{color:#ff7e82}
+.music-pages span{font:600 16px/1 var(--mono)}
+.connect-source{background:var(--accent);color:#0c1114;box-shadow:0 2px #1115,inset 0 1px #ffffff75;border:1px solid #ffffff30;width:100%;margin-top:14px;padding:12px;font-weight:700}
+#streamBox .source-note{font-size:12px;line-height:1.5;color:#b6bdc6;margin-top:11px}
+.stream-privacy{border-top:1px solid #47494e;padding-top:12px}
+#streamBox #streamNotice{color:#ffdb8b;font-size:13px;line-height:1.4}
+#streamNotice:empty{display:none}
+#linkSource label{display:block;font-size:14px;font-weight:600;margin:17px 0 8px}
+#musicUrl{width:100%;border:1px solid #53585e;padding:11px;background:#111316;border-radius:6px;font-size:15px}
+#musicUrl:focus{outline:1px solid var(--accent)}
+#openPlayer{margin-top:9px;justify-content:center;color:var(--accent)}
+@media(max-width:1100px){
+ .dj-player .deck-head{gap:6px}
+ .dj-stream,.dj-load{padding:0 7px;font-size:12px;gap:4px}
+ .dj-load svg{display:none}
+}
+@media(min-width:831px) and (max-width:980px),(max-width:380px){
+ .dj-stream svg{display:none}
+ .dj-stream,.dj-load{padding:0 6px}
+ .restore-demo{padding:6px}
+ .track-intro span{letter-spacing:0;font-size:9px}
+}
+@media(max-width:480px){
+ #streamBox{padding:16px}
+ #streamBox .music-pages{margin-left:0}
+ .music-pages a{padding:10px 8px;font-size:12px}
+ #musicUrl{font-size:16px}
+}
+
+</style>
 </head>
 <body>
   <header class="mast">
@@ -831,6 +905,32 @@ input#crossfade::-moz-range-thumb{width:23px;height:34px;border:1px solid #08090
   </main>
   <div id="toast" hidden role="status"></div>
   <input id="audioFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac,.aif,.aiff" hidden>
+  <dialog id="streamBox" aria-labelledby="streamTitle">
+    <div class="moduleTitle"><h2 id="streamTitle">Stream to deck A</h2><button class="close" aria-label="Close stream options">×</button></div>
+    <div class="source-switch" role="group" aria-label="Stream source">
+      <button id="chooseTab" aria-pressed="true">Browser tab</button>
+      <button id="chooseLink" aria-pressed="false">Audio URL</button>
+    </div>
+    <section id="tabSource">
+      <p class="share-step"><b>1</b> Start your music in another browser tab.</p>
+      <div class="music-pages">
+        <a href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">Open Spotify <span>↗</span></a>
+        <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">Open YouTube <span>↗</span></a>
+      </div>
+      <p class="share-step"><b>2</b> Come back here, choose the music tab and turn on “Share tab audio” in the browser prompt.</p>
+      <button class="connect-source" id="shareMusic" data-icon="broadcast">Share tab audio</button>
+      <p id="tabHelp" class="source-note">Use desktop Chrome or Edge. The browser asks to share a tab. The deck immediately discards video and uses only audio. Some protected tracks may be silent.</p>
+    </section>
+    <form id="linkSource" hidden novalidate>
+      <label for="musicUrl">Direct audio or radio stream</label>
+      <input type="url" id="musicUrl" placeholder="https://radio.example/live.mp3" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="source-note" id="urlHelp">Use an HTTPS audio link that allows browser mixing (CORS). For a Spotify or YouTube page, choose Browser tab.</p>
+      <button class="connect-source" type="submit" id="playLink" data-icon="broadcast">Connect stream</button>
+      <a id="openPlayer" target="_blank" rel="noopener noreferrer" hidden>Open player ↗</a>
+    </form>
+    <p id="streamNotice" role="status"></p>
+    <p class="source-note stream-privacy">Audio stays on this device. A live input goes through the mixer and is included in Rec mix. Use audio you have permission to mix.</p>
+  </dialog>
   <dialog id="help" aria-labelledby="helpTitle">
     <div class="moduleTitle"><h2 id="helpTitle">Playing live</h2><button class="close" aria-label="Close guide">×</button></div>
     <div class="key-help" id="keyGuide"></div>
@@ -841,6 +941,7 @@ input#crossfade::-moz-range-thumb{width:23px;height:34px;border:1px solid #08090
     <p>Drop audio on a pad to sample there, or import a track to chop it. Press Mic twice to capture a take. Samples and loops save in this browser. WAV export renders the pad loop. Use <b>Rec mix</b> in DJ decks for the live output.</p>
     <p><b>DJ decks</b> · <b>O</b> and <b>P</b> toggle decks A and B. Use <b>[</b> and <b>]</b> to move the crossfader, or <b>\</b> to center it. <b>Esc</b> stops both decks and the pad loop. Switching views keeps audio running.</p>
     <p>Seek on the waveform or turn a jog wheel. <b>Cue</b> stores a position while paused and returns to it during play. Use <b>Set</b> and a numbered pad to replace a hot cue. Press a numbered pad to play from it.</p>
+    <p><b>Stream</b> feeds tab audio or an HTTPS stream into one channel. Live inputs use the same EQ, filters and crossfader as files. Control playback in the original tab. <b>O</b> or <b>P</b> mutes a live channel. <b>Disconnect</b> restores the previous track. <b>Stop all</b> ends both streams.</p>
     <p><b>Sync</b> matches master BPM and aligns beats. Correct the estimated source BPM if needed. Tempo changes also change pitch. <b>Chop</b> opens the loop or the next phrase in the sampler. Deck tracks and cues last until you reload.</p>
   </dialog>
   <dialog id="padEditor" aria-labelledby="padTitle">
@@ -1535,6 +1636,7 @@ async function exportWav(){
   <script>
 "use strict";
 const icons={
+  broadcast:'<circle cx="12" cy="12" r="2.3" fill="currentColor"/><path d="M7.6 7.5a6.4 6.4 0 0 0 0 9m8.8 0a6.4 6.4 0 0 0 0-9M4.5 4.5a10.6 10.6 0 0 0 0 15m15 0a10.6 10.6 0 0 0 0-15"/>',
   decks:'<rect x="1" y="5" width="22" height="14" rx="3"/><circle cx="6.5" cy="12" r="3"/><circle cx="17.5" cy="12" r="3"/><path d="M12 9v6"/>',
   keyboard:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M6 12h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M8 15h8"/>',
   expand:'<path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/>',
@@ -2657,7 +2759,7 @@ function djChannel(ctx,output){
 class DJPlayer{
   constructor(side,onChange){
     this.side=side;this.changed=onChange;
-    this.song=null;this.channel=null;this.voice=null;this.pos=0;this.at=0;this.speed=1;
+    this.song=null;this.input=null;this.channel=null;this.voice=null;this.pos=0;this.at=0;this.speed=1;
     this.synced=true;this.loop=null;this.beats=4;this.cue=0;this.hot=[];this.serial=0;
     this.resetEQ();
   }
@@ -2677,6 +2779,10 @@ class DJPlayer{
     set(c.level.gain,(this.eq.level/100)**1.6);
     const angle=(cross+100)*Math.PI/400;
     set(c.cross.gain,this.side==="A"?Math.cos(angle):Math.sin(angle));
+  }
+  connectChannel(cross){
+    if(!this.channel){this.channel=djChannel(audio,live.mix);this.updateEQ(cross,true)}
+    return this.channel.high;
   }
   load(song){
     this.stopVoice();this.song=song;this.pos=0;this.cue=0;this.beats=4;this.loop=null;
@@ -2700,14 +2806,13 @@ class DJPlayer{
   start(position,when,cross){
     if(!this.song)return;
     wake();this.stopVoice();
-    if(!this.channel){this.channel=djChannel(audio,live.mix);this.updateEQ(cross,true)}
     const src=audio.createBufferSource(),fade=audio.createGain();
     this.pos=clamp(position,0,Math.max(0,this.duration-.0001));
     this.at=Math.max(audio.currentTime,when);
     src.buffer=this.song.buffer;src.playbackRate.value=this.speed;
     if(this.loop){src.loop=true;src.loopStart=this.loop.start;src.loopEnd=this.loop.end}
     fade.gain.value=0;fade.gain.setTargetAtTime(1,this.at,.002);
-    src.connect(fade).connect(this.channel.high);
+    src.connect(fade).connect(this.connectChannel(cross));
     const token=this.voice={src,fade};
     src.onended=()=>{
       src.disconnect();fade.disconnect();
@@ -2747,6 +2852,305 @@ class DJPlayer{
 }
 
   </script>
+  <!-- streams.js -->
+  <script>
+"use strict";
+
+function createDeckStreams({ui,decks,colors,refresh,getCross,isRecording}){
+  const dialog=$("streamBox"),tabBtn=$("shareMusic"),urlField=$("musicUrl");
+  const canShare=!!(window.isSecureContext&&navigator.mediaDevices?.getDisplayMedia);
+  const message=text=>{$("streamNotice").textContent=text};
+  let selected=null,pending=null;
+  const hostIs=(host,domain)=>host===domain||host.endsWith("."+domain);
+  const service=host=>["youtube.com","youtu.be","youtube-nocookie.com"].some(domain=>hostIs(host,domain))?"YouTube":
+    ["spotify.com","spotify.link","spotify.app.link"].some(domain=>hostIs(host,domain))?"Spotify":"";
+  const fail=text=>Object.assign(new Error(text),{display:text});
+
+  // File playback and the stream each have their own transport. An input occupies
+  // the channel only after it opens, leaving the original track available to resume.
+  function bind(d){
+    const el=ui[d.side],section=document.createElement("section");
+    section.className="live-monitor";section.hidden=true;
+    section.setAttribute("aria-label","Live input "+d.side);
+    section.innerHTML=`
+      <div class="dj-display">
+        <div class="deck-readout"><span data-live="timer">00:00</span>
+          <strong data-live="db">−∞</strong><small>dB</small>
+        </div>
+        <canvas class="stream-wave" data-live="scope" aria-label="Input waveform"></canvas>
+        <div class="dj-status"><b data-live="state">Connecting</b><span>Input ${d.side}</span></div>
+      </div>
+      <div class="monitor-visual">
+        <canvas data-live="spectrum" aria-hidden="true"></canvas>
+        <div class="monitor-core">${icon("broadcast")}<span data-live="kind">Live</span></div>
+      </div>
+      <div class="input-strip">
+        <span data-live="note" role="status"></span>
+        <label>Trim<input data-live="trim" type="range" min="-18" max="6" value="0" step=".5" aria-label="Deck ${d.side} input trim" title="Double-click to return to 0 dB"><output data-live="readout">0 dB</output></label>
+      </div>
+      <div class="input-controls">
+        <button data-live="mute" aria-pressed="false">Mute</button>
+        <button data-live="disconnect">Disconnect</button>
+      </div>`;
+    el.panel.append(section);
+    const m=el.monitor={section};
+    for(const item of section.querySelectorAll("[data-live]"))m[item.dataset.live]=item;
+    el.stream.onclick=()=>open(d);
+    m.mute.onclick=()=>mute(d);
+    m.disconnect.onclick=()=>finish(d,d.input,"Stream disconnected.");
+    m.trim.oninput=()=>{
+      if(!d.input)return;
+      const value=Number(m.trim.value);
+      m.readout.value=(value>0?"+":"")+value+" dB";
+      fillSlider(m.trim);smooth(d.input.trim.gain,10**(value/20),audio);
+    };
+    m.trim.ondblclick=()=>{m.trim.value="0";m.trim.oninput()};
+  }
+
+  function choose(tab){
+    pressed($("chooseTab"),tab);pressed($("chooseLink"),!tab);
+    $("tabSource").hidden=!tab;$("linkSource").hidden=tab;
+    $("openPlayer").hidden=true;
+    message(isRecording()?"Rec mix is on. Your new input will be included in the recording.":"");
+    if(tab&&!canShare)message("Tab audio isn't available here. Try desktop Chrome or Edge, or choose Audio URL.");
+  }
+  function open(d){
+    if(dialog.open)return;
+    selected=d;urlField.value="";
+    dialog.dataset.side=d.side;
+    $("streamTitle").textContent="Stream to deck "+d.side;
+    $("openPlayer").removeAttribute("href");
+    setBusy(false);choose(canShare);dialog.showModal();
+  }
+  function setBusy(busy){
+    tabBtn.disabled=busy||!canShare;
+    for(const id of ["chooseTab","chooseLink","musicUrl","playLink"])$(id).disabled=busy;
+    dialog.setAttribute("aria-busy",String(busy));
+  }
+  function dispose(input){
+    if(!input||input.released)return;
+    input.released=true;
+    clearTimeout(input.timer);
+    input.abort?.abort();
+    if(input.capture)for(const track of input.capture.getTracks())track.stop();
+    if(input.media){
+      input.media.pause();
+      input.media.removeAttribute("src");input.media.load();
+    }
+    for(const node of [input.source,input.trim,input.analyser,input.gate])node?.disconnect();
+  }
+  function cancel(){
+    if(!pending)return;
+    const ticket=pending;pending=null;
+    dispose(ticket);setBusy(false);
+  }
+  function detach(d){
+    if(!d.input)return;
+    const input=d.input;d.input=null;
+    dispose(input);
+  }
+  function finish(d,input,notice){
+    if(!input||d.input!==input)return;
+    detach(d);refresh(d);
+    info("Deck "+d.side+" · "+notice);
+  }
+  function watch(ticket,target,type,fn){
+    target.addEventListener(type,fn,{signal:ticket.abort.signal});
+  }
+  function mute(d){
+    if(!d.input)return;
+    const input=d.input;
+    input.muted=!input.muted;
+    if(!input.muted)wake();
+    smooth(input.gate.gain,input.muted?0:1,audio);render(d);
+  }
+  async function tabInput(ticket){
+    // The chooser requires video. Release that track immediately, before making
+    // any audio connection. Only a user-selected tab can feed the mixer.
+    const capture=await navigator.mediaDevices.getDisplayMedia({
+      video:{displaySurface:"browser",frameRate:1},
+      audio:{suppressLocalAudioPlayback:true,autoGainControl:false,noiseSuppression:false,echoCancellation:false},
+      selfBrowserSurface:"exclude",systemAudio:"exclude",monitorTypeSurfaces:"exclude",surfaceSwitching:"exclude"
+    });
+    const surface=capture.getVideoTracks()[0]?.getSettings?.().displaySurface;
+    for(const v of capture.getVideoTracks())v.stop();
+    if(pending!==ticket){
+      for(const t of capture.getTracks())t.stop();
+      throw fail("Tab sharing cancelled.");
+    }
+    ticket.capture=capture;
+    if(surface&&surface!=="browser")throw fail("Choose the browser tab playing your music, instead of a window or screen.");
+    const track=capture.getAudioTracks().find(t=>t.readyState==="live");
+    if(!track)throw fail("No audio was shared. Choose a tab and enable “Share tab audio” before pressing Share.");
+    ticket.track=track;
+    ticket.name="Tab audio";
+    ticket.source=audio.createMediaStreamSource(new MediaStream([track]));
+  }
+  async function linkInput(ticket,url){
+    // Stream progressively through an HTML audio element. CORS must succeed
+    // before that source can pass sound into the Web Audio graph.
+    const player=ticket.media=new Audio();
+    player.crossOrigin="anonymous";player.preload="auto";
+    ticket.source=audio.createMediaElementSource(player);
+    ticket.name=url.hostname;
+    player.src=url.href;
+    const timeout=new Promise((_,reject)=>{
+      ticket.timer=setTimeout(()=>reject(fail("The station didn't respond. Check the direct audio address or try Browser tab.")),18000);
+    });
+    await Promise.race([player.play(),timeout]);
+    clearTimeout(ticket.timer);
+  }
+  async function connect(url=null){
+    if(!selected||pending||!dialog.open)return;
+    const d=selected,el=ui[d.side];
+    const ticket=pending={abort:new AbortController(),muted:false};
+    setBusy(true);
+    message(url?"Waiting for the stream…":"Select your music tab and enable tab audio.");
+    try{
+      wake();
+      if(url)await linkInput(ticket,url);
+      else await tabInput(ticket);
+      if(ticket!==pending||!dialog.open){dispose(ticket);return}
+      if(ticket.track?.readyState==="ended")throw fail("Sharing stopped. Choose your music tab again.");
+      const input=d.connectChannel(getCross());
+      const trim=ticket.trim=audio.createGain(),gate=ticket.gate=audio.createGain();
+      gate.gain.value=0;
+      const analyser=ticket.analyser=audio.createAnalyser();analyser.fftSize=1024;
+      analyser.smoothingTimeConstant=.77;
+      ticket.samples=new Float32Array(analyser.fftSize);
+      ticket.bins=new Uint8Array(analyser.frequencyBinCount);
+      ticket.source.connect(trim).connect(analyser).connect(gate).connect(input);
+      ticket.started=ticket.lastSound=audio.currentTime;
+      ticket.peak=0;
+      if(ticket.track)watch(ticket,ticket.track,"ended",()=>finish(d,ticket,"Tab sharing ended."));
+      if(ticket.media){
+        watch(ticket,ticket.media,"ended",()=>finish(d,ticket,"Stream ended."));
+        watch(ticket,ticket.media,"error",()=>finish(d,ticket,"Connection lost. Reopen Stream to reconnect."));
+        watch(ticket,ticket.media,"waiting",()=>ticket.waiting=true);
+        watch(ticket,ticket.media,"playing",()=>ticket.waiting=false);
+      }
+      // A cancelled chooser or failed URL leaves the previous sound untouched.
+      if(d.playing)d.pause();
+      detach(d);
+      d.input=ticket;pending=null;
+      el.monitor.trim.value="0";el.monitor.trim.oninput();
+      smooth(gate.gain,1,audio);
+      refresh(d);setBusy(false);dialog.close();
+      info("Deck "+d.side+" is live. Disconnect to return to the previous track.");
+    }catch(err){
+      dispose(ticket);
+      if(ticket!==pending)return;
+      pending=null;setBusy(false);
+      const problem=url?"Couldn't play this stream. Use a direct HTTPS audio URL that allows CORS, or share the player tab.":
+        err.name==="NotAllowedError"||err.name==="AbortError"?"Sharing cancelled or blocked. Choose a browser tab with audio enabled.":
+        "Tab audio couldn't start. Try desktop Chrome or Edge and share the tab playing your music.";
+      message(err.display||problem);
+    }
+  }
+  $("chooseTab").onclick=()=>choose(true);
+  $("chooseLink").onclick=()=>{choose(false);urlField.focus()};
+  tabBtn.onclick=()=>connect();
+  urlField.oninput=()=>{$("openPlayer").hidden=true;message("")};
+  $("linkSource").onsubmit=e=>{
+    e.preventDefault();
+    if(pending)return;
+    let url;
+    try{url=new URL(urlField.value.trim())}catch{}
+    if(!url||url.protocol!=="https:"||url.username||url.password){
+      message("Paste a complete HTTPS address without a username or password.");return;
+    }
+    const name=service(url.hostname);
+    if(name){
+      const openLink=$("openPlayer");
+      openLink.href=url.href;openLink.textContent="Open in "+name+" ↗";openLink.hidden=false;
+      message("This is a player page. Open it, start the music, then come back and choose Browser tab.");
+      return;
+    }
+    connect(url);
+  };
+  dialog.addEventListener("close",()=>{
+    cancel();urlField.value="";$("openPlayer").removeAttribute("href");
+    selected=null;
+  });
+  window.addEventListener("pagehide",()=>{
+    if(dialog.open)dialog.close();
+    cancel();for(const d of Object.values(decks))detach(d);
+  });
+  window.addEventListener("pageshow",e=>{if(e.persisted)for(const d of Object.values(decks))refresh(d)});
+
+  function render(d){
+    const el=ui[d.side],m=el.monitor,input=d.input;
+    el.panel.classList.toggle("has-input",!!input);
+    m.section.hidden=!input;
+    if(!input)return false;
+    el.demo.hidden=true;
+    el.panel.classList.remove("spinning");
+    el.title.textContent=el.title.title=input.name;
+    el.meta.textContent=el.busy?"Reading track…":input.track?"Live · Browser tab":"Live · Audio URL";
+    m.kind.textContent=input.track?"Tab":"URL";
+    m.mute.textContent=input.muted?"Unmute":"Mute";
+    m.mute.setAttribute("aria-label",m.mute.textContent+" stream on deck "+d.side);
+    m.disconnect.setAttribute("aria-label","Disconnect stream on deck "+d.side);
+    pressed(m.mute,input.muted);
+    draw(d);
+    return true;
+  }
+
+  function paint(canvas,callback){
+    const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
+    if(!w||!h)return;
+    const g=canvas.getContext("2d");
+    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+      canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    }
+    g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+    callback(g,w,h);
+  }
+  function draw(d){
+    const input=d.input,m=ui[d.side].monitor,tint=colors[d.side];
+    if(!input||m.section.hidden||!m.section.clientWidth)return;
+    const {samples,bins}=input;
+    input.analyser.getFloatTimeDomainData(samples);
+    input.analyser.getByteFrequencyData(bins);
+    const now=audio.currentTime;
+    let peak=0;
+    for(const v of samples)peak=Math.max(peak,Math.abs(v));
+    input.peak=Math.max(peak,input.peak*.9);
+    if(peak>.00025)input.lastSound=now;
+    const silent=now-input.lastSound>4;
+    const state=input.muted?"Muted":input.waiting?"Buffering":silent?"No signal":"Live";
+    const note=input.muted?"Input muted. The source keeps playing.":input.waiting?"Waiting for more audio…":
+      silent?(input.track?"Start playback in the shared tab. Protected audio may be silent.":"No audio detected. Check the stream or try another address."):
+      input.track?"Control playback in the music tab.":"Live audio · EQ and crossfader active";
+    const put=(node,value)=>{if(node.textContent!==value)node.textContent=value};
+    put(m.state,state);put(m.note,note);
+    put(m.timer,signedTime(now-input.started));
+    put(m.db,input.peak<.0001?"−∞":(20*Math.log10(input.peak)).toFixed(1));
+    paint(m.scope,(g,w,h)=>{
+      g.beginPath();g.strokeStyle=tint;g.lineWidth=1.6;
+      for(let x=0;x<w;x++){
+        const y=h*.5+samples[Math.floor(x/w*samples.length)]*h*.47;
+        if(x)g.lineTo(x,y);else g.moveTo(0,y);
+      }
+      g.stroke();
+    });
+    paint(m.spectrum,(g,w,h)=>{
+      const r=Math.min(w,h)*.3;
+      g.translate(w/2,h/2);g.lineWidth=Math.max(2,r*.042);g.lineCap="round";
+      for(let i=0;i<96;i++){
+        const a=tau*i/96,idx=Math.floor(1.13**Math.min(i,96-i));
+        const amount=bins[idx]/255,len=4+amount*amount*r*.53;
+        const x=Math.sin(a),y=-Math.cos(a);
+        g.strokeStyle=i%4===0?"#f2ffff":tint;g.globalAlpha=.3+amount*.7;
+        g.beginPath();g.moveTo(x*r,y*r);g.lineTo(x*(r+len),y*(r+len));g.stroke();
+      }
+      g.globalAlpha=1;
+    });
+  }
+  return {bind,render,draw,cancel,detach,mute};
+}
+
+  </script>
   <!-- decks.js -->
   <script>
 "use strict";
@@ -2760,6 +3164,8 @@ function startDJStudio(){
   let cross=0,started=false,recordingSet=null,downloadURL=null;
   const other=s=>s==="A"?"B":"A";
   const visible=()=>!view.hidden;
+  const streams=createDeckStreams({ui,decks,colors,refresh,getCross:()=>cross,isRecording:()=>!!recordingSet});
+  const inUse=()=>sides.some(s=>decks[s]?.playing||decks[s]?.input);
   const time=p=>two(Math.floor(p/60))+":"+two(Math.floor(p%60))+"."+Math.floor(p*10%10);
   const hint="O / P play decks · [ ] crossfade · Esc stops all";
   const on=(el,handler)=>el.addEventListener("click",handler);
@@ -2773,6 +3179,7 @@ function startDJStudio(){
         <b class="deck-id">${s}</b>
         <div class="track-intro"><h2 data-part="title">Loading demo…</h2><span data-part="meta">Deck ${s}</span></div>
         ${button("demo","Restore demo",icon("reset"),"restore-demo")}
+        ${button("stream","Stream music",icon("broadcast")+"Stream","dj-stream")}
         ${button("load","Load a track",icon("import")+"Load","dj-load")}
         <input data-part="file" type="file" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a,.aac,.aif,.aiff" hidden>
       </div>
@@ -2868,7 +3275,7 @@ function startDJStudio(){
       const end=d.loop?.end??Math.min(d.duration,start+8*d.beat);
       importFile({name:d.song.name},null,{buffer:d.song.buffer,start,end});
     });
-    setupJog(d,el);
+    setupJog(d,el);streams.bind(d);
     refresh(d);
   }
 
@@ -2879,6 +3286,7 @@ function startDJStudio(){
     try{
       const song=await (file?decodeDJFile(file):djDemo(d.side));
       if(d.serial!==serial)return;
+      if(file)streams.detach(d);
       el.edit=false;
       el.peaks=peakBins(song.buffer);
       el.base.value=song.bpm;
@@ -2910,6 +3318,7 @@ function startDJStudio(){
     d.seek(next>=d.duration?p:next,cross);
   }
   function toggle(d){
+    if(d.input){streams.mute(d);return}
     if(!d.song)return;
     if(d.playing){d.pause();return}
     wake();
@@ -3002,8 +3411,11 @@ function startDJStudio(){
   }
   function refresh(d){
     const el=ui[d.side],song=d.song;
+    $("deckView").classList.toggle("playing",inUse());
+    $("deckView").classList.toggle("receiving",sides.some(s=>decks[s]?.input));
+    if(streams.render(d))return;
     for(const node of el.panel.querySelectorAll("button,input")){
-      if(node!==el.file&&node!==el.load&&node!==el.demo)node.disabled=!song;
+      if(!node.closest(".live-monitor")&&node!==el.file&&node!==el.load&&node!==el.demo&&node!==el.stream)node.disabled=!song;
     }
     el.demo.hidden=!song?.buffer||!!song.demo;
     el.title.textContent=song?.name||(el.busy?"Loading demo…":"Drop a track here");
@@ -3013,7 +3425,6 @@ function startDJStudio(){
     el.panel.classList.toggle("spinning",playing);
     el.play.innerHTML=icon(playing?"pause":"play")+(playing?"Pause":"Play")+" <kbd>"+(d.side==="A"?"O":"P")+"</kbd>";
     el.play.title=(playing?"Pause":"Play")+" deck "+d.side;aria(el.play,el.play.title);
-    $("deckView").classList.toggle("playing",sides.some(s=>decks[s]?.playing));
     if(!song)return;
     el.bpm.textContent=d.bpm.toFixed(1);
     const pitch=(d.speed-1)*100;
@@ -3120,7 +3531,8 @@ function startDJStudio(){
     for(const s of sides){
       const d=decks[s],el=ui[s];
       if(!d.channel)continue;
-      updateHead(d);
+      if(d.input)streams.draw(d);
+      else updateHead(d);
       d.channel.meter.getFloatTimeDomainData(levels);
       let peak=0;for(const v of levels)peak=Math.max(peak,Math.abs(v));
       el.peak=Math.max(peak,el.peak*.8);
@@ -3141,7 +3553,8 @@ function startDJStudio(){
     $("djVolumeOut").value=state.volume+"%";fillSlider($("djVolume"));
   }
   function stop(){
-    for(const s of sides)decks[s].pause(true);
+    streams.cancel();
+    for(const s of sides){streams.detach(decks[s]);decks[s].pause(true)}
   }
   function keys(e){
     if(!visible()||!["KeyO","KeyP","BracketLeft","BracketRight","Backslash"].includes(e.code))return false;
@@ -3243,7 +3656,7 @@ function startDJStudio(){
     const observer=new ResizeObserver(resize);
     for(const s of sides)observer.observe(ui[s].wave);
   }
-  deckBridge={visible,draw,syncBar,retime,stop,keys,active:()=>visible()&&sides.some(s=>decks[s].playing),
+  deckBridge={visible,draw,syncBar,retime,stop,keys,active:()=>visible()&&inUse(),
     padStart:beat=>alignedTime(beat,null)};
   changeView();
 }
