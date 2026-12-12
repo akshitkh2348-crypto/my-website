@@ -111,6 +111,7 @@ h1 em{color:var(--lime)}
 #grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:clamp(6px,.61vw,9px);border-radius:12px;background:#131416;box-shadow:inset 0 3px 7px #000,0 1px #fff3;padding:9px 9px 11px;touch-action:none;isolation:isolate;min-height:clamp(490px,45vw,628px)}
 .pad{
   --t:#c4fa6a;
+  container-type:inline-size;
   --edge-color:color-mix(in srgb,var(--t) 56%,#222325);
   color:color-mix(in srgb,var(--t) 14%,#080b0f);
   display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:0;
@@ -125,6 +126,7 @@ h1 em{color:var(--lime)}
 .pad .letter{display:flex;align-items:center;justify-content:space-between;font:700 14px/1 var(--mono);opacity:.82;letter-spacing:-.035em}
 .pad .letter:after{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.32}
 .pad .label{overflow:hidden;text-overflow:ellipsis;font:650 clamp(11px,.89vw,13px)/1.2 "Segoe UI",sans-serif;letter-spacing:-.03em;text-align:left}
+.pad .mini{display:none}
 .pad b{font:inherit}
 .pad small{font-size:10px;margin-right:2px;vertical-align:1px}
 .pad.chosen .letter:after,.pad.loaded .letter:after{background:white;opacity:1;box-shadow:0 0 6px white}
@@ -335,6 +337,42 @@ body.stage .pad .label{font-size:clamp(13px,1.1vw,17px)}
 @media(min-width:941px){
  body.stage #grid{min-height:clamp(435px,calc(100svh - 265px),884px)}
  body.stage .instrument{align-self:start}
+}
+/* Align the effect section with the hardware grid on laptop displays. */
+@media(min-width:941px) and (max-height:990px){
+ #knobs{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:2px}
+ .encoder span{flex-direction:column;align-items:center;gap:2px;font-size:12px}
+ .encoder output{font-size:11px;white-space:nowrap}
+ .moduleTitle{min-height:24px}
+}
+@media(min-width:941px) and (max-height:820px){
+ .instrument{align-self:start}
+ .moduleTitle select{padding-block:3px}
+ .sampler,.effects,.looper{padding-block:8px}
+ aside{gap:8px}
+ #knobs{margin:4px 0 7px}
+}
+@media(min-width:941px) and (max-height:760px){
+ .sampler,.effects,.looper{padding-block:6px}
+ .lcd{margin:5px 0}
+ .holds kbd{display:none}
+ .scene-line{margin:1px 0}
+ .loop-actions{margin-top:5px}
+}
+/* Base captions on actual pad space, including split-screen and stage view. */
+@container (max-width:49px){
+ .pad .label,body.stage .pad .label{font-size:clamp(8px,23cqi,11px)}
+}
+@container (max-width:70px){
+ .pad .label.long,body.stage .pad .label.long{font-size:clamp(8px,20cqi,13px)}
+}
+@container (max-width:35px){
+ .pad .label{display:none}
+ .pad .mini{display:block;overflow:hidden;letter-spacing:-.03em;text-align:left;font:650 clamp(8px,30cqi,10px)/1.1 "Segoe UI",sans-serif}
+}
+@container (max-width:25px){
+ .pad .letter:after{display:none}
+ .pad .letter{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.queued{outline:2px dashed white}.pad.hit{transform:none}}
 </style>
@@ -1267,11 +1305,33 @@ function padCaption(i){
   }
   return soundName(padID(i));
 }
+// Keep keyboard legends, sample numbers and effect rates distinct on narrow pads.
+// The full name stays on the button and in the sampler readout.
+const shortNames={
+  "Soft kick":"Soft", "Vox roll":"Roll", Closed:"Cls", Shaker:"Shk", Bounce:"Bnc",
+  Octave:"Oct", Dream:"Drm", Hollow:"Hol", Resolve:"Res", Impact:"Hit", Reverse:"Rev",
+  Answer:"Ans", Flutter:"Flt", Chords:"Chrd", Vocals:"Vox", "Low V":"Lo V", "Sub VI":"S VI",
+  Punch:"Pnch", Snare:"Snr", Bloom:"Blm", Sweep:"Swp", Breath:"Brth", Chime:"Chm",
+  Pluck:"Plk", Drums:"Drm", Growl:"Grl", Spark:"Spk"
+};
+function compactCaption(i,caption){
+  if(mode==="fx"){
+    const row=trackOf(i),col=i%8;
+    if(row<3)return ["Rp","Gt","Rl"][row]+rateNames[col].slice(2);
+    return ["","","","V","L","H","D","R"][row]+(row===3?col+1:Math.round(100*(col+1)/8));
+  }
+  if(mode==="notes")return caption.replace(" pad","").replace("maj7","Δ7");
+  if(mode==="pads"&&custom.has(padID(i))){
+    const slice=caption.match(/^(.*) (\d{1,2})$/);
+    return slice?slice[1].slice(0,2)+slice[2]:caption.slice(0,4);
+  }
+  return shortNames[caption]||caption;
+}
 function buildGrid(){
   for(let i=0;i<64;i++){
     const button=document.createElement("button");
     button.className="pad";button.dataset.slot=i;
-    button.innerHTML='<span class="letter"><b>'+keyLabel(i)+'</b></span><span class="label"></span>';
+    button.innerHTML='<span class="letter"><b>'+keyLabel(i)+'</b></span><span class="label"></span><span class="mini" aria-hidden="true"></span>';
     button.onclick=e=>{if(e.detail===0){const token="keyboard-"+i;fire(i,token,1);setTimeout(()=>release(token),240)}};
     $("grid").append(button);pads.push(button);
   }
@@ -1295,7 +1355,9 @@ function renderGrid(){
     const tint=mode==="session"?colors[col]:mode==="fx"?fxColors[row]:colors[row];
     pad.style.setProperty("--t",tint);
     const label=pad.querySelector(".label");
-    label.textContent=caption;
+    label.textContent=mode==="fx"?caption.replace("Repeat ","Rpt "):caption;
+    label.classList.toggle("long",mode==="fx");
+    pad.querySelector(".mini").textContent=compactCaption(i,caption);
     const hint=mode==="session"?sceneNames[row]+" · ":mode==="notes"?notesRows[row]+" · ":"";
     pad.title=keyLabel(i)+" · "+hint+caption;
     pad.setAttribute("aria-label",pad.title);
