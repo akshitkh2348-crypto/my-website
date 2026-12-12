@@ -943,6 +943,7 @@ input#crossfade::-moz-range-thumb{width:23px;height:34px;border:1px solid #08090
   #wave{height:58px}
   .encoder:first-child output{line-height:1.25}
 }
+dialog p a{color:var(--lime)}
 
 </style>
 </head>
@@ -1177,6 +1178,7 @@ input#crossfade::-moz-range-thumb{width:23px;height:34px;border:1px solid #08090
     <p><b>Session</b> launches clips by track. The side buttons launch whole scenes on the next bar. Tap a track name under Live loop to mute it. Choose Empty for a blank backing.</p>
     <p><b>Notes</b> follows your key and scale. In <b>Stutter FX</b>, hold pads for timed effects or rolls. Use <b>Hold</b> to switch the FX strip to Latch. Drag knobs vertically, scroll, or use arrow keys. Double-click to reset.</p>
     <p>Drop audio on a pad to sample there, or import a track to chop it. Press Mic twice to capture a take. Samples and loops save in this browser. WAV export renders the pad loop. Press <b>Rec WAV</b> to capture the live master and press it again to download. <b>Vocals</b> processes voice pads and imports or all pads. Use <b>Auto-slice</b> to chop the selected sound.</p>
+    <p>For AI stems, select <b>16 layered chops</b> and <b>Separate vocals &amp; bass</b>. The optional <a href="https://huggingface.co/Best-Practice/spleeter-4stems-onnx" target="_blank" rel="noopener noreferrer">Deezer Spleeter models</a> run locally. Your audio stays in this browser.</p>
     <p><b>DJ decks</b> · <b>O</b> and <b>P</b> toggle decks A and B. Use <b>[</b> and <b>]</b> to move the crossfader, or <b>\</b> to center it. <b>Esc</b> stops both decks and the pad loop. Switching views keeps audio running.</p>
     <p>Seek on the waveform or turn a jog wheel. <b>Cue</b> stores a position while paused and returns to it during play. Use <b>Set</b> and a numbered pad to replace a hot cue. Press a numbered pad to play from it.</p>
     <p><b>Stream</b> feeds tab audio or an HTTPS stream into one channel. Live inputs use the same EQ, filters and crossfader as files. Control playback in the original tab. <b>O</b> or <b>P</b> mutes a live channel. <b>Disconnect</b> restores the previous track. <b>Stop all</b> ends both streams.</p>
@@ -1202,7 +1204,7 @@ input#crossfade::-moz-range-thumb{width:23px;height:34px;border:1px solid #08090
       <button id="previewRegion">Play region</button>
     </div>
     <div class="bar map-options"><select id="mapping" aria-label="Sample mapping"><option value="8">8 phrase slices</option><option value="phrase16">16 phrase slices</option><option value="16">16 layered chops</option><option value="1">Single pad</option></select><select id="destination" aria-label="Destination pad"></select></div>
-    <div class="bar stemhead"><button id="separate">Separate vocals &amp; bass</button><button id="cancelAI" hidden>Cancel</button><span id="stemNote">Optional AI · 166 MB on first use</span></div>
+    <div class="bar stemhead"><button id="separate">Separate vocals &amp; bass</button><button id="cancelAI" hidden>Cancel</button><span id="stemNote">Spleeter · 79 MB of models on first use</span></div>
     <div id="sliceRows"></div><small id="mappingHint"></small>
     <div class="bar editor-footer"><span id="sampleMessage" role="status"></span><button class="go" id="mapKit">Map 8 pads</button></div>
   </dialog>
@@ -3190,7 +3192,7 @@ function renderLanes(){
   $("mapKit").title="Replace pads starting at "+keyLabel(first);
   $("mappingHint").textContent=overwrite?"Replaces "+overwrite+" custom pad"+(overwrite===1?"":"s")+" in this bank.":"";
   $("separate").title="Optional AI stem separation. Center vox is ready without a download.";
-  $("stemNote").textContent=aiLayers?"Local AI · vocals and bass":"Optional AI · 166 MB on first use";
+  $("stemNote").textContent=aiLayers?"Local AI · vocals and bass":"Spleeter · 79 MB of models on first use";
   $("previewRegion").disabled=decoding||!track;
   $("mapping").disabled=busy;
   for(const id of ["regionStart","regionEnd","chopMode","destination"])$(id).disabled=decoding||!track;
@@ -3448,61 +3450,146 @@ async function toggleMic(){
 $("mic").onclick=toggleMic;
 window.addEventListener("pagehide",endMic);
 
-// The worker owns inference memory. Terminating it also cancels a running render.
+// Short-time spectra for Deezer Spleeter. Each model sees the same magnitudes.
+// Recompute phase for synthesis instead of retaining complex stereo frames for the whole song.
+function spectralBank(channels){
+  const size=4096,hop=1024,bins=1024,frames=512,plane=bins*frames;
+  const length=channels[0].length,nFrames=Math.ceil(length/hop)+3;
+  const reverse=new Uint16Array(size),cos=new Float64Array(size),sin=new Float64Array(size);
+  const windowFn=new Float64Array(size),real=new Float64Array(size),imag=new Float64Array(size);
+  for(let i=0;i<size;i++){
+    reverse[i]=(reverse[i>>1]>>1)|((i&1)<<11);
+    cos[i]=Math.cos(2*Math.PI*i/size);sin[i]=Math.sin(2*Math.PI*i/size);
+    windowFn[i]=(1-cos[i])/2;
+  }
+  function transform(inverse){
+    for(let i=0;i<size;i++){
+      const j=reverse[i];
+      if(i>=j)continue;
+      const a=real[i],b=imag[i];real[i]=real[j];imag[i]=imag[j];real[j]=a;imag[j]=b;
+    }
+    for(let half=1;half<size;half*=2){
+      const stride=size/(half*2);
+      for(let start=0;start<size;start+=2*half){
+        for(let j=start,k=0;j<start+half;j++,k+=stride){
+          const u=j+half,c=cos[k],s=inverse?sin[k]:-sin[k];
+          const re=real[u]*c-imag[u]*s,im=real[u]*s+imag[u]*c;
+          real[u]=real[j]-re;imag[u]=imag[j]-im;real[j]+=re;imag[j]+=im;
+        }
+      }
+    }
+  }
+  function visit(block,process){
+    for(let c=0;c<2;c++){
+      const input=channels[c];
+      for(let f=0;f<frames&&block*frames+f<nFrames;f++){
+        const offset=(block*frames+f-3)*hop;
+        const a=Math.max(0,-offset),b=Math.min(size,length-offset);
+        real.fill(0);imag.fill(0);
+        for(let i=a;i<b;i++)real[i]=input[offset+i]*windowFn[i];
+        transform(false);process(c,c*plane+f*bins,offset,a,b);
+      }
+    }
+  }
+  function analyze(block){
+    const data=new Float32Array(plane*2);
+    visit(block,(_,p)=>{
+      for(let i=0;i<bins;i++)data[p+i]=Math.sqrt(real[i]**2+imag[i]**2);
+    });
+    return data;
+  }
+  function addStem(block,power,total,output){
+    const mask=new Float32Array(bins);
+    visit(block,(c,p,offset,a,b)=>{
+      let high=0;
+      for(let i=0;i<bins;i++){
+        mask[i]=(power[p+i]+2.5e-11)/(total[p+i]+1e-10);high+=mask[i];
+      }
+      high/=bins;
+      for(let i=0;i<size;i++){
+        const k=Math.min(i,size-i),scale=k<bins?mask[k]:high;
+        real[i]*=scale;imag[i]*=scale;
+      }
+      transform(true);
+      // At 75% overlap, four squared periodic Hann windows add to exactly 1.5.
+      for(let i=a;i<b;i++)output[c][offset+i]+=real[i]*windowFn[i]/(size*1.5);
+    });
+  }
+  return {analyze,addStem,blocks:Math.ceil(nFrames/frames)};
+}
+
+// Evaluation is sequential. Release each U-Net before loading the next one.
+// Weights from Deezer Spleeter via Best-Practice's ONNX conversion, based on sherpa-onnx.
+// https://huggingface.co/Best-Practice/spleeter-4stems-onnx
 async function separationWorker(event){
-  let session;
+  const progress=text=>self.postMessage({text});
+  let stage="Starting separation";
+  function status(text){stage=text;progress(text)}
   try{
     const ortBase="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.3/dist/";
-    const modelURL="https://huggingface.co/StemSplitio/htdemucs-onnx/resolve/main/htdemucs_fp16weights.onnx";
-    const progress=text=>self.postMessage({text});
-    progress("Loading the audio separation engine…");
+    status("Loading the separation engine…");
     const ort=await import(ortBase+"ort.wasm.min.mjs");
     ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=ortBase;ort.env.wasm.proxy=false;
-    let cache=null,cached=null;
-    try{cache=await caches.open("pulsefield-htdemucs-v1");cached=await cache.match(modelURL)}catch{}
-    let bytes;
-    if(cached){progress("Opening cached model…");bytes=await cached.arrayBuffer()}
-    else{
-      progress("Downloading the 166 MB model…");
-      const response=await fetch(modelURL);if(!response.ok)throw Error("Model download returned "+response.status);
-      const reader=response.body.getReader(),parts=[];let total=0,previousMB=-1;
-      while(true){const chunk=await reader.read();if(chunk.done)break;parts.push(chunk.value);total+=chunk.value.length;
-        const mb=Math.floor(total/1000000);if(mb!==previousMB){progress("Downloading model · "+mb+" MB received");previousMB=mb}}
-      const data=new Uint8Array(total);let offset=0;
-      for(const part of parts){data.set(part,offset);offset+=part.length}parts.length=0;bytes=data.buffer;
-      if(cache){try{await cache.put(modelURL,new Response(bytes))}catch{}}
+    const {left,right}=event.data,bank=spectralBank([left,right]);
+    const buffers=()=>[new Float32Array(left.length),new Float32Array(left.length)];
+    const vocals=buffers(),bass=buffers();
+    let cache;
+    try{cache=await caches.open("live-pad-spleeter-v1")}catch{}
+    async function model(name){
+      const url="https://huggingface.co/Best-Practice/spleeter-4stems-onnx/resolve/main/"+name+".fp16.onnx";
+      const saved=await cache?.match(url).catch(()=>null);
+      if(saved)return new Uint8Array(await saved.arrayBuffer());
+      const res=await fetch(url);
+      if(!res.ok)throw Error("Model download returned "+res.status);
+      const bytes=new Uint8Array(await res.arrayBuffer());
+      if(bytes.length<18000000)throw Error("Incomplete model download");
+      if(cache)try{await cache.put(url,new Response(bytes))}catch{}
+      return bytes;
     }
-    progress("Preparing the model…");session=await ort.InferenceSession.create(new Uint8Array(bytes),{
-      executionProviders:["wasm"],executionMode:"sequential",graphOptimizationLevel:"basic",enableCpuMemArena:false
-    });bytes=null;
-    const {left,right}=event.data,n=left.length,block=343980,overlap=Math.floor(block/4),stride=block-overlap;
-    const count=1+Math.ceil(Math.max(0,n-block)/stride);
-    const weights=new Float32Array(n),vocals=[new Float32Array(n),new Float32Array(n)],bass=[new Float32Array(n),new Float32Array(n)];
-    for(let k=0;k<count;k++){
-      const start=k*stride,size=Math.min(block,n-start),input=new Float32Array(block*2);
-      input.set(left.subarray(start,start+size));input.set(right.subarray(start,start+size),block);
-      progress("Separating vocals and bass · "+(k+1)+" / "+count);
-      const tensor=new ort.Tensor("float32",input,[1,2,block]);
-      const outputs=await session.run({[session.inputNames[0]]:tensor}),result=outputs[session.outputNames[0]];
-      if(!result||result.data.length!==8*block)throw Error("Unexpected model output");
-      for(let i=0;i<size;i++){
-        const w=Math.min(1,k===0?1:(i+1)/overlap,k===count-1?1:(block-i)/overlap);
-        weights[start+i]+=w;
-        for(let c=0;c<2;c++){vocals[c][start+i]+=result.data[(6+c)*block+i]*w;bass[c][start+i]+=result.data[(2+c)*block+i]*w}
-      }
-      for(const output of Object.values(outputs))output.dispose();tensor.dispose();
+    // Holding only two predicted powers and the denominator keeps long regions practical.
+    const parts=Array.from({length:bank.blocks},(_,i)=>({
+      data:bank.analyze(i),total:new Float32Array(2*512*1024)
+    }));
+    const names=["vocals","bass","drums","other"];
+    for(const [i,name] of names.entries()){
+      status("Loading "+name+" · "+(i+1)+" / 4");
+      const weights=await model(name);
+      status("Preparing "+name+" · "+(i+1)+" / 4");
+      const session=await ort.InferenceSession.create(weights,{
+        executionProviders:["wasm"],executionMode:"sequential",graphOptimizationLevel:"basic",enableCpuMemArena:false
+      });
+      try{
+        for(const [block,part] of parts.entries()){
+          status("Separating "+name+" · "+(i+1)+" / 4 · part "+(block+1)+" / "+parts.length);
+          const input=new ort.Tensor("float32",part.data,[2,1,512,1024]);
+          const results=await session.run({[session.inputNames[0]]:input});
+          const prediction=results[session.outputNames[0]].data;
+          if(prediction.length!==part.total.length)throw Error("Unexpected output shape");
+          const power=i<2?new Float32Array(prediction.length):null;
+          for(let k=0;k<prediction.length;k++){
+            const x=prediction[k]*prediction[k];
+            if(!Number.isFinite(x))throw Error("Invalid spectrum");
+            if(power)power[k]=x;
+            part.total[k]+=x;
+          }
+          if(power)part[name]=power;
+          input.dispose();for(const output of Object.values(results))output.dispose();
+        }
+      }finally{await session.release()}
     }
-    for(let c=0;c<2;c++)for(let i=0;i<n;i++){vocals[c][i]/=weights[i];bass[c][i]/=weights[i]}
+    status("Rebuilding stereo stems…");
+    for(const [i,part] of parts.entries()){
+      bank.addStem(i,part.vocals,part.total,vocals);bank.addStem(i,part.bass,part.total,bass);
+    }
     self.postMessage({vocals,bass},[...vocals,...bass].map(channel=>channel.buffer));
-  }catch(err){self.postMessage({error:String(err?.message||err)})}
-  finally{if(session)await session.release()}
+  }catch(err){self.postMessage({error:stage+" · "+String(err?.message||err)})}
 }
 $("separate").onclick=()=>{
   if(!track||decoding||inferenceWorker||aiLayers)return;
   stopPreview();
   let workerURL;
   try{
-    const code="self.onmessage="+separationWorker.toString()+";";
+    const code=spectralBank.toString()+"\nself.onmessage="+separationWorker.toString()+";";
     workerURL=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));
     inferenceWorker=new Worker(workerURL,{type:"module"});
   }catch{message("AI separation is unavailable in this browser. The three frequency bands are ready.");return}
