@@ -4121,6 +4121,9 @@ async function readCommunity(pack,signal){
   for(const item of pack.items){
     const sample=raw.samples.find(s=>s.pad===item.pad);
     if(!sample?.data)throw Error("Incomplete pack. Try again when online.");
+    // An audition or a mixed kit can carry just this row, without its manifest.
+    sample.license=sample.license||raw.license;
+    sample.source=sample.source||item.source||raw.source;
     sample.category=item.category;
     sample.name=item.name;
     // Root tags are pitch classes. Raw pitches are kept intact until playback.

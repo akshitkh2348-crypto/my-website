@@ -1,13 +1,13 @@
 "use strict";
 // Keep the instrument available after the first online visit. Only the app and
 // its ten CC0 packs are eligible. Never cache imported URLs, decks or models.
-const cacheName="akshit-pad-20261213-1";
+const cacheName="akshit-pad-20261213-2";
 const shell=new URL("./index.html",self.location).href;
 const kitFiles=new Set("breaks club machine street tabla objects motion signal strings fracture".split(" ").map(k=>new URL("./packs/"+k+".json",self.location).href));
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(cacheName);
-    const response=await fetch(shell,{cache:"reload"});
+    const response=await fetch(shell+"?release="+cacheName,{cache:"reload"});
     if(!response.ok||!response.headers.get("content-type")?.includes("text/html"))throw Error("Studio download failed");
     await cache.put(shell,response);
     await self.skipWaiting();
@@ -26,7 +26,7 @@ self.addEventListener("fetch",event=>{
     event.respondWith((async()=>{
       const cache=await caches.open(cacheName);
       const fallback=await cache.match(shell);
-      const network=fetch(req).then(response=>{
+      const network=fetch(req,{cache:"no-cache"}).then(response=>{
         if(!response.ok)return fallback||response;
         if(response.headers.get("content-type")?.includes("text/html"))cache.put(shell,response.clone()).catch(()=>{});
         return response;
