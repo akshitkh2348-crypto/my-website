@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0d0e10">
   <title>AKSHIT LIVE PAD // akshitkhandelwal.online</title>
-  <meta name="description" content="Mix two DJ decks, play 64 pads, chop tracks, launch UK garage scenes and record a set in your browser.">
+  <meta name="description" content="Play seven 64-pad kits, browse 128 CC0 recordings, chop samples and record a live set with synced FX and two DJ decks.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23c4fc62'/%3E%3Cpath d='M5 11h8v8H5zm11 0h8v8h-8zm11 0h8v8h-8zM5 22h8v8H5zm11 0h8v8h-8z' fill='%23121513'/%3E%3C/svg%3E">
   <style>
 :root {
@@ -946,6 +946,277 @@ input#crossfade::-moz-range-thumb{width:23px;height:34px;border:1px solid #08090
 dialog p a{color:var(--lime)}
 
 </style>
+  <style>
+/* The four bank keys stay beside the waveform in both studio and stage views. */
+.kit-strip,#bankKeys,.lib-row,.lib-line,.kit-row,.kit-text>div,.env-head,#providers>div,#creditList>div,.follow{
+  display:flex;align-items:center;gap:8px
+}
+.kit-strip{margin-top:8px;gap:6px}
+#bankKeys{gap:4px}
+#bank{flex:1;min-width:0;max-width:44%;text-overflow:ellipsis}
+.kit-strip button{padding:5px 9px;border-radius:5px;font-size:12px;height:28px}
+.kit-strip svg{width:14px;height:14px}
+#bankKeys button{height:28px;min-width:28px;padding:4px 6px;font:600 12px var(--mono)}
+#bankKeys button[aria-pressed=true]{background:linear-gradient(#cef97d,#a6dc58);color:#162008;box-shadow:0 0 8px #b8ec5326,0 2px 0 #586f34}
+#licenseTag{min-width:0;flex:1;margin:0 3px;color:#b3c1b1;font:11px var(--mono);text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#showLibrary{background:linear-gradient(#3c4633,#303a28);border-color:#566a3c;color:var(--lime)}
+#shuffleKit{padding-inline:7px}
+.preparing{color:var(--lime)!important;animation:queue-light .75s infinite alternate}
+@keyframes queue-light{to{opacity:.55;box-shadow:0 0 10px #d1fa7033}}
+body.stage .sampler{display:flex;flex:none}
+body.stage .sampler>:not(.moduleTitle,.kit-strip),body.stage #voxPanel{display:none}
+@media(min-width:941px){
+  .sampler{padding-block:9px}
+  .sampler .lcd{margin-block:6px;padding-block:6px;min-height:79px;gap:3px}
+  #wave{height:clamp(32px,calc(100svh - 887px),90px);min-height:32px}
+}
+@media(max-width:1140px){
+  #bankKeys button{min-width:24px}
+  #licenseTag{font-size:10px;margin:0}
+  .kit-strip{gap:4px}
+  #showLibrary{padding-inline:7px;gap:5px}
+}
+@media(max-width:940px){
+  #bankKeys button,.kit-strip button{height:34px;min-width:28px}
+  .kit-strip{margin-top:10px}
+}
+@media(max-width:405px),(min-width:681px) and (max-width:740px){
+  #showLibrary svg{display:none}
+  #bankKeys button{min-width:25px}
+  #bank{max-width:39%;font-size:11px;padding-left:6px}
+}
+@media(max-width:355px){
+  #bankKeys{gap:2px}
+  #bankKeys button{min-width:22px}
+  #licenseTag{font-size:9px}
+  #shuffleKit{padding:4px}
+  #showLibrary{padding:5px}
+  .sampler h2 svg{display:none}
+}
+#library{
+  width:min(700px,96vw);height:min(744px,91dvh);max-height:94dvh;
+  padding:0;background:#1d1f22;overflow:hidden;box-shadow:0 22px 140px #000d,0 1px #ffffff19 inset
+}
+#library[open]{display:flex;flex-direction:column}
+#library .moduleTitle{padding:16px 20px;flex-shrink:0;border-bottom:1px solid #303337}
+#library .moduleTitle svg{color:var(--lime);width:23px;height:23px}
+.library-tag{font:11px var(--mono);letter-spacing:.1em;color:#939a9d;margin-right:9px}
+#libTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0;padding:5px 16px;background:#151719;border-bottom:1px solid #35383c}
+#libTabs button{padding:10px 3px;box-shadow:none;border:1px solid transparent;color:#b2b7be;background:transparent}
+#libTabs button[aria-pressed=true]{color:var(--lime);background:#2c3224;border-color:#455337}
+#libBody{flex:1;min-height:0;overflow:auto;padding:0 20px 20px;scrollbar-color:#535961 transparent;overscroll-behavior:contain}
+#libBody[inert]{opacity:.75}
+#libBody h3{margin:0;font-size:16px;letter-spacing:-.025em;font-weight:600}
+#libBody p{font-size:13px;color:#b0b8bf;line-height:1.55;margin:11px 0 0}
+#libBody a{color:var(--lime);font-size:13px;text-underline-offset:3px;text-decoration:none}
+#libBody a:hover{text-decoration:underline}
+#libBody button{font-size:13px}
+#libBody button,#libBody select{min-height:34px}
+#libBody small,.lib-line>span,#padOrigin{font:11px/1.35 var(--mono);color:#aab2b8}
+.lib-line{justify-content:space-between;gap:12px;margin:20px 0 11px}
+.lib-line>span{text-align:right;overflow-wrap:anywhere}
+.lib-box,.kit-row{background:#25272b;border:1px solid #3b3e43;border-radius:9px;box-shadow:0 2px 4px #0002}
+.lib-box{padding:13px}
+.lib-row+.lib-row,.lib-row+input,.lib-box+.lib-row{margin-top:10px}
+.lib-row>select,.lib-row>input,.lib-row>label:not([for]){flex:1;min-width:0}
+#libBody input:not([type=checkbox],[type=file]){
+  display:block;width:100%;min-width:0;font:13px var(--mono);padding:9px 10px;color:#eef1f4;background:#141619;
+  border:1px solid #43474e;box-shadow:inset 0 2px 4px #0003;border-radius:6px
+}
+#libBody input::placeholder{color:#a1a9af}
+#libBody input[type=checkbox]{margin:0;accent-color:var(--lime);width:15px;height:15px;flex:none}
+#libBody label{font-size:13px;cursor:pointer;color:#d3d7dc}
+.follow{margin:16px 0 2px;gap:10px}
+#libBody details{margin-top:12px;font-size:13px;border-top:1px solid #37393e;padding:11px 0 0}
+#libBody summary{cursor:pointer;color:#dfe5e4;padding:4px 0}
+#libBody pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;color:#d7e5c2;background:#151718;padding:12px;border-radius:6px}
+#exampleKit{margin:10px 12px 0 0}
+.kit-list{display:grid;gap:7px}
+.kit-row{padding:10px 12px;gap:9px;min-width:0}
+.kit-row.current{border-color:color-mix(in srgb,var(--accent) 46%,#373a3d);background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 9%,#212327),#25272a)}
+.kit-row>button:last-child{min-width:68px}
+.kit-row .get-pack{color:var(--lime)}
+.kit-row .kit-preview{width:34px;height:34px;flex:none;padding:6px}
+.kit-preview svg{width:15px;height:15px}
+.kit-art{
+  width:48px;height:46px;display:flex;align-items:center;justify-content:center;gap:1px;flex:none;
+  background:radial-gradient(ellipse at bottom,color-mix(in srgb,var(--accent) 16%,#111),#141618);
+  border:1px solid #0006;border-radius:6px;box-shadow:0 1px #fff1
+}
+.kit-art i{height:20%;width:2px;border-radius:1px;background:var(--accent)}
+.kit-text{flex:1;min-width:0;margin-right:auto}
+.kit-text>div{flex-wrap:wrap;gap:3px 9px}
+.kit-text strong{font-size:15px;letter-spacing:-.018em;overflow-wrap:anywhere}
+.kit-text span{display:block;color:#b4b9c0;line-height:1.34;font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+#libBody .kit-text small{color:var(--accent);overflow-wrap:anywhere}
+#openPick{margin-top:12px}
+#openPath{width:100%;margin:9px 0}
+#providers>div,#creditList>div{padding:10px 0;border-bottom:1px solid #34373a;justify-content:space-between;overflow-wrap:anywhere}
+#providers small,#creditList span{font:11px/1.4 var(--mono);color:var(--sub);text-align:right}
+#dropKit{text-align:center;border:1px dashed #575e62;background:#1a1c1e}
+#dropKit>span svg{width:26px;height:26px;color:var(--lime);margin:5px auto 9px}
+#dropKit strong{display:block;font-size:15px}
+#dropKit small{display:block;margin:6px 0 14px}
+#dropKit .lib-row{justify-content:center;margin-bottom:4px}
+body.dragging #dropKit{border-color:var(--lime)}
+#kitForm #fetchKit,#saveKit,#chooseKit{color:var(--lime)}
+.import-fields label{display:grid;gap:5px}
+#filePicker .lib-row{margin:10px 0;flex-wrap:wrap}
+#fileList{max-height:235px;overflow:auto;background:#191b1d;border-radius:7px;padding:6px}
+#fileList label{display:flex;gap:9px;padding:7px;overflow-wrap:anywhere}
+#fileList label:hover{background:#303439}
+.lib-status{padding:12px 20px;min-height:44px;flex-shrink:0;background:#151718;border-top:1px solid #393c41}
+.lib-status i{display:block;flex:none;width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px #b7f4656b}
+#kitStatus{font:12px/1.5 var(--mono);flex:1;color:#c3cabf;overflow-wrap:anywhere}
+#kitStatus.error{color:#ffc395}
+#cancelKit{font-size:12px;padding-block:5px}
+/* Short samples proportionally fit the drawn ADSR contour. */
+#padEditor{width:min(505px,95vw)}
+#padEditor label{margin-top:14px}
+#editPad{max-width:66%;text-overflow:ellipsis}
+#padOrigin{display:block;margin-top:7px;overflow-wrap:anywhere}
+.edit-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+#padEditor .edit-pair label{gap:5px;font-size:13px}
+#padEditor .edit-pair output{font-size:13px}
+.env-head{justify-content:space-between;color:#bec4c8;font-size:13px;border-block:1px solid #383b40;margin:14px 0 0;padding:10px 0}
+#envShape{width:53%;height:42px;stroke:var(--lime);background:linear-gradient(#191b1c66,#151818);border-radius:5px}
+#envPath{vector-effect:non-scaling-stroke}
+@media(max-width:580px){
+  #library{height:92dvh}
+  #library .moduleTitle,.lib-status{padding:12px}
+  #library h2{font-size:19px}
+  .library-tag{display:none}
+  #libTabs{padding:4px;gap:2px}
+  #libTabs button{font-size:12px}
+  #libBody{padding:0 10px 13px}
+  #libBody .kit-row{padding:11px 8px;gap:6px}
+  #libBody .kit-row button{padding-inline:9px;min-height:36px}
+  #libBody .kit-row>button:last-child{min-width:56px}
+  .kit-art{display:none}
+  .kit-text>div{display:grid;gap:5px}
+  .kit-text span{font-size:12px}
+  #libBody h3{font-size:15px}
+  #libBody .lib-box{padding:10px}
+  #savedPage .lib-row:first-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #kitTitle{grid-column:span 2}
+  #libBody button{font-size:12px;padding-inline:9px}
+  #libBody input:not([type=checkbox],[type=file]){font-size:16px}
+  #libBody .lib-row label{font-size:12px}
+  #kitStatus{font-size:11px}
+  #padEditor .edit-pair{column-gap:16px}
+  #padEditor .bar{gap:5px}
+  #padEditor .bar button{padding-inline:7px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.preparing{animation:none}}
+
+/* Compact selectors move above the grid when the mixer stacks underneath. */
+#compactBanks{display:none}
+#licenseTag{
+  display:block;border:1px solid #ffffff12;box-shadow:none;background:#171a1b;
+  font:12px var(--mono);padding:3px 5px;flex:0 1 auto;color:#c4cdd1;max-width:145px;
+  margin-right:auto;text-align:center
+}
+#licenseTag[data-source=cc0]{color:#9fefd0;background:#1c322c;border-color:#345044}
+#bank{font-size:14px;max-width:47%;font-weight:600}
+#bankKeys button{min-width:29px;font-size:13px}
+#showLibrary{font-size:13px}
+#bankKeys button.preparing{background:#374323}
+#libTabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+#libBody small,.lib-line>span,#padOrigin,.kit-text span,.library-tag{font-size:12px}
+#libBody .kit-text span{font-size:13px}
+#libBody .kit-text strong{font-size:16px}
+#libBody p,#libBody label,#libBody button,#libBody input:not([type=checkbox],[type=file]){font-size:14px}
+#libBody .kit-list{gap:8px}
+#libBody .kit-row{padding:12px}
+#libBody .kit-art{height:50px;width:51px}
+#libBody .kit-text small{letter-spacing:-.02em}
+#libBody .kit-row .kit-preview{padding:6px;position:relative}
+#libBody .kit-preview[aria-pressed=true]{border-color:var(--accent);color:var(--accent);box-shadow:0 0 12px #0003}
+#libBody .kit-row button:last-child{min-width:74px}
+#libBody .get-pack{font-weight:600}
+#studioPage .follow{margin:0 0 15px}
+#library{height:min(795px,94dvh);width:min(735px,96vw)}
+#libBody .lib-line{margin-block:18px 13px}
+#libBody .source-links,.queue{display:flex;flex-wrap:wrap;gap:5px}
+#libBody .source-links{margin-bottom:14px}
+#libBody .source-links button{font-weight:500;padding:6px 10px}
+#findSamples{color:var(--lime)}
+#openAnchor,#providerAnchor{scroll-margin-top:12px}
+#openPick .lib-row{margin-top:7px}
+#swapSample{font-size:13px;padding:5px 9px;margin-top:9px;color:var(--lime)}
+#padEditor .bar{gap:7px}
+#padEditor .bar button{padding-inline:9px}
+#removeSample{color:#ffada6}
+#libBody .sound-tools{background:#1d1f22;position:sticky;top:0;z-index:1;padding:10px 0 12px;border-bottom:1px solid var(--edge)}
+#libBody #soundsPage .lib-line{margin-bottom:0}
+#libBody #searchSound{flex:1.7}
+#libBody .queue{max-height:74px;overflow-y:auto}
+.queue:not(:empty){margin:9px 0 2px}
+#libBody .queue button{font-size:12px;max-width:100%;display:block;text-overflow:ellipsis;overflow:hidden;color:#d1f4aa;border-color:#526544;background:#2d3525;box-shadow:none;min-height:27px;padding:6px 9px}
+#libBody #soundHint{font-size:13px;margin:10px 0;color:#adb5ba}
+.sample-row{display:grid;align-items:center;grid-template-columns:36px minmax(112px,1fr) 28% 55px 38px;gap:12px;padding:9px 5px;border-bottom:1px solid #ffffff10}
+.sample-row .amp{width:100%;height:32px;opacity:.84;display:flex;align-items:center;gap:2px}
+.sample-row .amp i{background:var(--accent);flex:1;min-width:1px;max-width:4px;border-radius:2px}
+.sample-row strong,.sample-row small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.sample-row strong{font-size:15px;font-weight:600;margin-bottom:3px}
+.sample-row strong span{color:var(--accent);font:12px var(--mono);padding-left:8px}
+#libBody .sample-row button{height:36px;padding:5px}
+#libBody button.add-sound{color:var(--lime);font:22px/1 var(--mono)}
+#libBody .sample-row output{color:#b5bec2;font:12px var(--mono);text-align:right}
+#libBody .sample-row.active{background:#ffffff09}
+.sample-row.active .amp i{background:var(--lime)}
+#libBody .sample-row .kit-preview{width:36px}
+#soundType{max-width:175px}
+#kitStatus{min-width:0}
+#padOrigin{line-height:1.5}
+@media(max-width:1140px){
+  #licenseTag{font-size:11px;padding-inline:4px;margin-left:1px}
+  #bankKeys button{min-width:26px}
+  #bankKeys{gap:3px}
+  #showLibrary{font-size:12px}
+}
+@media(max-width:940px){
+  #compactBanks:not(:empty){display:flex;align-items:center;gap:8px;margin:0 0 11px}
+  #compactBanks #bank{max-width:40%;height:35px}
+  #compactBanks .kit-strip{flex:1;margin:0;gap:6px}
+  #compactBanks #bankKeys button{min-width:32px}
+  #compactBanks #licenseTag{font-size:12px}
+  body.stage #samplerTitle{display:none}
+  body.stage .sampler{display:none}
+}
+@media(max-width:680px){
+  #compactBanks:not(:empty){background:#222428;border-radius:10px;border:1px solid #383b40;padding:6px 8px;display:grid;grid-template-columns:1fr auto;gap:5px 9px}
+  #compactBanks .kit-strip{display:contents}
+  #compactBanks #bank{grid-area:1/1;max-width:100%;width:100%;padding-block:5px}
+  #compactBanks #licenseTag{grid-area:1/2;justify-self:end;margin-right:0}
+  #compactBanks #showLibrary{grid-area:2/2;min-width:90px}
+  #compactBanks #bankKeys{grid-area:2/1;gap:6px;margin-right:41px}
+  #compactBanks #bankKeys button{flex:1;min-width:0}
+  #compactBanks #shuffleKit{grid-area:2/1;width:34px;justify-self:end}
+  #compactBanks #showLibrary svg{display:block}
+  #libBody .lib-line{margin-block:14px 11px}
+  #libBody .kit-row{padding:10px 7px;gap:7px}
+  #libBody .kit-text strong{font-size:15px}
+  #libBody .kit-text small,#libBody .kit-text span{font-size:12px}
+  #libBody .kit-row button:last-child{min-width:57px;font-size:13px;padding-inline:7px}
+  #libBody .kit-preview{width:32px}
+  #libBody .lib-box{padding:10px}
+  #libBody button,#libBody label,#libBody .source-links button{font-size:13px}
+  #libBody input:not([type=checkbox],[type=file]){font-size:16px}
+  #libTabs{padding-inline:4px;gap:1px}
+  #libTabs button{font-size:13px}
+  #libBody .source-links button{padding-inline:7px}
+  #libBody #soundType{max-width:38%;padding-left:6px}
+  #libBody .sample-row{grid-template-columns:35px minmax(86px,1fr) 51px 34px;gap:8px;padding-inline:0}
+  .sample-row .amp{display:none}
+  #libBody .sample-row small{font-size:11px}
+  .sample-row strong{font-size:14px}
+  .sample-row strong span{font-size:11px}
+}
+@media(max-width:360px){#libTabs button{font-size:12px}#libBody .kit-text small{font-size:11px}.lib-line>span{font-size:11px}}
+.dj-mode #compactBanks{display:none!important}
+
+</style>
 </head>
 <body>
   <header class="mast">
@@ -1042,6 +1313,7 @@ dialog p a{color:var(--lime)}
         <div id="stepRack" aria-label="16 steps per row"></div>
       </div>
     </section>
+    <div id="compactBanks"></div>
     <div class="desk">
       <section class="hardware instrument" aria-label="Performance controller">
         <span class="screws" aria-hidden="true"></span>
@@ -1066,10 +1338,16 @@ dialog p a{color:var(--lime)}
 
       <aside>
         <section class="hardware sampler">
-          <div class="moduleTitle">
+          <div class="moduleTitle" id="samplerTitle">
             <h2><span data-icon="wave"></span>Sampler</h2>
             <button id="voxPanel" aria-expanded="false" aria-controls="vocalBox" title="Open the live vocal isolator, pitch and gate controls">Vocals</button>
-            <select id="bank" aria-label="Active sound bank"><option value="0">Afterhours</option><option value="1">Daybreak</option></select>
+            <select id="bank" aria-label="Active sound bank" title="Switch kits without stopping playback"></select>
+          </div>
+          <div class="kit-strip" id="kitStrip">
+            <div id="bankKeys" role="group" aria-label="Quick banks"><button>A</button><button>B</button><button>C</button><button>D</button></div>
+            <button id="licenseTag" title="Kit sources and credits">Built-in</button>
+            <button id="shuffleKit" title="Load a random studio kit" aria-label="Random studio kit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3m4-6c1-2 2-3 4-3h3m-3-3 3 3-3 3"/></svg></button>
+            <button id="showLibrary" title="Browse, audition, save and import sound banks" data-icon="pads">Library</button>
           </div>
           <div class="lcd">
             <div class="screenTitle"><span id="padKey">1</span><strong id="padName">Deep kick</strong><span id="duration"></span></div>
@@ -1161,6 +1439,99 @@ dialog p a{color:var(--lime)}
     <p id="streamNotice" role="status"></p>
     <p class="source-note stream-privacy">Audio stays on this device. A live input goes through the mixer and is included in Rec mix. Use audio you have permission to mix.</p>
   </dialog>
+  <dialog id="library" aria-labelledby="libraryTitle">
+    <div class="moduleTitle">
+      <h2 id="libraryTitle"><span data-icon="wave"></span>Sound library</h2>
+      <span class="library-tag">AKSHIT // LIVE PAD</span>
+      <button class="close" aria-label="Close library">×</button>
+    </div>
+    <nav id="libTabs" aria-label="Sound library">
+      <button data-tab="studio">Studio</button>
+      <button data-tab="open">Packs</button>
+      <button data-tab="sounds">Sounds</button>
+      <button data-tab="import">Import</button>
+      <button data-tab="saved">My kits</button>
+    </nav>
+    <div id="libBody">
+      <section id="studioPage">
+        <div class="lib-line"><h3>Factory presets</h3><span>64 pads each · offline synth</span></div>
+        <label class="follow"><input id="follow" type="checkbox"> Recorded patterns follow the active kit</label>
+        <div class="kit-list" id="factoryList"></div>
+      </section>
+      <section id="openPage" hidden>
+        <div class="lib-line"><h3>Community recordings</h3><span>CC0 · 10 packs</span></div>
+        <div class="source-links"><button id="findSamples">Browse 128 sounds</button><button id="goOpen">Open Samples</button><button id="goProviders">More sources</button></div>
+        <div id="community" class="kit-list"></div>
+        <p>Each pack fills part of a 64-pad synth kit. Recordings from <a href="https://github.com/august-byrne/phazite-sounds" target="_blank" rel="noopener noreferrer">Phazite Sounds</a> and <a href="https://github.com/sonic-pi-net/sonic-pi/blob/dev/etc/samples/README.md" target="_blank" rel="noopener noreferrer">Sonic Pi</a> use <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>. Tap the source badge for credits.</p>
+        <div class="lib-line" id="openAnchor"><h3>Open Samples</h3><a href="https://github.com/pumodi/open-samples#legal" target="_blank" rel="noopener noreferrer">License ↗</a></div>
+        <div class="lib-box">
+          <div class="lib-row"><select id="openGroup" aria-label="Open Samples instrument"><option value="Keyboards">Keyboards</option><option value="OneShotSamples">One-shots</option><option value="PercussionInstruments">Percussion</option><option value="Synthesizers">Synths</option><option value="StringedInstruments">Strings</option><option value="WindInstruments">Winds</option><option value="Pianos">Pianos</option><option value="MusicBoxes">Music boxes</option><option value="Choral">Choir</option></select>
+          <button id="browseOpen">Browse GitHub</button></div>
+          <div id="openPick" hidden><input type="search" id="openSearch" placeholder="Filter by filename…" aria-label="Filter Open Samples">
+            <select id="openPath" aria-label="Open Samples file"></select>
+            <div class="lib-row"><button id="tryOpen">Audition</button><button id="addOpen">Add to selection</button></div>
+            <div id="openQueue" class="queue"></div>
+            <div class="lib-row"><select id="openDest" aria-label="Destination key"></select><button id="fetchOpen">Load to new kit</button></div>
+          </div>
+          <p>pumodi / open-samples · Open Samples Permissive Use Public License. Select up to 64 instrument samples. Music demos are excluded. Import larger collections from a downloaded folder.</p>
+        </div>
+        <div class="lib-line" id="providerAnchor"><h3>More sources</h3><span>Download, then import locally</span></div>
+        <div id="providers"></div>
+      </section>
+      <section id="soundsPage" hidden>
+        <div class="lib-line"><h3>Sample browser</h3><span id="soundCount"></span></div>
+        <div class="sound-tools">
+          <div class="lib-row"><input type="search" id="searchSound" placeholder="Search sounds, creators or packs" aria-label="Search CC0 samples"><select id="soundType" aria-label="Instrument category"></select></div>
+          <div class="lib-row"><label for="soundDest">Assign to</label><select id="soundDest"></select><button id="buildKit" class="go" disabled>Load kit</button></div>
+          <div id="soundQueue" class="queue"></div>
+        </div>
+        <p id="soundHint">Preview a sound, then use + to queue it on a pad. Load kit saves a new copy with your changes.</p>
+        <div id="soundList"></div>
+      </section>
+      <section id="importPage" hidden>
+        <div class="lib-line"><h3>Local samples</h3><span>Stays on your device</span></div>
+        <div id="dropKit" class="lib-box">
+          <span data-icon="import"></span><strong>Drop a pack or audio files here</strong>
+          <small>WAV · FLAC · MP3 · AAC · OGG · ZIP · JSON</small>
+          <div class="lib-row"><button id="chooseKit">Choose files</button><button id="chooseDir">Choose folder</button></div>
+          <input type="file" multiple accept="audio/*,.wav,.flac,.mp3,.aiff,.ogg,.mp4,.m4a,.json,.zip" id="kitFiles" hidden>
+          <input type="file" webkitdirectory multiple id="kitFolder" hidden>
+        </div>
+        <div class="lib-line"><h3>Fetch a pack</h3><span>HTTPS · direct links</span></div>
+        <form class="lib-row" id="kitForm" novalidate><input type="url" aria-label="Pack URL" id="kitUrl" placeholder="https://example.com/kit.json"><button type="submit" id="fetchKit">Fetch</button></form>
+        <div class="lib-row import-fields"><label>Source tag<select id="licenseSelect"><option>Custom local</option><option>Unverified</option><option>CC0-1.0</option><option>CC BY 4.0</option><option>Open-Source</option><option>Open Samples</option><option>Royalty-free</option><option>99Sounds</option><option>Goldbaby</option></select></label>
+        <label>Map files<select id="firstPad" aria-label="Map files"></select></label></div>
+        <label class="follow"><input type="checkbox" id="balance" checked> Balance imported levels by instrument</label>
+        <p>Each import creates a new kit. Empty slots use the underlying synth preset. Choose up to 64 sounds. For long tracks use <b>Import audio</b> in the sampler.</p>
+        <details><summary>JSON format, limits and example</summary>
+          <p>Use 1-based pad numbers. A manifest can reference audio by HTTPS URL, a relative file in the same ZIP or folder, or a base64 audio data URL. The host must allow cross-origin requests. License tags come from the pack or your selection.</p>
+          <pre>{"name":"My kit","license":"CC0-1.0",
+ "samples":[{"pad":1,"name":"Kick","file":"kick.wav"},
+            {"pad":5,"name":"Snare","file":"snare.wav"}]}</pre>
+          <p>Up to 24 MB or 32 seconds per sound and 128 MB or 3 minutes per kit. ZIPs may use Store or Deflate. Pick a subfolder for larger libraries.</p>
+          <button id="exampleKit">Try CC0 example</button>
+          <a href="packs/breaks.json" download="Pocket-Breaks.json">Download example ↗</a>
+        </details>
+        <div id="filePicker" hidden><div class="lib-line"><h3>Choose sounds</h3><span id="fileCount"></span></div>
+          <input id="fileSearch" type="search" aria-label="Filter files" placeholder="Filter by filename or folder…">
+          <div class="lib-row"><button id="pickFirst">First 64 matches</button><button id="pickNone">Clear selection</button><button id="importChosen" class="go">Load selected</button></div>
+          <div id="fileList"></div>
+        </div>
+      </section>
+      <section id="savedPage" hidden>
+        <div class="lib-line"><h3>Current kit</h3><span id="kitSummary"></span></div>
+        <div class="lib-box">
+          <div class="lib-row"><input type="text" id="kitTitle" aria-label="Kit name" maxlength="46"><button id="saveKit">Save copy</button><button id="exportKit">Export JSON</button></div>
+          <div class="lib-row"><label for="memorySlot">Quick bank</label><select id="memorySlot"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select><button id="pinKit">Assign current kit</button></div>
+          <p>Edits save automatically on this browser. JSON includes pad settings and imported audio. Only share samples you have permission to distribute.</p>
+        </div>
+        <details id="creditPanel"><summary>Pad sources and license tags</summary><div id="creditList"></div></details>
+        <div class="lib-line"><h3>Saved kits</h3><span id="savedTotal"></span></div>
+        <div id="myList" class="kit-list"></div>
+      </section>
+    </div>
+    <div class="lib-row lib-status"><i></i><span id="kitStatus" role="status"></span><button id="cancelKit" hidden>Cancel</button></div>
+  </dialog>
   <dialog id="sceneEditor" aria-labelledby="storeTitle">
     <div class="moduleTitle"><h2 id="storeTitle">Save scene</h2><button class="close" aria-label="Close scenes">×</button></div>
     <p>Recall the current clips, recorded hits, loop range, tuning, swing and mutes with a side button. Scenes share the samples in each bank.</p>
@@ -1172,6 +1543,8 @@ dialog p a{color:var(--lime)}
     <div class="moduleTitle"><h2 id="helpTitle">Playing live</h2><button class="close" aria-label="Close guide">×</button></div>
     <div class="bar audio-test"><button id="testAudio" title="Silently render test tones through Web Audio">Sound check</button><span id="checkResult" role="status">Test your browser’s audio engine</span></div>
     <div class="key-help" id="keyGuide"></div>
+    <p><b>F1–F4</b> recall banks A–D. Press <b>L</b> to open the library.</p>
+    <p>Use <b>Library</b> to preview presets, add community packs or drop your own kit. Save copies or assign the current kit to <b>A–D</b> under My kits. During playback, prepared banks enter on the next beat.</p>
     <p>Hold a pad to roll. Set <b>Note repeat</b> to Off for single hits or choose a division. T means triplets. <b>Loop</b> opens the first and last sixteenth notes to play, both included. The count includes the first pass.</p>
     <p><b>Shift</b> reaches the bottom four rows. Tap the Shift button to latch them. Slide across pads for a run. The top of each pad plays louder with velocity on.</p>
     <p><b>Space</b> plays or pauses. <b>Esc</b> stops. <b>Enter</b> records or finishes a layer. Hold <b>9</b> to repeat the mix or <b>0</b> to gate it.</p>
@@ -1187,11 +1560,23 @@ dialog p a{color:var(--lime)}
   <dialog id="padEditor" aria-labelledby="padTitle">
     <div class="moduleTitle"><h2 id="padTitle">Edit pad</h2><button class="close" aria-label="Close editor">×</button></div>
     <label>Selected sound<select id="editPad"></select></label>
+    <small id="padOrigin"></small><button id="swapSample">Browse sounds</button>
+    <div class="edit-pair">
     <label>Pitch <output id="pitchOut"></output><input type="range" id="pitch" min="-24" max="24" step="1"></label>
+    <label>Fine tune <output id="centsOut"></output><input type="range" id="cents" min="-100" max="100"></label>
     <label>Level <output id="gainOut"></output><input type="range" id="padGain" min="-36" max="6"></label>
+    <label>Pan <output id="panOut"></output><input type="range" id="pan" min="-100" max="100"></label>
+    </div>
+    <div class="env-head">Amplitude envelope <svg id="envShape" aria-label="Amplitude envelope" viewBox="0 0 220 44" preserveAspectRatio="none"><polyline id="envPath"/></svg></div>
+    <div class="edit-pair">
+    <label>Attack <output id="attackOut"></output><input type="range" id="attack" min="0" max="2000"></label>
+    <label>Decay <output id="decayOut"></output><input type="range" id="decay" min="0" max="2500"></label>
+    <label>Sustain <output id="sustainOut"></output><input type="range" id="sustain" min="0" max="100"></label>
+    <label>Release <output id="releaseOut"></output><input type="range" id="release" min="0" max="4000"></label>
+    </div>
     <label>Choke group<select id="choke"><option value="0">Off</option><option value="1">1 · Hats</option><option value="2">2 · Bass</option><option value="3">3 · Chops</option><option value="4">4 · Custom</option></select></label>
     <label class="reverse"><input id="reverse" type="checkbox"> Reverse sample</label>
-    <div class="bar"><button id="audition" data-icon="play">Audition</button><button id="resetPad">Reset pad</button><button id="reopen">Edit slices</button></div>
+    <div class="bar"><button id="audition" data-icon="play">Audition</button><button id="resetPad" title="Reset tuning and envelope">Reset edits</button><button id="removeSample" hidden>Remove sound</button><button id="reopen">Edit slices</button></div>
   </dialog>
   <dialog id="sampleEditor" aria-labelledby="editorTitle">
     <div class="moduleTitle"><h2 id="editorTitle">Chop samples</h2><button class="close" aria-label="Close sample editor">×</button></div>
@@ -1251,8 +1636,8 @@ const state = {
   clips:[0,0,0,0,-1,0,-1,-1], muted:Array(8).fill(false), events:[]
 };
 const trackOf = id => Math.floor((id % 64) / 8);
-const padID = i => state.bank * 64 + i;
-const isNote = id => id >= 128;
+const padID = i => bankBase(state.bank)+i;
+const isNote = id => id >= 128 && id < 192;
 const rate = 24000;
 const tau = Math.PI * 2;
 function degree(step) {
@@ -1269,19 +1654,29 @@ function noteLabel(id) {
   return root + quality + (row===6 ? seventh : row===7 ? " pad" : "");
 }
 function soundName(id) {
-  return custom.get(id)?.name || (isNote(id) ? noteLabel(id) : sounds[id % 64]);
+  return custom.get(id)?.name || (isNote(id) ? noteLabel(id) : presetName(id));
 }
 function chokeFor(id) {
-  if(custom.has(id)) return 3;
+  const clip=custom.get(id);
+  if(clip&&!clip.kitSample)return 3;
+  if(clip?.category)return clip.category==="Hats"?1:clip.category==="Bass"?2:clip.category==="Vocals"?3:0;
   const row = trackOf(id);
   if(isNote(id)) return row < 2 ? 2 : 0;
   if(row === 1 && id % 8 < 3) return 1;
   if(row === 2) return 2;
-  if(row === 5 || id % 64 >= 60) return 3;
+  if(row === 5 || id % 64 >= 60&&baseOf(id)!==4) return 3;
   return 0;
 }
+function keyShift(id){
+  const note=custom.get(id)?.note;
+  if(!Number.isInteger(note))return 0;
+  const offset=trackOf(id)===2?[0,4,2,3,0,5,1,7][id%8]:trackOf(id)===3?id%8:0;
+  return mod(degree(offset)-note+6,12)-6;
+}
 function editFor(id) {
-  return settings[id] || {pitch:0, db:0, reverse:false, choke:chokeFor(id)};
+  const base=baseOf(id),row=trackOf(id);
+  const pan=base>=2&&!isNote(id)&&[1,4,7].includes(row)?[-8,8,0,-16,17,-9,12,0][id%8]:0;
+  return cleanEdit({pan,...settings[id]},chokeFor(id));
 }
 
 // Each voice has its own tight render loop. A worker fills the cache while the grid is already playable.
@@ -1422,13 +1817,49 @@ function generate(id){
   for(let i=0;i<pcm.length;i++)pcm[i]*=target/peak;
   return {channels:[pcm],rate};
 }
+function canonical(id){return isNote(id)?id:bankBase(baseOf(id))+id%64}
 function material(id) {
   if(custom.has(id))return custom.get(id);
-  if(!materialCache.has(id))materialCache.set(id,generate(id));
+  id=canonical(id);
+  if(!materialCache.has(id)){
+    materialCache.set(id,id<192?generate(id):studioVoice(id%64,bankOf(id)-2,state.root,scales[state.scale]));
+  }
   return materialCache.get(id);
 }
-function bufferFor(ctx,id) {
-  const source=material(id), key=editFor(id).reverse?"backward":"forward";
+// Build repeat phrases from one transient. Each slice fades out before the next one.
+// Offset source frames by tuning so the played spacing stays in beats, even when repitched.
+function phraseFor(id){
+  if(isNote(id)||custom.has(id))return;
+  const base=baseOf(id),slot=id%64;
+  if(base===2&&slot===11)return [.25,2,.51];
+  if(base===5&&slot===11)return [.25,2,.71];
+  if(base===5&&slot===12)return [1/6,3,.76];
+  if(base>=2&&(slot===47||slot===63&&base!==4))return [base===5?1/6:base===2?1/3:.25,4,.84];
+}
+function phraseBuffer(clip,pattern,pitch){
+  const [division,count,decay]=pattern;
+  const interval=division*60/state.bpm*clip.rate*2**(pitch/12);
+  const length=Math.round(interval*count), key=String(interval);
+  if(clip.phrase?.key===key)return clip.phrase;
+  const channels=clip.channels.map(ch=>{
+    const out=new Float32Array(length);
+    for(let j=0;j<count;j++){
+      const start=Math.round(j*interval),end=Math.round((j+1)*interval);
+      const v=j===0?1:j===1?decay:decay*(j===2?.71:.89);
+      const rate=j===2?1.029:1;
+      for(let i=start;i<end;i++){
+        const k=(i-start)*rate,l=Math.floor(k);
+        if(l+1>=ch.length)break;
+        out[i]=v*(ch[l]+(ch[l+1]-ch[l])*(k-l))*Math.min(1,(end-i-1)/128);
+      }
+    }
+    return out;
+  });
+  return clip.phrase={key,channels,rate:clip.rate};
+}
+function bufferFor(ctx,id,edit=editFor(id)) {
+  const clip=material(id),pattern=phraseFor(id);
+  const source=pattern?phraseBuffer(clip,pattern,tuning(edit)):clip, key=edit.reverse?"backward":"forward";
   if(!source[key]){
     const b=ctx.createBuffer(source.channels.length,source.channels[0].length,source.rate);
     source.channels.forEach((channel,c)=>{
@@ -1492,13 +1923,18 @@ function updateVocal(graph,instant=false){
   for(const voice of graph.playing)routeVoice(graph,voice);
 }
 function audible(id){
-  return id<0 || (!state.muted[trackOf(id)]&&!state.silent.includes(id)&&(!state.solo.length||state.solo.includes(id)));
+  if(id<0)return true;
+  // A solo belongs to the kit it was set in, including the separate Notes grid.
+  const soloed=state.solo.some(other=>Math.floor(other/64)===Math.floor(id/64));
+  return !state.muted[trackOf(id)]&&!state.silent.includes(id)&&(!soloed||state.solo.includes(id));
 }
 function routeVoice(g,v,instant=false){
   const s=g.voiceConfig||state.vocal, id=v.id;
-  const on=s.on&&(id<0||s.scope==="all"||custom.has(id)||(!isNote(id)&&(trackOf(id)===5||id%64>=60)));
+  const clip=custom.get(id);
+  const vocal=clip?.category?clip.category==="Vocals":(!isNote(id)&&(trackOf(id)===5||id%64>=60&&baseOf(id)!==4&&!clip));
+  const on=v.owner!=="kitPreview"&&s.on&&(id<0||s.scope==="all"||(clip&&!clip.kitSample)||vocal);
   const shift=on?(s.mode==="deep"?-7:s.mode==="high"?s.shift:0):0;
-  const level=audible(id)?1:0;
+  const level=v.owner==="kitPreview"||audible(id)?1:0;
   smooth(v.source.playbackRate,2**((v.pitch+shift)/12),g.ctx,instant);
   smooth(v.clean.gain,on?0:level,g.ctx,instant);
   smooth(v.send.gain,on?level:0,g.ctx,instant);
@@ -1553,10 +1989,17 @@ function buildGraph(ctx){
   const master=gain(state.volume/100),analyser=ctx.createAnalyser();
   gate.connect(normal).connect(compressor);
   gate.connect(tape).connect(slow).connect(compressor);
-  compressor.threshold.value=-10;compressor.knee.value=5;compressor.ratio.value=14;
+  compressor.threshold.value=-12;compressor.knee.value=8;compressor.ratio.value=3.2;
   compressor.attack.value=.002;compressor.release.value=.16;analyser.fftSize=1024;
-  compressor.connect(master).connect(analyser).connect(ctx.destination);
-  const graph={ctx,bus,mix,tracks,vocal,lp,hp,dry,wet,drive,grit,left,right,echo,feedback,reverb,tailFeed,freeze,space,
+  // Linear to -3.1 dBFS, then a smooth knee to a 0.96 ceiling, including DJ and FX.
+  const limiter=ctx.createWaveShaper(),safety=new Float32Array(8193);
+  for(let i=0;i<safety.length;i++){
+    const x=4*(i/4096-1),v=Math.abs(x);
+    safety[i]=Math.sign(x)*(v<.7?v:.7+.26*Math.tanh((v-.7)/.26));
+  }
+  limiter.curve=safety;
+  compressor.connect(gain(.25)).connect(limiter).connect(master).connect(analyser).connect(ctx.destination);
+  const graph={ctx,bus,mix,tracks,limiter,compressor,vocal,lp,hp,dry,wet,drive,grit,left,right,echo,feedback,reverb,tailFeed,freeze,space,
     repeat,feed,recycle,loopGain,direct,gate,tape,slow,normal,master,analyser,
     playing:new Set(),repeatOn:false,braking:false,gateOn:false};
   setEffects(graph,state.fx,true);updateVocal(graph,true);
@@ -1614,19 +2057,46 @@ function fadeVoice(v,when){
   else v.level.gain.setTargetAtTime(0,t,.002);
   v.source.stop(t+.012);
 }
+// A pad is a one-shot. Fit its envelope inside the tuned sample, keeping choke fades independent.
+function shapePad(param,edit,start,duration){
+  let a=edit.attack/1000,d=edit.decay/1000,r=edit.release/1000;
+  const sustain=edit.sustain/100;
+  if(!a&&sustain===1)d=0;
+  const scale=Math.min(1,duration/Math.max(.001,a+d+r));
+  a*=scale;d*=scale;r*=scale;
+  param.setValueAtTime(a?0:1,start);
+  if(a)param.linearRampToValueAtTime(1,start+a);
+  param.linearRampToValueAtTime(sustain,start+a+d);
+  if(r){
+    param.setValueAtTime(sustain,Math.max(start+a+d,start+duration-r));
+    param.linearRampToValueAtTime(0,start+duration);
+  }
+}
 function trigger(graph,id,when,velocity=1,owner=null,previewBuffer=null){
-  const {ctx}=graph,edit=previewBuffer?{pitch:0,db:0,choke:0}:editFor(id),group=edit.choke;
+  const {ctx}=graph,edit=previewBuffer?cleanEdit():editFor(id);
+  const group=owner==="kitPreview"?0:edit.choke;
   const source=ctx.createBufferSource(),level=gainNode(ctx,velocity*10**(edit.db/20)),clean=gainNode(ctx),send=gainNode(ctx);
-  source.buffer=previewBuffer||bufferFor(ctx,id);
-  source.connect(level).connect(clean).connect(previewBuffer?graph.bus:graph.tracks[trackOf(id)]);
-  level.connect(send).connect(graph.vocal.input);
-  const v={id,source,level,clean,send,owner,pitch:edit.pitch,start:when,stopAt:Infinity,group};
+  source.buffer=previewBuffer||bufferFor(ctx,id,edit);
+  const envelope=gainNode(ctx),pan=ctx.createStereoPanner();
+  pan.pan.value=edit.pan/100;
+  source.connect(envelope).connect(level).connect(pan).connect(clean).connect(previewBuffer?graph.bus:graph.tracks[trackOf(id)]);
+  pan.connect(send).connect(graph.vocal.input);
+  const v={id,source,level,pan,envelope,clean,send,owner,pitch:tuning(edit)+keyShift(id),start:when,stopAt:Infinity,group};
+  // Alternate subtle tuning on consecutive acoustic strikes. Per-graph counters
+  // keep offline bounces repeatable, and leave tuned bass and chords unchanged.
+  if(!previewBuffer&&!isNote(id)&&baseOf(id)===4&&!custom.has(id)&&(trackOf(id)<2||trackOf(id)===7)){
+    const turns=graph.turns||(graph.turns=new Uint8Array(64));
+    v.pitch+=[0,-.083,.054,-.032][turns[id%64]++%4];
+  }
   routeVoice(graph,v,true);
+  v.duration=source.buffer.duration/source.playbackRate.value;
+  if(!previewBuffer)shapePad(envelope.gain,edit,when,v.duration);
   source.start(when);
   // A live key can arrive before a look-ahead hit in the same group.
-  if(group||owner&&owner!=="pattern"){
+  const retrigger=owner&&owner!=="pattern"&&owner!=="kitPreview";
+  if(group||retrigger){
     for(const prev of graph.playing){
-      if((group&&group===prev.group)||(owner&&owner!=="pattern"&&prev.owner===owner)){
+      if((group&&group===prev.group)||(retrigger&&prev.owner===owner)){
         if(prev.start<=when)fadeVoice(prev,when);
         else if(prev.stopAt>prev.start)fadeVoice(v,prev.start);
       }
@@ -1635,11 +2105,262 @@ function trigger(graph,id,when,velocity=1,owner=null,previewBuffer=null){
   graph.playing.add(v);
   source.onended=()=>{
     graph.playing.delete(v);
-    for(const node of [source,level,clean,send])node.disconnect();
+    for(const node of [source,level,pan,envelope,clean,send])node.disconnect();
     v.onend?.();
   };
-  v.duration=source.buffer.duration/source.playbackRate.value;
   return v;
+}
+
+  </script>
+  <!-- voices.js -->
+  <script>
+"use strict";
+// Keep the original two 64-pad address ranges and the dedicated Notes range intact.
+const bankBase=n=>n<2?n*64:(n+1)*64;
+const bankOf=id=>id<128?Math.floor(id/64):Math.floor(id/64)-1;
+const factory=[
+  ["Afterhours","Original","Original night kit · clipped drums, keys and voice","#ca9bff"],
+  ["Daybreak","Original","Alternate tuning · rounded attacks and bright keys","#ffad64"],
+  ["Night Drive","UKG / Stutter house","Two-step drums, Reese subs, suspended ninths and vocal cuts","#c4fa6a"],
+  ["Circuit 09","Analog / Drum machine","Pitch-swept kicks, noise claps, tuned toms and pulse leads","#ff9769"],
+  ["Found Objects","Acoustic / Foley","Brushes, resonant wood, bell metal, tines and street textures","#f5d068"],
+  ["Low Theory","Trap / Hip-hop","Tuned long 808s, ticking hats, bell motifs and half-time chops","#c29dff"],
+  ["Blue Hour","Ambient / Melodic","Felt kicks, glass plucks, wide slow pads and bowed swells","#77dfea"]
+].map(([name,genre,description,color],base)=>({name,genre,description,color,base,license:"Built-in",source:base<2?"Original synth":"Studio wavetable"}));
+Object.assign(state,{bank:2,slots:[2,3,4,5],kits:[],followKit:true});
+function kitMeta(n=state.bank){return factory[n]||state.kits[n-factory.length]||factory[2]}
+function baseOf(id){return isNote(id)?0:kitMeta(bankOf(id)).base}
+function allKits(){return factory.concat(state.kits)}
+const studioNames=[
+  [
+    "Step|Punch|Velvet|Club|Snap|Ghost|Clap|Rim","Tss|Open|Tip|Shuffle|Tamb|Click|Clave|Tom",
+    "Sub|Fifth|Reese|Slide|Bounce|Sixth|Rasp|Octave","Home 9|Lift 7|Fall 9|Air 7|Hold 9|Glow 7|Turn 9|Top 7",
+    "Tine|Pluck|Bloom|Glass|Ring|Haze|Dusk|Keys","Ah|Oh|Yeah|Ooh|Eh|Ay|Hush|Stutter",
+    "Uplift|Impact|Wash|Hiss|Reverse|Fall|Cut|Ding","Rain|Platform|Foley|Switch|Breath|Call|Answer|Skip"
+  ],
+  [
+    "808|909|Dust|Slam|Wire|Pop|Clap|Stick","Dry hat|Air hat|Pedal|Cabasa|Ride|Hi tom|Mid tom|Lo tom",
+    "Mono|Acid|Twin|Porta|Rubber|Saw|Grit|Pulse","Poly I|Poly II|III|Brass|Poly V|VI|Seventh|Stack",
+    "Lead|Sync|Keys|Vibe|Phase|Chirp|Blip|Solo","Aah|Bit oh|Yeh|Uuh|Eeh|Ya|Puff|Vox trl",
+    "Liftoff|Thud|Sweep|Crackle|Backspin|Zap|Shhh|Bleep","Vinyl|Servo|Latch|Relay|Hum|Hey|Stay|Tap vox"
+  ],
+  [
+    "Felt|Stage|Stomp|Floor|Brush|Skin|Hands|Rimshot","Tick|Sizzle|Foot|Seeds|Chain|Block|Clave|Cajón",
+    "Upright|Fifth|Wire|Slide|Thump|Palm|Bow|Knock","Tines|Porch|Walnut|Room|Birch|Dawn|Dew|Open",
+    "Mallet|Kalimba|Bell|Marimba|Bells|Chime|Glass|Flute","Ah|Ho|Yeh|Ooh|Eh|Hai|Air|Hops",
+    "Wind|Drop|Breeze|Leaves|Flyby|Splash|Stick|China","Rain|Rails|Jacket|Key|Spoon|Bottle|Latch|Coins"
+  ],
+  [
+    "Thick|Knock|Soft|Crush|Crack|Tick|Clap|Rim","Trap hat|Loose|Chick|Double|Triple|Tin|Stick|Thonk",
+    "808 I|808 V|Fuzz|Glide|Short|Sub VI|Grind|Dive","Smoke|Moody|Bleak|Minor|Rain|Dim|Glass|Resolve",
+    "Bell|Pluck|Plink|Keys|Tubular|Ice|Tiny|Echo","Lo ah|Lo oh|Deep|Slow|Pitch|Hi ay|Breath|Vox cut",
+    "Build|Slam|Rush|Dust|Suck|Dive|Burst|Ping","Tape|Tunnel|Rustle|Click|Sigh|Call|Low|Triplet"
+  ],
+  [
+    "Pulse|Soft|Round|Heart|Sand|Snap|Pat|Wood","Snow|Mist|Bead|Pollen|Spray|Drip|Tick|Bell",
+    "Low I|Low V|Warm|Drift|Wave|Wide|Mist|Cloud","Ocean|Light|Amber|Horizon|Sea|Blue|Violet|Sky",
+    "Droplet|Harp|Glow|Felt|Echo|Rain|Reed|Music box","Choir|Open|Sky|Oo|Echo|Rise|Sigh|Flutter",
+    "Lift|Deep|Wash|Static|Bloom|Comet|Air|Moon","Ocean|Train|Cloth|Switch|Swell|Hymn|Vowel|Ghost"
+  ]
+].map(rows=>rows.join("|").split("|"));
+function presetName(id){
+  const base=baseOf(id);
+  return base<2?sounds[id%64]:studioNames[base-2][id%64];
+}
+const paramLimits={pitch:[-24,24,0],cents:[-100,100,0],db:[-36,6,0],pan:[-100,100,0],attack:[0,2000,0],
+  decay:[0,2500,80],sustain:[0,100,100],release:[0,4000,12],choke:[0,4,0]};
+function cleanEdit(input={},group=0){
+  const result={reverse:!!input.reverse};
+  for(const [key,[lo,hi,base]] of Object.entries(paramLimits)){
+    result[key]=Number.isFinite(input[key])?clamp(Math.round(input[key]),lo,hi):key==="choke"?group:base;
+  }
+  return result;
+}
+const tuning=edit=>edit.pitch+(edit.cents||0)/100;
+
+// Pure PCM renderer shared by the main thread and the bank-preparation worker.
+// No browser state or external files are needed. The phase integrators retain
+// continuity during pitch sweeps, legato transitions and inharmonic FM attacks.
+function studioVoice(slot,style,root,scale){
+  const sr=32000,pi=Math.PI,tau=pi*2,row=slot>>3,col=slot%8;
+  const analog=style===1,organic=style===2,trap=style===3,air=style===4;
+  const degree=k=>root+12*Math.floor(k/scale.length)+scale[k%scale.length];
+  const hz=(base,k)=>base*2**(degree(k)/12);
+  const kick=row===0&&col<4,hat=row===1&&col<5;
+  const vox=row===5||row===7&&col>=4&&!organic;
+  const times=[kick?[.52,.38,.64,.87][col]:[.36,.23,.41,.17][col-4],
+    hat?[.106,.62,.154,.28,.39][col]:analog?.65:.32,
+    (trap?[2.1,1.6,1.35,2.34,.47,1.91,1.72,1.4][col]:air?1.85:organic?.81:.93),
+    air?3.95:trap?2.22:organic?1.56:analog?1.26:1.55,
+    air?2.38:trap?1.57:1.06,air?1.76:trap?.83:.64,
+    [2.3,1.63,1.75,1.04,1.57,1.09,.43,1.75][col],vox?.97:organic?.62:[1.84,1.6,.47,.26][col]];
+  const len=Math.round(times[row]*sr),pcm=new Float32Array(len);
+  // The stereo component cancels on mono downmix, leaving the original fundamentals intact.
+  const stereo=row===3||air&&(row===4||vox);
+  const side=stereo?new Float32Array(len):null;
+  let seed=32131+slot*149+(style+1)*2203;
+  function noise(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1}
+  const exp=Math.exp,sin=Math.sin,tanh=Math.tanh;
+  const variant=[1,.978,1.048,.881,1.102][style];
+  // Tables are band-limited to the register of each oscillator.
+  function table(freq,kind){
+    const data=new Float32Array(2048),limit=Math.min(32,Math.floor(sr*.43/freq));
+    for(let h=1;h<=limit;h++){
+      let amp=1/h**(kind===0?1.74:kind===1?1.04:1.37);
+      if(kind===2)amp*=h%2?1:.1;
+      if(kind===3)amp*=Math.cos(h*1.37)*.78+(h===1?.78:.12);
+      for(let j=0;j<data.length;j++)data[j]+=amp*sin(tau*h*j/2048);
+    }
+    return data;
+  }
+  function osc(t,tab){
+    const p=t*2048,k=Math.floor(p);
+    return tab[k&2047]+(tab[(k+1)&2047]-tab[k&2047])*(p-k);
+  }
+  let phase=0,lp=0,hp=0,prev=0;
+  if(kick){
+    const base=[49,55,46,41][col]*[1,.97,1.25,.91,1.07][style];
+    const drop=[148,194,99,164][col],fall=[7.6,6.2,10.1,8.1,5.3][style]*(col===1?1.55:col===3?.7:1);
+    for(let i=0;i<len;i++){
+      const t=i/sr,n=noise();
+      phase+=tau*(base+drop*exp(-t*(analog?37:52))+405*exp(-362*t))/sr;
+      lp+=.37*(n-lp);
+      const click=(n-lp)*exp(-t*205)*(air?.075:organic?.48:.21);
+      const shell=organic?.29*sin(phase*2.13)*exp(-20*t)+lp*exp(-t*52):.12*sin(2*phase)*exp(-16*t);
+      pcm[i]=tanh((sin(phase)+shell)*(analog?2.1:trap?2.46:1.46)*exp(-fall*t))+click;
+    }
+  }else if(row===0){
+    const body=[189,247,134,827][col-4]*variant*(air?.76:1);
+    for(let i=0;i<len;i++){
+      const t=i/sr,n=noise();lp+=.29*(n-lp);hp+=.072*(lp-hp);
+      phase+=tau*body*(1+.34*exp(-t*79))/sr;
+      let burst=exp(-t*(col===5?33:18));
+      if(col===6)for(const dt of [.009,.019,.033])if(t>dt)burst+=exp(-(t-dt)*(t<.033?190:20));
+      const shell=sin(phase)+.45*sin(1.71*phase)+.25*sin(2.43*phase);
+      const wire=(lp-hp)*2.5+(n-prev)*.31;
+      pcm[i]=col===7?shell*exp(-46*t)+wire*.28*exp(-t*87):
+        wire*burst*(analog?1.3:1)+shell*(col===6?.16:organic?.95:.66)*exp(-t*34);
+      prev=n;
+    }
+  }else if(hat){
+    const ratios=[2671,3329,4462,5818,6849,7727].map(f=>f*variant);
+    for(let i=0;i<len;i++){
+      const t=i/sr,n=noise(),u=t;
+      let metal=0;for(const f of ratios)metal+=sin(tau*f*t+1.36*sin(tau*t*f*.361));
+      const raw=n+(analog?.45:organic?.06:.16)*metal;lp+=.52*(raw-lp);
+      const hiss=raw-lp;hp+=.46*(hiss-hp);
+      const env=col>=3&&!trap&&(style!==0||col!==3)?(exp(-t*10)+.66*exp(-Math.abs(t-.074)*29)):exp(-u*[62,8,42,65,86][col]);
+      pcm[i]=(hiss-.72*hp)*env*(air?Math.min(1,t*68):1);
+    }
+  }else if(row===1||organic&&row===7){
+    const f=(row===7?[280,83,470,1112,1241,785,384,2131][col]:analog?[204,146,103][col-5]:[676,1213,221][col-5])*variant;
+    const ratios=analog?[1,1.48,2.07,2.98]:[1,1.47,2.719,3.866,4.11];
+    for(let i=0;i<len;i++){
+      const t=i/sr,n=noise();
+      lp+=.17*(n-lp);hp+=.056*(lp-hp);
+      const t2=row===7&&col===7?t%.092:t;
+      phase+=tau*f*(1+(analog?.48:.054)*exp(-t2*35))/sr;
+      let hit=0;
+      for(let k=0;k<ratios.length;k++)hit+=sin(phase*ratios[k])*exp(-t2*(analog?9:row===7?14:25)*(1+.34*k))/(1+.48*k);
+      pcm[i]=row===7&&col<3?(lp-hp)*exp(-4*t)*(.38+.6*sin(t*39)**8)+.09*hit:
+        hit+(n-prev)*.13*exp(-t2*65);prev=n;
+    }
+  }else if(row===2){
+    const step=col===7?scale.length:[0,Math.min(4,scale.length-1),2,3,0,5,1,7][col];
+    const f=hz(32.7032,step),saw=table(f,analog?1:2);
+    const decay=trap?(col===4?6:1.53):organic?5.2:air?1.8:4.2;
+    for(let i=0;i<len;i++){
+      const t=i/sr;
+      const glide=(col===3?.46*exp(-6*t):trap&&col===7?.7*exp(-t*3):0);
+      phase+=f*(1+glide+(trap?.91:.21)*exp(-t*45))/sr;
+      const a=tau*phase;
+      const edge=[.16,.26,.32,.24,.29,.17,.39,.21][col];
+      let raw=sin(a)+edge*sin(2*a)*exp(-2*t)+.09*sin(3*a);
+      if(style===0&&col===2)raw+=.15*osc(phase*2.006,saw);
+      if(analog&&col===1)raw+=.36*osc(2*phase,saw)*exp(-3*t);
+      if(trap&&col===6)raw+=.3*sin(a+2.7*sin(2*a)*exp(-4*t));
+      if(col===2||col===6||air)raw+=.35*(osc(phase*1.012,saw)+osc(phase*.988,saw));
+      if(analog)raw+=.42*osc(phase,saw)*(.3+.7*exp(-6*t));
+      if(organic)raw=sin(a+(.54+edge)*sin(2.01*a)*exp(-7*t))+.3*osc(phase*.997,saw)+noise()*.1*exp(-82*t);
+      if(col===4&&!trap)raw*=.68+.32*sin(37*t);
+      lp+=(.106+.31*exp(-t*16))*(tanh(raw*(trap?2.15:1.32))-lp);
+      pcm[i]=lp*exp(-t*decay);
+    }
+  }else if(row===3||row===4){
+    const chord=row===3;
+    const notes=chord?(analog?[0,2,4,6]:col%2?[0,2,4,6]:[0,2,4,6,8]):[0];
+    notes.forEach((step,j)=>{
+      let f=hz(chord?130.8128:261.6256,step+col);
+      if(chord&&f>690)f/=2;
+      const tab=table(f,analog?1:organic?3:trap?2:0);
+      const detune=(air?.007:analog?.004:.0025)*(j%2?-1:1);
+      const onset=chord?j*(organic?121:42):0;
+      for(let i=onset;i<len;i++){
+        const t=(i-onset)/sr,a=f*t,mod=sin(tau*t*(air?.43:1.29)+j);
+        const fm=sin(tau*a*(organic?3.01:2+col*.006))*exp(-t*(chord?9:6));
+        const tone=osc(a+fm*(trap?.23:organic?.16:.042),tab)+.47*osc(a*(1+detune)+mod*.02,tab);
+        const attack=air&&chord?.28:chord?.012:.002;
+        const decay=air?(chord?.74:1.97):trap?2.35:analog?3.3:organic?4.25:3.72;
+        const env=Math.min(1,t/attack)*exp(-decay*t)*(air?.82+.18*mod:1)/(1+.17*j);
+        pcm[i]+=tone*env;
+        if(stereo)side[i]+=env*((j%2?1:-1)*tone*(air?.26:.15)
+          +(air?.32:.12)*osc(a*(1-detune)+.019*mod,tab))*(1-exp(-t*9));
+      }
+    });
+    for(let i=0;i<len;i++){
+      const t=i/sr;lp+=(.14+(air?.23:.54)*exp(-t*5))*(pcm[i]-lp);pcm[i]=lp;
+    }
+  }else if(vox){
+    const f=hz(trap&&col<4?65.4064:130.8128,[4,2,5,0,7,4,2,0][col])*(row===7?.75:1);
+    const formants=[[760,1220],[455,840],[620,1830],[351,930],[532,2210],[740,1460],[300,2350],[691,1200]][col];
+    const tab=new Float32Array(2048);
+    for(let h=1;h<=Math.min(40,Math.floor(13000/f));h++){
+      const peak=(center,width)=>1/(1+((f*h-center*variant)/width)**2);
+      const weight=(.26/h+peak(formants[0],89)+.79*peak(formants[1],146)+.29*peak(2740,186))/Math.sqrt(h);
+      for(let j=0;j<2048;j++)tab[j]+=sin(tau*h*j/2048)*weight;
+    }
+    for(let i=0;i<len;i++){
+      const t=i/sr,u=t,n=noise();
+      phase+=f*(1+.093*exp(-u*35)+.012*sin(t*32)+(col===7&&t>.32?.1892:0))/sr;
+      const voice=osc(phase,tab)+(air?.55:organic?.21:.07)*osc(phase*1.007,tab);
+      if(stereo)side[i]=osc(phase*.991,tab)*.29*Math.min(1,u*6)*exp(-u*2);
+      pcm[i]=(voice+(n-prev)*.075*exp(-u*13))*Math.min(1,u*(air?9:131))*exp(-u*(air?1.94:col===7?15:6.4));prev=n;
+    }
+  }else{
+    for(let i=0;i<len;i++){
+      const t=i/sr,u=i/len,n=noise(),f=hz(261.6256,col);
+      lp+=(.03+.39*u)*(n-lp);hp+=.03*(lp-hp);
+      const high=lp-hp;
+      phase+=tau*(58+variant*(col===5?702*exp(-6*t):1710*u**3))/sr;
+      if(row===6)pcm[i]=[(high+.21*sin(phase))*u*u,(sin(318*t)+lp*2)*exp(-4*t),high*sin(pi*u),
+        (.3*lp+(n>.993?1.1:0))*exp(-t),(.56*sin(phase)+lp)*u**4,(sin(phase)+.2*high)*exp(-4*t),
+        (n-prev)*exp(-18*t),(sin(tau*f*t)+.44*sin(tau*f*(2.013+style*.006)*t)+style*.047*sin(tau*f*3*t))*exp(-(2.6+style*.27)*t)][col];
+      else pcm[i]=[high*.68+(n>.995?.78:0),lp*.77+.08*sin(343*t)+n*.21*sin(16*t)**14,lp*exp(-10*t)+n*exp(-32*Math.abs(t-.095))*.34,(n+.61*sin(7281*t))*exp(-68*t)][col];
+      prev=n;
+    }
+  }
+  // Remove DC and subsonics, taper endpoints, then apply peak and energy ceilings by instrument.
+  let dc=0,sideDC=0,peak=.00001,power=0;
+  const cut=1-exp(-tau*(row===2||kick?19:hat?480:vox?105:42)/sr);
+  const attack=sr*(kick?.00045:hat?.0003:.0015),end=sr*(air?.13:row>=2?.035:.009);
+  for(let i=0;i<len;i++){
+    dc+=cut*(pcm[i]-dc);
+    const taper=Math.min(1,i/attack,(len-i-1)/end),y=(pcm[i]-dc)*taper;
+    let width=0;
+    if(stereo){
+      sideDC+=.037*(side[i]-sideDC);
+      width=(side[i]-sideDC)*taper;
+      side[i]=y-width;
+    }
+    pcm[i]=y+width;
+    peak=Math.max(peak,Math.abs(y)+Math.abs(width));power+=y*y+width*width;
+  }
+  const ceiling=[kick?.86:.69,.41,.76,.57,.51,.56,.44,.4][row];
+  const target=[kick?.245:.14,.066,.209,.124,.104,.117,.087,.082][row];
+  const gain=Math.min(ceiling/peak,target*(stereo?.76:1)/Math.sqrt(power/len+1e-9));
+  const channels=stereo?[pcm,side]:[pcm];
+  for(const ch of channels)for(let i=0;i<len;i++)ch[i]*=gain;
+  return {channels,rate:sr};
 }
 
   </script>
@@ -1707,7 +2428,16 @@ function readSession(){
   try{
     const data=JSON.parse(localStorage.getItem(storageKey));
     if(!data){migrateSession();return}
-    for(const [key,min,max] of [["bpm",60,200],["root",0,11],["bank",0,1],["swing",0,100],["volume",0,100]]){
+    if(Array.isArray(data.kits))state.kits=data.kits.map(k=>({
+      name:String(k.name).slice(0,46),base:clamp(k.base|0,0,factory.length-1),
+      source:String(k.source||"Local").slice(0,90),license:String(k.license||"Custom local").slice(0,42),
+      genre:"Saved kit",description:String(k.description||"").slice(0,130),color:"#80ddec",pack:String(k.pack||"").slice(0,46)
+    }));
+    if(data.slots?.length===4&&data.slots.every(n=>Number.isInteger(n)&&allKits()[n]))state.slots=data.slots;
+    else if(!data.kits)state.slots=[0,1,2,3];
+    state.followKit=data.followKit===true;
+
+    for(const [key,min,max] of [["bpm",60,200],["root",0,11],["bank",0,allKits().length-1],["swing",0,100],["volume",0,100]]){
       if(Number.isInteger(data[key]))state[key]=clamp(data[key],min,max);
     }
     for(const key of ["metro","velocity","caps"])if(typeof data[key]==="boolean")state[key]=data[key];
@@ -1721,7 +2451,7 @@ function readSession(){
       if(Number.isInteger(data.roll))state.roll=clamp(data.roll,-1,rates.length-1);
       for(const key of ["silent","solo"])if(Array.isArray(data[key]))state[key]=data[key].filter(validID);
       if(Array.isArray(data.scenes)&&data.scenes.length===8)state.scenes=data.scenes.map(s=>s&&
-        Array.isArray(s.events)&&s.events.every(e=>validID(e.id)&&Number.isFinite(e.beat)&&e.v>0&&e.v<=1)&&
+        Number.isInteger(s.bank)&&allKits()[s.bank]&&Array.isArray(s.events)&&s.events.every(e=>validID(e.id)&&Number.isFinite(e.beat)&&e.v>0&&e.v<=1)&&
         Array.isArray(s.clips)&&s.clips.length===8&&s.clips.every(n=>Number.isInteger(n)&&n>=-1&&n<8)&&
         ["silent","solo","muted"].every(k=>Array.isArray(s[k]))&&s.first>=0&&s.end>s.first&&s.end<=128?s:null);
       const v=data.vocal;
@@ -1742,12 +2472,12 @@ function readSession(){
     if(Array.isArray(data.events))state.events=data.events.filter(e=>validID(e.id)&&e.beat>=0&&e.beat<32&&Number.isFinite(e.beat)&&e.v>0&&e.v<=1);
     for(const [id,value] of Object.entries(data.settings||{})){
       if(validID(+id)&&Number.isFinite(value.pitch)&&Number.isFinite(value.db)){
-        settings[id]={pitch:clamp(value.pitch,-24,24),db:clamp(value.db,-36,6),reverse:!!value.reverse,choke:clamp(value.choke|0,0,4)};
+        settings[id]=cleanEdit(value);
       }
     }
   }catch{}
 }
-function validID(id){return Number.isInteger(id)&&id>=0&&id<192}
+function validID(id){return Number.isInteger(id)&&id>=0&&id<(factory.length+state.kits.length+1)*64}
 let legacySamples=false;
 function migrateSession(){
   const old=JSON.parse(localStorage.getItem("pulsefield-studio-v1"));
@@ -1774,8 +2504,10 @@ function save(){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(saveNow,110);
 }
+let storageWarning=false;
 function saveNow(){
-  try{localStorage.setItem(storageKey,JSON.stringify({...state,settings}))}catch{}
+  try{localStorage.setItem(storageKey,JSON.stringify({...state,settings}));return true}
+  catch{if(!storageWarning){storageWarning=true;info("Browser storage is full or disabled. Export a kit to keep your changes.")}return false}
 }
 readSession();
 
@@ -1813,7 +2545,7 @@ function eventsForBar(bar,clips=state.clips){
     }
   }
   for(const e of state.events){
-    if(e.beat>=first&&e.beat<first+4)combined.push({beat:e.beat-first,id:e.id,v:e.v});
+    if(e.beat>=first&&e.beat<first+4)combined.push({beat:e.beat-first,id:state.followKit&&!isNote(e.id)?padID(e.id%64):e.id,v:e.v});
   }
   return combined.sort((a,b)=>a.beat-b.beat);
 }
@@ -1826,7 +2558,7 @@ function clickBeat(when,strong){
   const osc=audio.createOscillator(),gain=audio.createGain();
   osc.frequency.value=strong?1460:970;gain.gain.setValueAtTime(.18,when);
   gain.gain.exponentialRampToValueAtTime(.001,when+.035);
-  osc.connect(gain).connect(live.master);osc.start(when);osc.stop(when+.04);
+  osc.connect(gain).connect(live.compressor);osc.start(when);osc.stop(when+.04);
 }
 function scheduleStep(step,t){
   const index=state.first+step%span();
@@ -1906,6 +2638,7 @@ function schedule(){
         startTime=t;nextStep=0;resetRolls();
       }
       if(state.count&&nextStep>=span()*state.count)break;
+      if(pendingBank!==null&&nextStep%span()%4===0)commitBank();
       scheduleStep(nextStep++,t);
     }
     if(state.count&&clockBeat()>=loopBeats()*state.count){halt(false,true);return}
@@ -1945,6 +2678,7 @@ function halt(pause=false,complete=false){
   pausedBeat=pause?clockBeat():0;finished=complete;
   running=false;recording=false;pendingLights=[];queued=null;queuedSlot=-1;
   releaseAll(true);
+  if(pendingBank!==null)commitBank();
   if(live)for(const voice of live.playing)fadeVoice(voice,audio.currentTime);
   stopIdleClock();syncTransport();syncSession();save();
 }
@@ -1954,6 +2688,7 @@ function tempoChange(next){
   state.bpm=clamp(Math.round(Number(next)||128),60,200);
   if(running)startTime=audio.currentTime-at*secondsPerBeat();
   resetRolls();nextGate=audio?.currentTime||0;
+  if(phraseFor(selected))selectSound(selected);
   deckBridge?.retime();setEffects(live,currentFX());updateVocal(live);updateFX();syncTransport();save();
 }
 function changeRange(start,end){
@@ -1999,7 +2734,7 @@ function applyScene(clips,slot){
     for(const key of ["muted","silent","solo","events"])state[key]=s[key].slice();
     state.bars=Math.ceil(s.end/16);
     if(regenerate)materialCache.clear();
-    selectBank(s.bank);warmSounds();updateVocal(live);
+    abandonBank();selectBank(s.bank);warmSounds();updateVocal(live);
   }
   state.clips=clips;finished=false;
   syncSession();syncTransport();save();
@@ -2030,14 +2765,14 @@ function clearTake(){
   if(!state.events.length)return;
   recording=false;backUp();state.events=[];syncSession();syncTransport();save();info("Recorded hits cleared. Undo restores them.");
 }
-function wavHeader(sampleRate,frames){
-  const bytes=frames*4, data=new ArrayBuffer(44), view=new DataView(data);
+function wavHeader(sampleRate,frames,channels=2){
+  const bytes=frames*2*channels, data=new ArrayBuffer(44), view=new DataView(data);
   function label(offset,value){for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i))}
   function short(offset,value){view.setInt16(offset,value,true)}
   function integer(offset,value){view.setUint32(offset,value,true)}
   label(0,"RIFF");integer(4,36+bytes);label(8,"WAVEfmt ");integer(16,16);
-  short(20,1);short(22,2);integer(24,sampleRate);integer(28,sampleRate*4);
-  short(32,4);short(34,16);label(36,"data");integer(40,bytes);
+  short(20,1);short(22,channels);integer(24,sampleRate);integer(28,sampleRate*channels*2);
+  short(32,channels*2);short(34,16);label(36,"data");integer(40,bytes);
   return data;
 }
 function encodeWave(buffer,frames){
@@ -2446,6 +3181,20 @@ async function checkAudio(){
     report.push("Gate");
     out.textContent="Testing seven FX on the stereo master…";
     await checkEffects();report.push("7 FX","Stereo master");
+    // Render a deliberately overloaded input, including identical transients,
+    // at full output. Test the actual Web Audio implementation, not just the curve.
+    const ctx=new OfflineAudioContext(2,sr,sr),mix=buildGraph(ctx);
+    setEffects(mix,{...defaults,drive:0,reverb:0,delay:0},true);mix.master.gain.value=1;
+    const stress=ctx.createBuffer(1,sr/4|0,sr),pcm=stress.getChannelData(0);
+    for(let n=0;n<pcm.length;n++)pcm[n]=Math.sin(tau*80*n/sr)*.75*Math.exp(-n/sr*9);
+    for(let i=0;i<64;i++){
+      const src=ctx.createBufferSource();src.buffer=stress;src.connect(mix.bus);src.start(.05+i%4*.0001);
+    }
+    const stacked=await ctx.startRendering();
+    let peak=0;
+    for(let c=0;c<2;c++)for(const v of stacked.getChannelData(c))peak=Math.max(peak,Math.abs(v));
+    if(!(peak>.3&&peak<=.961))throw Error("master peak "+peak.toFixed(3));
+    report.push("64 voices at "+(20*Math.log10(peak)).toFixed(1)+" dBFS");
     out.textContent="Passed · "+report.join(" · ");
   }catch(err){out.textContent="Check failed · "+err.message}
   finally{b.disabled=false}
@@ -2483,6 +3232,1074 @@ async function checkEffects(){
       if(!(energy>.0001&&diff>.001))throw Error(name+" output");
     }
   }
+}
+
+  </script>
+  <!-- packs.js -->
+  <script>
+"use strict";
+// Each thumbnail holds 40 peak values measured from the corresponding FLAC. No audio loads until requested.
+const communityPacks=[{"name":"Pocket Breaks","base":2,"tag":"UKG","source":"Phazite Sounds + Sonic Pi / Freesound","description":"Acoustic and electronic drums, rims and open hats","count":16,"file":"packs/breaks.json","items":[{"pad":1,"name":"Kick","source":"Versilian Studios","origin":"https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/kick/mid_kick_snoff_vl4_rr1.flac","seconds":1.2,"wave":[100,87,79,59,56,46,26,16,12,7,5,5,5,4,4,3,3,2,1,1,2,1,1,1,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0],"category":"Drums"},{"pad":2,"name":"Punch","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":0.6,"wave":[100,97,95,93,91,88,85,81,77,75,70,66,63,58,56,51,49,45,41,39,35,34,31,29,26,24,22,20,19,17,16,15,14,13,11,11,10,9,8,8],"category":"Drums"},{"pad":3,"name":"Sone","source":"soneproject / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/bd_sone.flac","seconds":0.409,"wave":[73,100,98,92,91,90,88,86,83,80,78,77,77,79,80,81,82,83,84,86,87,88,89,90,91,93,94,95,96,96,98,63,35,32,18,9,8,4,2,2],"category":"Drums"},{"pad":4,"name":"Tight","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":0.35,"wave":[100,99,98,97,97,94,93,91,86,82,79,75,71,67,63,59,55,51,47,44,40,37,34,30,27,24,22,20,18,17,15,14,13,12,11,10,9,8,7,5],"category":"Drums"},{"pad":5,"name":"Snare","source":"menegass / Freesound","origin":"https://www.freesound.org/people/menegass/sounds/100058/","seconds":0.445,"wave":[100,100,100,99,66,85,69,38,43,40,34,22,29,15,18,14,9,6,6,6,3,3,2,2,2,2,1,1,1,1,1,1,1,1,1,0,0,1,0,0],"category":"Drums"},{"pad":6,"name":"Analog","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":0.45,"wave":[100,97,92,88,83,76,70,62,57,50,39,38,37,28,32,22,23,18,19,16,14,11,10,9,8,7,6,5,6,5,4,3,4,3,3,3,2,2,2,2],"category":"Drums"},{"pad":7,"name":"Hands","source":"sfzinstruments","origin":"https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/handclap_vl2_rr1.wav","seconds":0.636,"wave":[100,31,18,14,15,12,12,10,7,9,7,6,4,4,3,3,2,3,2,2,2,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0],"category":"Drums"},{"pad":8,"name":"Rimshot","source":"Versilian Studios","origin":"https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_rimshot_vl8.flac","seconds":1.5,"wave":[100,55,33,20,20,14,14,10,9,8,6,5,4,4,4,3,3,2,2,2,2,1,2,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0],"category":"Drums"},{"pad":9,"name":"Closed","source":"Versilian Studios","origin":"https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/hh/mid_hh_closed_vl3_rr1.flac","seconds":0.667,"wave":[100,82,88,39,33,26,19,15,11,8,9,6,7,5,3,3,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0],"category":"Hats"},{"pad":10,"name":"Open","source":"Versilian Studios","origin":"https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/hh/mid_hh_open_vl3_rr1.flac","seconds":1.6,"wave":[100,78,81,72,58,48,51,45,43,39,40,31,35,30,26,25,26,28,23,22,19,23,21,16,14,17,15,15,14,15,13,9,8,6,6,5,3,2,1,1],"category":"Hats"},{"pad":11,"name":"Pedal","source":"Versilian Studios","origin":"https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/hh/mid_hh_pedal_vl2_rr1.flac","seconds":0.5,"wave":[1,1,1,18,83,100,61,53,51,34,25,19,19,15,12,10,10,6,7,7,6,5,4,3,2,2,3,2,3,1,1,1,1,0,0,0,0,0,0,0],"category":"Hats"},{"pad":12,"name":"Shaker","source":"Versilian Studios and contributors","origin":"https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Shaker%2C%20Small/Mid_ShakerDouble_Down_rr1.wav","seconds":0.265,"wave":[17,17,26,66,76,100,100,74,56,49,38,34,42,15,18,20,12,22,14,12,19,27,14,31,19,17,17,19,22,26,17,11,19,17,17,8,10,5,7,2],"category":"Percussion"},{"pad":13,"name":"Cowbell","source":"Neotone / Freesound","origin":"https://freesound.org/people/Neotone/sounds/75338/","seconds":0.35,"wave":[100,98,99,99,97,97,96,95,83,77,83,84,74,59,52,50,42,41,38,33,32,29,26,26,22,21,19,15,14,14,13,11,9,7,6,5,4,3,2,1],"category":"Percussion"},{"pad":14,"name":"Knock","source":"Kenney (kenney.nl)","origin":"https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip#Audio/impactWood_light_000.ogg","seconds":0.266,"wave":[100,34,21,16,17,12,9,4,6,3,2,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":15,"name":"Clink","source":"Kenney (kenney.nl)","origin":"https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip#Audio/impactGlass_light_000.ogg","seconds":0.21,"wave":[100,71,63,50,42,26,27,19,14,12,12,8,6,5,4,3,3,2,2,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":16,"name":"Bongo","source":"Versilian Studios and contributors","origin":"https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bongos/BongoH_Hit1_v2_rr1_Mid.wav","seconds":0.711,"wave":[100,56,36,26,15,13,10,12,11,5,3,2,4,4,3,2,1,2,2,2,2,2,2,1,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0],"category":"Percussion"}]},{"name":"Late Shift","base":2,"tag":"Club","source":"Freesound / Sonic Pi","description":"House kicks, dub snares and metallic hats","count":16,"file":"packs/club.json","items":[{"pad":1,"name":"Haus","source":"Rodrigo The Mad / Freesound","origin":"https://freesound.org/people/Rodrigo%20The%20Mad/sounds/137722/","seconds":0.22,"wave":[100,84,60,46,31,50,62,80,100,99,90,83,67,75,85,86,82,62,64,62,61,76,61,62,56,55,56,50,55,55,54,54,45,53,50,51,47,45,38,26],"category":"Drums"},{"pad":2,"name":"Klub","source":"zgump / Freesound","origin":"https://freesound.org/people/zgump/sounds/83262/","seconds":0.369,"wave":[100,99,99,98,97,96,94,93,92,90,90,89,88,87,87,86,85,84,83,82,82,81,80,79,79,78,77,76,76,75,71,61,52,42,32,23,15,10,2,0],"category":"Drums"},{"pad":3,"name":"808","source":"EKVelika / Freesound","origin":"https://freesound.org/people/EKVelika/sounds/208447/","seconds":0.56,"wave":[100,52,57,50,30,24,13,10,9,7,6,2,5,5,5,4,3,1,2,2,2,2,1,0,1,2,2,1,1,1,1,1,1,1,1,0,1,1,1,1],"category":"Drums"},{"pad":4,"name":"Tek","source":"DWSD / Freesound","origin":"https://freesound.org/people/DWSD/sounds/171104/","seconds":0.24,"wave":[56,87,85,100,97,95,90,88,86,85,81,79,82,79,73,72,71,72,68,66,65,65,62,60,58,57,55,52,46,48,45,39,38,28,15,13,5,2,1,0],"category":"Drums"},{"pad":5,"name":"Dub","source":"Adriak909 / Freesound","origin":"https://freesound.org/people/Adriak909/sounds/173142/","seconds":0.278,"wave":[100,97,91,85,84,83,66,74,70,58,58,56,49,48,48,61,51,68,63,50,43,40,34,36,32,27,19,19,22,19,19,15,13,10,10,9,8,6,4,3],"category":"Drums"},{"pad":6,"name":"Dolf","source":"Dolfeus / Freesound","origin":"https://freesound.org/people/Dolfeus/sounds/57534/","seconds":0.378,"wave":[75,100,100,100,99,99,92,88,98,70,62,39,26,27,19,28,20,19,13,13,15,10,11,13,8,8,6,5,4,3,3,2,2,1,1,1,1,1,1,1],"category":"Drums"},{"pad":7,"name":"Snap","source":"SoundCollectah / Freesound","origin":"https://freesound.org/people/SoundCollectah/sounds/109400/","seconds":0.308,"wave":[26,100,69,48,47,45,24,17,23,17,12,11,8,9,7,5,6,6,4,3,3,2,2,2,2,1,1,1,1,1,1,1,1,0,1,0,0,0,0,0],"category":"Drums"},{"pad":8,"name":"Zome","source":"Dolfeus / Freesound","origin":"https://freesound.org/people/Dolfeus/sounds/55232/","seconds":0.479,"wave":[97,100,100,88,87,57,41,46,53,54,58,48,54,38,27,27,24,16,12,10,10,6,5,3,3,3,2,2,2,2,2,2,1,1,1,1,1,0,0,0],"category":"Drums"},{"pad":9,"name":"Cab","source":"cabled_mess / Freesound","origin":"https://freesound.org/people/cabled_mess/sounds/363203/","seconds":0.157,"wave":[100,89,70,58,56,48,36,31,32,27,22,22,16,14,13,10,9,8,8,8,6,5,5,4,4,5,3,4,3,4,3,2,3,2,2,1,1,1,1,0],"category":"Hats"},{"pad":10,"name":"Gnu","source":"gnuoctathorpe / Freesound","origin":"https://freesound.org/people/gnuoctathorpe/sounds/404889/","seconds":0.247,"wave":[100,87,87,76,67,67,51,42,41,27,28,22,22,20,16,15,13,13,9,9,8,6,6,5,4,4,4,3,3,2,2,2,2,1,1,1,1,0,0,0],"category":"Hats"},{"pad":11,"name":"Tap","source":"TheEndOfACycle / Freesound","origin":"https://freesound.org/people/TheEndOfACycle/sounds/674296/","seconds":0.172,"wave":[100,42,87,91,74,74,72,49,33,42,40,29,21,30,20,18,11,13,12,9,10,9,8,8,8,8,6,6,5,6,4,5,4,4,5,4,3,3,3,2],"category":"Hats"},{"pad":12,"name":"Zild","source":"pjcohen / Freesound","origin":"https://freesound.org/people/pjcohen/sounds/45668/","seconds":0.229,"wave":[38,50,73,87,100,76,66,61,43,40,38,29,25,29,29,18,13,12,12,9,11,8,7,6,5,4,4,5,3,3,3,2,1,1,1,1,1,1,1,0],"category":"Hats"},{"pad":13,"name":"Raw","source":"cabled_mess / Freesound","origin":"https://freesound.org/people/cabled_mess/sounds/339278/","seconds":0.207,"wave":[97,100,94,82,97,65,64,64,62,71,43,51,39,43,40,43,25,32,28,17,18,15,14,10,9,7,8,5,4,3,4,2,2,1,1,1,1,1,0,0],"category":"Hats"},{"pad":14,"name":"Snap hat","source":"TheEndOfACycle / Freesound","origin":"https://freesound.org/people/TheEndOfACycle/sounds/674294/","seconds":0.167,"wave":[71,72,76,93,94,100,78,73,73,72,60,62,63,55,54,46,43,38,37,31,25,24,22,20,19,17,13,12,11,9,6,8,4,5,3,3,3,2,1,0],"category":"Hats"},{"pad":15,"name":"Fingers","source":"Peram / Freesound","origin":"https://freesound.org/people/Peram/sounds/158615/","seconds":0.174,"wave":[6,61,96,100,94,70,96,49,56,54,30,30,26,27,27,24,23,16,11,11,13,11,9,11,13,9,10,8,7,8,8,6,6,5,6,5,6,6,4,5],"category":"Percussion"},{"pad":16,"name":"Fuzz tom","source":"looppool / Freesound","origin":"https://freesound.org/people/looppool/sounds/13140/","seconds":0.372,"wave":[88,96,100,96,96,90,90,82,84,90,83,76,73,77,73,67,61,63,60,54,51,46,44,41,37,33,37,33,30,28,27,27,23,17,18,14,10,7,6,2],"category":"Percussion"}]},{"name":"Tape Machine","base":3,"tag":"Analog","source":"Phazite Sounds","description":"Electronic kicks, claps, toms and stick hits","count":16,"file":"packs/machine.json","items":[{"pad":1,"name":"Volt","source":"Roberto (FreePats)","origin":"https://github.com/freepats/synthesizer-percussion/blob/39bbabce8e0e10aa259d5d94fca329f668733185/samples/Kick04.flac","seconds":0.221,"wave":[100,64,59,56,54,49,46,43,38,36,35,33,30,28,26,25,23,21,20,18,17,15,14,12,12,11,9,8,7,7,6,4,4,3,2,2,1,1,0,0],"category":"Drums"},{"pad":2,"name":"Hard","source":"Roberto (FreePats)","origin":"https://github.com/freepats/synthesizer-percussion/blob/39bbabce8e0e10aa259d5d94fca329f668733185/samples/Kick06.flac","seconds":0.354,"wave":[100,63,54,53,54,54,54,54,55,55,55,56,56,53,54,39,50,40,46,46,25,41,41,25,25,34,34,23,13,6,2,0,1,1,1,0,0,0,0,0],"category":"Drums"},{"pad":3,"name":"Punch","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":0.6,"wave":[100,97,95,93,91,88,85,81,77,75,70,66,63,58,56,51,49,45,41,39,35,34,31,29,26,24,22,20,19,17,16,15,14,13,11,11,10,9,8,8],"category":"Drums","shared":true},{"pad":4,"name":"Tight","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":0.35,"wave":[100,99,98,97,97,94,93,91,86,82,79,75,71,67,63,59,55,51,47,44,40,37,34,30,27,24,22,20,18,17,15,14,13,12,11,10,9,8,7,5],"category":"Drums","shared":true},{"pad":5,"name":"Zing","source":"Roberto (FreePats)","origin":"https://github.com/freepats/synthesizer-percussion/blob/39bbabce8e0e10aa259d5d94fca329f668733185/samples/Snare09.flac","seconds":0.22,"wave":[100,59,56,55,52,54,49,49,36,38,32,26,26,25,20,22,22,20,20,19,16,19,15,14,13,14,12,12,11,9,8,6,7,6,5,4,3,2,1,0],"category":"Drums"},{"pad":6,"name":"Analog","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":0.45,"wave":[100,97,92,88,83,76,70,62,57,50,39,38,37,28,32,22,23,18,19,16,14,11,10,9,8,7,6,5,6,5,4,3,4,3,3,3,2,2,2,2],"category":"Drums","shared":true},{"pad":7,"name":"Clap","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":0.55,"wave":[67,57,88,100,64,81,58,48,41,43,38,34,34,27,30,25,24,19,15,16,11,15,14,8,10,9,7,7,5,5,4,5,5,3,4,3,3,2,2,2],"category":"Drums"},{"pad":8,"name":"Side","source":"Versilian Studios","origin":"https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid/snare/mid_snare_crossstick_vl12.flac","seconds":0.8,"wave":[100,34,27,18,13,10,9,6,5,3,3,2,2,2,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Drums"},{"pad":9,"name":"Closed","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":0.15,"wave":[98,100,64,66,80,48,46,42,35,30,23,20,17,16,15,15,8,11,9,9,5,6,5,3,3,3,2,2,2,1,1,1,1,1,1,1,0,0,0,0],"category":"Hats"},{"pad":10,"name":"Open","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":0.9,"wave":[100,77,88,87,64,60,61,65,46,46,43,33,41,28,33,24,26,19,24,24,19,17,13,11,13,10,8,8,8,7,6,5,6,5,4,5,4,3,3,3],"category":"Hats"},{"pad":11,"name":"Tight hat","source":"Roberto (FreePats)","origin":"https://github.com/freepats/synthesizer-percussion/blob/39bbabce8e0e10aa259d5d94fca329f668733185/samples/ClosedHiHat01-01.flac","seconds":0.177,"wave":[82,100,41,37,51,37,27,33,24,16,17,14,10,7,7,5,6,5,4,3,3,3,2,2,2,2,1,1,1,1,1,0,0,0,0,0,0,0,0,0],"category":"Hats"},{"pad":12,"name":"Finger","source":"sfzinstruments","origin":"https://github.com/sfzinstruments/body_percussion/blob/4ac9d8966679c648b62fa10a188179e186b97f24/Samples/body/fingerclap_vl2_rr1.wav","seconds":0.6,"wave":[100,37,16,14,15,13,12,11,10,8,7,7,5,5,4,3,3,2,2,2,2,2,2,2,1,1,1,1,1,1,0,1,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":13,"name":"Cowbell","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":0.5,"wave":[100,40,38,30,31,24,23,20,18,15,15,12,11,10,9,8,7,6,6,5,5,4,4,3,3,2,2,2,2,2,2,1,1,1,1,1,1,1,1,0],"category":"Percussion"},{"pad":14,"name":"Hi tom","source":"Versilian Studios and contributors","origin":"https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Tom%201/Stick/TomH_HitS_v3_rr1_Mid.wav","seconds":1.6,"wave":[100,47,21,22,17,16,15,12,7,8,5,5,4,2,2,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":15,"name":"Mid tom","source":"Roberto (FreePats)","origin":"https://github.com/freepats/synthesizer-percussion/blob/39bbabce8e0e10aa259d5d94fca329f668733185/samples/MidTom02-01.flac","seconds":0.495,"wave":[100,83,71,56,48,42,35,30,26,22,18,15,13,11,9,8,6,5,5,4,3,3,2,2,2,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":16,"name":"Floor","source":"Versilian Studios and contributors","origin":"https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Tom%202/Stick/TomL_HitS_v3_rr1_Mid.wav","seconds":1.6,"wave":[100,46,49,31,18,18,16,13,12,7,5,6,5,5,3,3,4,2,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"}]},{"name":"Street Percussion","base":4,"tag":"Foley","source":"Phazite Sounds","description":"Hand percussion, street noise and found objects","count":16,"file":"packs/street.json","items":[{"pad":9,"name":"Conga L","source":"Versilian Studios and contributors","origin":"https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Conga/Tumba_HitN_v2_rr1_Sum.wav","seconds":0.793,"wave":[100,62,80,52,44,36,30,30,19,13,11,9,9,6,5,4,5,3,4,4,5,3,3,3,4,4,3,2,2,1,1,1,1,1,0,0,0,0,0,0],"category":"Percussion"},{"pad":10,"name":"Conga H","source":"Versilian Studios and contributors","origin":"https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Conga/Conga_HitN_v2_rr1_Sum.wav","seconds":0.753,"wave":[89,100,53,32,27,17,18,13,11,9,6,6,6,5,5,5,5,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":11,"name":"Bongo L","source":"Versilian Studios and contributors","origin":"https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bongos/BongoL_Hit1_v2_rr1_Mid.wav","seconds":0.671,"wave":[100,84,57,28,25,14,10,12,10,9,5,3,3,5,5,7,4,3,4,3,2,2,2,1,2,1,1,1,1,1,0,1,1,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":12,"name":"Bongo H","source":"Versilian Studios and contributors","origin":"https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bongos/BongoH_Hit1_v2_rr1_Mid.wav","seconds":0.711,"wave":[100,56,36,26,15,13,10,12,11,5,3,2,4,4,3,2,1,2,2,2,2,2,2,1,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0],"category":"Percussion","shared":true},{"pad":13,"name":"Tamb","source":"Versilian Studios and contributors","origin":"https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tambourine%201/Tamb1_Hit_v2_rr1_Mid.wav","seconds":0.833,"wave":[99,100,79,63,47,43,37,32,25,20,13,10,7,6,4,4,3,2,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":14,"name":"Shake","source":"Versilian Studios and contributors","origin":"https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Tambourine%201/Tamb1_Shake_rr1_Mid.wav","seconds":0.758,"wave":[5,3,4,2,1,2,40,97,81,100,62,45,35,23,13,11,6,4,3,3,2,2,3,2,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":15,"name":"Cowbell","source":"Versilian Studios and contributors","origin":"https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Cowbells/Cowbell1_Hit_v3_rr1_Mid.wav","seconds":0.71,"wave":[100,75,31,33,15,18,14,10,7,7,7,4,5,3,3,3,2,2,1,1,1,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":16,"name":"Claves","source":"Versilian Studios and contributors","origin":"https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claves/Claves1_Hit_v2_rr1_Mid.wav","seconds":0.712,"wave":[100,65,18,18,17,15,11,6,5,5,4,4,2,3,3,1,3,2,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":57,"name":"Wood","source":"Kenney (kenney.nl)","origin":"https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip#Audio/footstep_wood_000.ogg","seconds":0.25,"wave":[100,42,16,16,6,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"category":"Foley"},{"pad":58,"name":"Concrete","source":"Kenney (kenney.nl)","origin":"https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip#Audio/footstep_concrete_000.ogg","seconds":0.106,"wave":[100,19,18,20,8,4,4,4,3,2,2,2,2,2,1,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],"category":"Foley"},{"pad":59,"name":"Grass","source":"Kenney (kenney.nl)","origin":"https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip#Audio/footstep_grass_000.ogg","seconds":0.778,"wave":[100,7,4,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Foley"},{"pad":60,"name":"Hit","source":"Kenney (kenney.nl)","origin":"https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip#Audio/impactMetal_light_000.ogg","seconds":0.351,"wave":[100,74,59,54,42,32,29,24,17,14,11,8,7,6,4,4,3,2,2,2,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Foley"},{"pad":61,"name":"Tin Hit","source":"Kenney (kenney.nl)","origin":"https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip#Audio/impactTin_medium_000.ogg","seconds":0.159,"wave":[100,53,37,29,19,15,17,11,10,9,8,7,7,6,5,6,6,4,4,5,4,4,4,3,3,3,3,2,2,2,2,2,1,1,1,1,1,1,1,1],"category":"Foley"},{"pad":62,"name":"Page Turn","source":"Kenney (kenney.nl)","origin":"https://kenney.nl/media/pages/assets/rpg-audio/8e99002d76-1677590336/kenney_rpg-audio.zip#Audio/bookFlip1.ogg","seconds":0.697,"wave":[0,2,1,1,1,1,1,1,1,0,0,0,0,4,4,4,3,3,6,2,3,5,4,3,1,2,1,2,2,2,11,100,7,7,7,11,2,1,0,0],"category":"Foley"},{"pad":63,"name":"Cloth Rustle","source":"Kenney (kenney.nl)","origin":"https://kenney.nl/media/pages/assets/rpg-audio/8e99002d76-1677590336/kenney_rpg-audio.zip#Audio/cloth1.ogg","seconds":0.64,"wave":[0,1,2,2,5,6,56,28,100,30,16,26,42,49,17,14,11,83,9,8,5,5,7,3,20,15,31,30,16,12,9,6,4,2,1,1,1,0,0,0],"category":"Foley"},{"pad":64,"name":"Anvil","source":"Versilian Studios and contributors","origin":"https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Anvil/Anvil_Hit2_v2_rr1_Mid.wav","seconds":1.294,"wave":[100,72,44,36,25,18,14,10,9,8,6,4,4,3,3,2,2,2,2,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Foley"}]},{"name":"Tabla Room","base":4,"tag":"Tabla","source":"Freesound / Sonic Pi","description":"Bayan strokes, open Na, muted taps and tuned Tun","count":16,"file":"packs/tabla.json","items":[{"pad":1,"name":"Ghe 1","source":"dio_333 / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tabla_ghe1.flac","seconds":0.591,"wave":[100,79,54,45,37,31,27,20,17,15,13,11,9,8,7,6,6,5,5,5,4,4,4,4,4,4,4,4,3,4,3,3,3,2,2,2,1,1,1,0],"category":"Percussion"},{"pad":2,"name":"Ghe 2","source":"dio_333 / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tabla_ghe2.flac","seconds":2.661,"wave":[100,100,72,41,37,32,33,25,24,18,19,19,15,15,12,12,10,9,9,8,8,7,7,6,6,6,5,5,4,4,4,3,3,2,2,1,1,1,1,0],"category":"Percussion"},{"pad":3,"name":"Ghe 4","source":"dio_333 / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tabla_ghe4.flac","seconds":0.796,"wave":[100,100,95,80,80,76,70,64,56,47,41,36,28,24,20,16,13,11,9,8,7,6,6,5,5,5,4,4,4,3,3,2,2,2,2,1,1,1,0,0],"category":"Percussion"},{"pad":4,"name":"Dhec","source":"dio_333 / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tabla_dhec.flac","seconds":0.325,"wave":[77,100,54,13,9,9,7,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":5,"name":"Na","source":"dio_333 / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tabla_na.flac","seconds":0.72,"wave":[100,57,37,28,21,16,11,8,7,5,3,3,2,2,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":6,"name":"Na open","source":"dio_333 / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tabla_na_o.flac","seconds":1.489,"wave":[100,81,46,34,26,20,17,14,12,10,8,7,5,4,4,3,2,2,2,2,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":7,"name":"Na soft","source":"dio_333 / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tabla_na_s.flac","seconds":0.236,"wave":[100,73,51,41,30,23,16,15,11,9,6,5,3,2,2,2,2,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":8,"name":"Re","source":"dio_333 / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tabla_re.flac","seconds":0.282,"wave":[5,21,100,28,12,4,4,3,3,1,0,1,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":9,"name":"Ke 1","source":"dio_333 / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tabla_ke1.flac","seconds":0.043,"wave":[100,100,93,100,100,84,42,72,100,73,33,24,16,19,18,19,37,40,23,19,8,9,6,6,6,13,10,11,13,16,9,4,4,9,9,2,6,4,7,7],"category":"Percussion"},{"pad":10,"name":"Ke 2","source":"dio_333 / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tabla_ke2.flac","seconds":0.044,"wave":[90,92,64,100,100,100,100,100,100,72,39,29,44,39,39,27,27,19,17,11,14,20,22,24,20,12,7,6,5,7,10,9,8,8,6,5,4,3,3,6],"category":"Percussion"},{"pad":11,"name":"Te","source":"dio_333 / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tabla_te1.flac","seconds":0.178,"wave":[100,100,72,26,15,6,5,4,3,3,3,2,2,2,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":12,"name":"Te ne","source":"dio_333 / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tabla_te_ne.flac","seconds":0.153,"wave":[61,100,53,39,25,20,11,9,5,5,4,4,3,2,2,3,3,3,2,2,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,1,0,0,0],"category":"Percussion"},{"pad":13,"name":"Tas 1","source":"dio_333 / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tabla_tas1.flac","seconds":1.112,"wave":[100,8,4,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":14,"name":"Tas 2","source":"dio_333 / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tabla_tas2.flac","seconds":1.434,"wave":[100,19,11,8,7,6,5,4,4,3,3,2,2,2,2,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":15,"name":"Tun 1","source":"dio_333 / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tabla_tun1.flac","seconds":2.339,"wave":[100,70,57,47,39,32,27,22,18,14,12,10,8,7,5,5,4,3,3,2,2,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":16,"name":"Tun 3","source":"dio_333 / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tabla_tun3.flac","seconds":2.096,"wave":[100,69,57,49,41,35,30,26,22,19,16,14,12,10,9,7,6,5,5,4,3,3,2,2,2,2,1,1,1,1,1,1,1,0,0,0,0,0,0,0],"category":"Percussion"}]},{"name":"Sub & Motion","base":5,"tag":"Trap","source":"Phazite Sounds","description":"Tuned 808s, sub, risers, impacts and sweeps","count":12,"file":"packs/motion.json","items":[{"pad":17,"name":"Long F","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":2.8,"wave":[100,99,97,96,94,92,90,87,84,81,78,75,71,68,64,60,57,54,50,47,44,41,39,36,33,31,29,27,25,23,21,20,18,17,16,12,9,6,4,2],"category":"Bass"},{"pad":18,"name":"Short G","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":1.0,"wave":[100,99,98,97,95,93,92,88,86,82,80,77,73,69,65,62,57,54,50,47,43,41,38,35,33,30,28,25,24,22,20,19,17,16,14,11,8,5,3,1],"category":"Bass"},{"pad":19,"name":"Punch C","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":1.8,"wave":[100,99,99,98,97,96,94,92,90,87,84,81,77,73,69,65,61,57,53,50,46,42,39,36,33,30,28,25,24,22,20,18,17,15,12,9,7,5,3,1],"category":"Bass"},{"pad":20,"name":"Sub C","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":2.0,"wave":[100,95,90,85,80,76,72,68,65,61,58,54,52,49,46,44,41,39,37,35,33,31,30,28,26,25,24,22,21,20,19,18,17,16,15,12,9,6,4,2],"category":"Bass"},{"pad":49,"name":"Riser","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":7.5,"wave":[0,0,0,0,0,0,1,1,1,1,2,3,3,3,4,5,6,7,8,8,12,14,16,17,18,24,24,33,35,38,41,44,49,61,59,75,77,80,85,100],"category":"FX"},{"pad":50,"name":"Boom","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":3.0,"wave":[100,94,91,87,82,78,74,69,64,61,56,54,47,44,41,37,35,31,29,26,25,22,20,18,17,16,14,13,12,11,10,9,8,7,6,5,3,2,1,1],"category":"FX"},{"pad":51,"name":"Sweep","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":1.875,"wave":[9,19,27,39,51,60,60,64,73,90,94,92,79,82,100,76,86,82,73,79,64,75,75,53,46,35,39,45,37,29,25,26,22,15,12,13,8,4,3,1],"category":"FX"},{"pad":52,"name":"Hit","source":"Phazite Sounds","origin":"https://github.com/august-byrne/phazite-sounds","seconds":1.2,"wave":[100,92,88,82,75,67,63,58,55,48,44,39,35,32,29,25,21,20,17,16,14,13,11,10,9,8,7,6,5,5,4,4,4,3,2,2,1,1,0,0],"category":"FX"},{"pad":53,"name":"Whoosh","source":"Freesound / Sonic Pi","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/ambi_swoosh.flac","seconds":1.848,"wave":[3,3,4,7,6,13,15,18,22,21,30,35,69,46,55,61,85,56,87,100,100,71,63,62,61,45,54,40,38,28,24,24,13,13,8,7,9,4,4,3],"category":"FX"},{"pad":54,"name":"Shadow","source":"Freesound / Sonic Pi","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/ambi_dark_woosh.flac","seconds":3.691,"wave":[3,5,7,15,15,29,27,44,52,50,78,95,85,100,76,91,86,57,46,35,32,29,22,28,21,15,14,15,9,8,5,6,3,4,2,2,1,1,1,1],"category":"FX"},{"pad":55,"name":"Lunar","source":"Freesound / Sonic Pi","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/ambi_lunar_land.flac","seconds":7.394,"wave":[100,70,67,48,42,34,37,28,30,25,21,22,18,22,17,13,16,12,15,12,10,15,10,8,10,9,6,6,7,7,4,5,7,6,5,6,3,4,3,4],"category":"FX"},{"pad":56,"name":"Swell","source":"Versilian Studios and contributors","origin":"https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Suspended%20Cymbal%201/susCymb1_cresc_4s.wav","seconds":6.0,"wave":[1,1,2,3,4,6,10,11,11,12,18,23,26,30,34,34,58,44,48,54,68,66,76,100,100,95,92,81,65,67,51,40,27,18,16,12,9,6,3,1],"category":"FX"}]},{"name":"Broken Tape","base":5,"tag":"Glitch","source":"Freesound / Sonic Pi","description":"Glitch bass, robotic cuts, vinyl and broken percussion","count":16,"file":"packs/fracture.json","items":[{"pad":11,"name":"Grain","source":"hullum / Freesound","origin":"https://freesound.org/people/hullum/sounds/415548/","seconds":1.837,"wave":[100,78,45,23,53,66,65,26,69,15,21,11,11,7,13,11,3,6,3,3,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":12,"name":"Bits","source":"hullum / Freesound","origin":"https://freesound.org/people/hullum/sounds/415555/","seconds":0.928,"wave":[14,83,72,67,62,39,81,100,59,81,63,53,53,34,22,19,14,17,11,8,5,5,6,3,4,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":13,"name":"Chip","source":"hullum / Freesound","origin":"https://freesound.org/people/hullum/sounds/415554/","seconds":1.091,"wave":[67,57,39,34,27,97,89,71,100,98,63,80,80,60,46,36,28,21,20,15,10,7,7,5,4,2,2,1,1,1,1,1,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":14,"name":"Cut","source":"hullum / Freesound","origin":"https://freesound.org/people/hullum/sounds/415553/","seconds":0.928,"wave":[81,74,72,100,66,52,50,42,41,35,31,21,19,11,11,8,6,5,4,2,3,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":15,"name":"Splice","source":"hullum / Freesound","origin":"https://freesound.org/people/hullum/sounds/415552/","seconds":0.928,"wave":[77,68,72,100,90,85,70,81,63,35,27,27,22,16,18,13,12,7,5,5,5,3,2,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":16,"name":"Bong","source":"looppool / Freesound","origin":"https://freesound.org/people/looppool/sounds/13137/","seconds":0.346,"wave":[100,84,97,58,72,51,59,46,55,46,34,41,27,30,26,27,20,17,19,16,12,11,9,7,8,9,8,8,7,6,8,5,4,3,3,2,2,1,2,1],"category":"Percussion"},{"pad":17,"name":"Bass G","source":"hullum / Freesound","origin":"https://freesound.org/people/hullum/sounds/415549/","seconds":1.931,"wave":[100,77,53,47,53,48,40,42,49,41,45,26,22,20,19,19,22,22,21,23,16,16,15,15,16,17,16,16,14,13,12,9,6,6,5,3,1,1,0,0],"category":"Bass"},{"pad":18,"name":"Hit C","source":"oceanictrancer / Freesound","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/bass_hit_c.flac","seconds":0.609,"wave":[100,76,55,76,18,80,44,67,40,58,30,40,29,10,12,3,6,12,14,11,5,7,7,5,8,3,4,4,3,3,1,1,2,1,1,1,1,1,0,0],"category":"Bass"},{"pad":41,"name":"Bot 1","source":"hullum / Freesound","origin":"https://freesound.org/people/hullum/sounds/415557/","seconds":1.023,"wave":[9,33,36,84,43,51,23,22,18,35,46,89,89,70,67,54,46,19,11,16,22,41,36,70,40,60,81,57,91,94,99,62,100,62,14,9,2,2,1,0],"category":"Vocals"},{"pad":42,"name":"Bot 2","source":"hullum / Freesound","origin":"https://freesound.org/people/hullum/sounds/415556/","seconds":0.928,"wave":[29,78,47,38,57,72,60,58,59,69,78,52,73,60,91,95,46,36,50,49,63,72,61,100,96,95,88,57,56,31,29,17,16,16,9,3,2,1,1,0],"category":"Vocals"},{"pad":49,"name":"Spin","source":"il112 / Freesound","origin":"https://freesound.org/people/il112/sounds/182316/","seconds":1.061,"wave":[5,5,17,32,36,47,85,91,76,64,100,42,93,98,62,95,93,94,59,33,43,41,53,70,23,22,20,22,11,10,8,11,11,17,17,22,12,11,10,3],"category":"FX"},{"pad":50,"name":"Rewind","source":"TasmanianPower / Freesound","origin":"https://freesound.org/people/TasmanianPower/sounds/162493/","seconds":2.68,"wave":[71,86,99,100,90,98,94,98,82,96,78,96,82,94,91,81,82,91,87,81,73,82,79,77,75,81,82,73,73,82,68,75,79,79,70,57,52,6,0,0],"category":"FX"},{"pad":51,"name":"Scratch","source":"hello_flowers / Freesound","origin":"https://freesound.org/people/hello_flowers/sounds/28681/","seconds":0.274,"wave":[47,67,61,100,85,98,81,98,58,94,99,73,69,55,48,58,34,35,35,59,49,57,75,99,99,56,93,99,88,98,48,3,4,11,4,3,3,2,1,0],"category":"FX"},{"pad":52,"name":"Swoosh","source":"hullum / Freesound","origin":"https://freesound.org/people/hullum/sounds/415580/","seconds":0.619,"wave":[26,46,53,63,63,30,23,18,54,100,74,57,41,14,8,5,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"FX"},{"pad":53,"name":"Blip","source":"looppool / Freesound","origin":"https://freesound.org/people/looppool/sounds/13121/","seconds":0.158,"wave":[100,37,26,23,21,26,24,26,28,32,29,31,27,28,28,26,35,32,28,29,27,30,30,26,26,23,28,27,28,30,26,28,28,25,28,29,27,23,3,5],"category":"FX"},{"pad":54,"name":"Twip","source":"looppool / Freesound","origin":"https://freesound.org/people/looppool/sounds/13094/","seconds":0.101,"wave":[100,89,81,68,62,53,46,41,36,32,30,26,20,17,15,14,14,12,10,8,7,6,6,5,4,3,3,2,2,1,1,1,1,0,0,0,0,0,0,0],"category":"FX"}]},{"name":"Cold Signal","base":6,"tag":"Ambient","source":"The Black Dog / Sonic Pi","description":"Four sustained pads, a vocal tone and digital percussion","count":10,"file":"packs/signal.json","items":[{"pad":9,"name":"Tick","source":"The Black Dog","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tbd_perc_hat.flac","seconds":0.106,"wave":[100,84,46,51,45,43,42,27,26,27,26,34,37,25,21,41,23,21,25,23,21,16,23,18,9,10,10,7,2,3,4,2,2,3,3,2,2,1,1,1],"category":"Hats"},{"pad":12,"name":"Blip","source":"The Black Dog","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tbd_perc_blip.flac","seconds":0.118,"wave":[4,24,56,72,100,55,28,35,19,11,10,7,5,5,4,3,3,3,2,2,1,1,1,2,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":13,"name":"Tap 1","source":"The Black Dog","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tbd_perc_tap_1.flac","seconds":0.11,"wave":[47,75,94,100,85,66,81,62,45,34,26,23,25,17,12,11,10,11,10,10,10,6,6,6,4,3,2,1,1,0,1,1,1,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":14,"name":"Tap 2","source":"The Black Dog","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tbd_perc_tap_2.flac","seconds":0.108,"wave":[64,100,69,62,45,37,29,25,19,18,12,11,10,7,6,5,4,3,3,2,2,2,2,1,1,1,0,1,1,0,0,1,0,0,0,0,0,0,0,0],"category":"Percussion"},{"pad":25,"name":"Fog","source":"The Black Dog","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tbd_pad_1.flac","seconds":2.0,"wave":[74,57,64,86,77,88,98,75,72,76,72,78,68,82,64,64,66,68,83,81,99,79,85,80,93,93,76,60,55,65,95,100,80,95,88,80,78,82,78,73],"category":"Pads"},{"pad":26,"name":"Cloud","source":"The Black Dog","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tbd_pad_2.flac","seconds":3.203,"wave":[83,89,95,70,85,73,86,73,84,65,71,75,71,69,74,70,82,82,73,85,66,80,78,72,91,87,62,53,66,100,86,87,76,80,90,72,68,53,60,55],"category":"Pads"},{"pad":27,"name":"Mist","source":"The Black Dog","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tbd_pad_3.flac","seconds":2.983,"wave":[77,82,70,85,88,70,81,90,80,80,78,66,65,63,52,47,54,59,52,58,65,77,74,58,76,46,88,82,80,64,61,93,100,90,67,69,85,77,75,69],"category":"Pads"},{"pad":28,"name":"Flare","source":"The Black Dog","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tbd_pad_4.flac","seconds":2.472,"wave":[83,79,84,87,75,79,65,64,80,80,75,60,55,64,56,64,61,65,89,82,83,83,100,76,75,52,47,46,70,68,67,59,60,67,61,54,58,68,74,71],"category":"Pads"},{"pad":33,"name":"Key C4","source":"The Black Dog","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tbd_highkey_c4.flac","seconds":1.148,"wave":[100,79,57,48,45,50,42,45,50,65,42,42,44,42,41,32,36,39,38,54,39,26,28,35,22,16,15,15,16,12,8,7,6,4,4,3,2,1,0,0],"category":"Keys"},{"pad":41,"name":"Vox tone","source":"The Black Dog","origin":"https://github.com/sonic-pi-net/sonic-pi/blob/f4c680462539dfc80053caba65dff8200b93e7f9/etc/samples/tbd_voctone.flac","seconds":3.692,"wave":[76,52,90,100,81,92,29,39,41,53,39,24,26,29,31,17,17,22,23,23,17,10,15,17,14,10,5,7,10,8,7,5,6,6,6,2,2,2,1,0],"category":"Vocals"}]},{"name":"Electric Bloom","base":6,"tag":"Guitar","source":"Freesound / Sonic Pi","description":"Electric harmonics, Em9, chimes and tuned percussion","count":10,"file":"packs/strings.json","items":[{"pad":25,"name":"Em9","source":"Sub-d / Freesound","origin":"https://freesound.org/people/Sub-d/sounds/46992/","seconds":9.972,"wave":[99,82,69,100,77,69,84,57,52,48,54,55,42,41,37,33,33,31,36,35,29,28,27,24,13,9,7,8,4,3,3,3,2,1,1,1,1,0,0,0],"category":"Guitar"},{"pad":26,"name":"Fifths E","source":"Sub-d / Freesound","origin":"https://freesound.org/people/Sub-d/sounds/46990/","seconds":5.972,"wave":[74,70,55,100,94,82,50,50,36,34,36,35,34,28,32,22,17,16,14,14,12,9,8,6,6,5,4,4,3,3,2,2,2,2,1,1,1,1,1,1],"category":"Guitar"},{"pad":33,"name":"Slide","source":"Suva / Freesound","origin":"https://freesound.org/people/Suva/sounds/2410/","seconds":4.325,"wave":[66,100,85,77,31,30,30,25,13,19,22,20,18,8,5,5,6,2,2,2,3,3,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0],"category":"Guitar"},{"pad":34,"name":"Harmonic","source":"BStateham / Freesound","origin":"https://freesound.org/people/BStateham/sounds/141524/","seconds":3.532,"wave":[29,3,42,3,54,23,55,32,65,34,24,77,30,100,33,19,17,15,11,8,8,8,6,6,5,4,3,3,3,2,2,2,1,1,1,0,0,0,0,0],"category":"Guitar"},{"pad":35,"name":"Bell","source":"looppool / Freesound","origin":"https://freesound.org/people/looppool/sounds/13116/","seconds":0.278,"wave":[45,81,100,99,96,82,59,45,49,56,53,44,41,36,42,38,33,41,32,27,28,22,19,19,17,18,17,17,18,13,17,18,13,16,18,11,10,8,5,2],"category":"Keys"},{"pad":36,"name":"Chime","source":"looppool / Freesound","origin":"https://freesound.org/people/looppool/sounds/13138/","seconds":2.278,"wave":[100,100,81,66,51,49,38,30,20,20,19,15,11,12,9,9,8,7,7,6,5,6,5,4,5,4,4,3,4,3,3,3,3,2,2,2,2,2,1,1],"category":"Keys"},{"pad":37,"name":"Ping","source":"looppool / Freesound","origin":"https://freesound.org/people/looppool/sounds/13119/","seconds":0.212,"wave":[100,84,74,67,60,55,51,46,43,39,35,33,30,26,24,22,20,19,17,15,14,14,13,12,11,10,10,9,9,8,7,7,6,5,4,4,3,2,2,1],"category":"Keys"},{"pad":38,"name":"Twang","source":"looppool / Freesound","origin":"https://freesound.org/people/looppool/sounds/13136/","seconds":0.624,"wave":[100,90,97,87,76,97,78,95,84,82,81,52,42,52,52,56,52,43,30,27,18,30,37,17,23,21,23,15,20,18,11,12,8,9,5,5,4,3,2,2],"category":"Keys"},{"pad":39,"name":"Triangle","source":"looppool / Freesound","origin":"https://freesound.org/people/looppool/sounds/13147/","seconds":0.223,"wave":[100,96,91,81,72,66,61,54,50,45,41,36,32,28,25,22,19,16,13,13,12,11,10,9,8,8,7,6,5,5,4,3,3,2,2,2,1,1,1,1],"category":"Keys"},{"pad":40,"name":"Wood","source":"looppool / Freesound","origin":"https://freesound.org/people/looppool/sounds/13135/","seconds":0.478,"wave":[100,80,38,41,37,68,100,58,51,58,31,36,23,24,29,30,12,14,15,11,5,5,3,29,22,12,13,7,12,9,6,4,4,5,3,2,3,2,1,2],"category":"Keys"}]},{"name":"Choir & Objects","base":6,"tag":"Textures","source":"Phazite Sounds + Sonic Pi / Freesound","description":"Vocal bass, choir, piano and field recordings","count":8,"file":"packs/objects.json","items":[{"pad":17,"name":"Vox C","source":"ani_music / Freesound","origin":"https://freesound.org/people/ani_music/sounds/165327/","seconds":0.457,"wave":[32,41,92,100,91,88,71,62,42,46,35,29,21,22,17,17,12,10,7,8,5,4,4,4,3,2,2,3,2,2,2,2,1,1,1,1,1,1,0,0],"category":"Vocals"},{"pad":33,"name":"Piano","source":"RutgerMuller / Freesound","origin":"https://freesound.org/people/RutgerMuller/sounds/51245/","seconds":2.812,"wave":[23,31,27,91,100,96,89,85,83,19,82,83,84,86,85,90,87,85,81,82,80,79,78,78,78,76,75,74,64,2,2,2,2,2,2,2,2,2,1,1],"category":"Keys"},{"pad":41,"name":"Choir","source":"Exsomniel / Freesound","origin":"https://freesound.org/people/Exsomniel/sounds/207809/","seconds":1.572,"wave":[47,43,43,81,68,57,85,100,100,75,78,70,63,61,44,41,30,22,19,16,22,25,15,12,13,12,6,10,9,6,5,5,4,2,3,2,3,3,2,3],"category":"Vocals"},{"pad":57,"name":"Wood","source":"Kenney (kenney.nl)","origin":"https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip#Audio/footstep_wood_000.ogg","seconds":0.25,"wave":[100,42,16,16,6,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"category":"Foley","shared":true},{"pad":58,"name":"Grass","source":"Kenney (kenney.nl)","origin":"https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip#Audio/footstep_grass_000.ogg","seconds":0.778,"wave":[100,7,4,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Foley","shared":true},{"pad":59,"name":"Coins","source":"Kenney (kenney.nl)","origin":"https://kenney.nl/media/pages/assets/rpg-audio/8e99002d76-1677590336/kenney_rpg-audio.zip#Audio/handleCoins.ogg","seconds":0.731,"wave":[1,12,7,2,2,11,100,33,9,11,10,19,16,20,3,4,7,0,0,0,0,1,0,11,12,3,0,0,0,0,7,0,0,0,6,4,5,5,3,0],"category":"Foley"},{"pad":60,"name":"Knock","source":"Kenney (kenney.nl)","origin":"https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip#Audio/impactWood_light_000.ogg","seconds":0.266,"wave":[100,34,21,16,17,12,9,4,6,3,2,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Foley","shared":true},{"pad":61,"name":"Glass","source":"Kenney (kenney.nl)","origin":"https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip#Audio/impactGlass_light_000.ogg","seconds":0.21,"wave":[100,71,63,50,42,26,27,19,14,12,12,8,6,5,4,3,3,2,2,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"category":"Foley","shared":true}]}];
+const openRef="a7eab6788701ffaccf9790fbf91e0bbac2f2ef27";
+const audioFilePattern=/\.(wav|wave|mp3|aif|aiff|ogg|oga|aac|m4a|mp4|flac|webm|opus)$/i;
+const MB=1024*1024, maxPack=128*MB,maxSound=24*MB;
+const plainName=(value,limit=46)=>typeof value==="string"?value.replace(/[\x00-\x1f]/g," ").trim().slice(0,limit):"";
+const baseName=path=>path.split("/").pop().replace(/\.[^.]+$/,"");
+function httpsPath(value,base){
+  let u;
+  try{u=base?new URL(value,base):new URL(value)}
+  catch{throw Error("Enter a direct HTTPS link to a manifest, ZIP or sound.")}
+  
+  if(u.protocol!=="https:"||u.username||u.password)throw Error("Use an HTTPS link without embedded credentials.");
+  if(u.hostname==="github.com"&&u.pathname.split("/")[3]==="blob"){
+    u.hostname="raw.githubusercontent.com";u.pathname=u.pathname.replace("/blob/","/");
+  }
+  return u.href;
+}
+function safeOrigin(value){
+  try{
+    const u=new URL(value);
+    return u.protocol==="https:"&&!u.username&&!u.password?u.origin+u.pathname:"";
+  }catch{return ""}
+}
+async function readLimited(stream,limit,signal){
+  const reader=stream.getReader(),chunks=[];
+  let total=0;
+  try{
+    while(true){
+      signal?.throwIfAborted();
+      const {value,done}=await reader.read();if(done)break;
+      total+=value.byteLength;
+      if(total>limit)throw Error("Pack exceeds its size limit. Choose fewer or shorter sounds.");
+      chunks.push(value);
+    }
+  }finally{reader.cancel().catch(()=>{})}
+  const out=new Uint8Array(total);let offset=0;
+  for(const chunk of chunks){out.set(chunk,offset);offset+=chunk.length}
+  return out;
+}
+async function fetchBytes(url,signal,limit=maxPack){
+  const controller=new AbortController(),stop=()=>controller.abort();
+  const timer=setTimeout(stop,30000);
+  signal?.throwIfAborted();signal?.addEventListener("abort",stop,{once:true});
+  try{
+    const ownPack=typeof location!=="undefined"&&location.origin&&new URL(url).origin===location.origin&&
+      /^\/packs\/[a-z-]+\.json$/.test(new URL(url).pathname);
+    const response=await fetch(ownPack?url:httpsPath(url),{credentials:"omit",referrerPolicy:"no-referrer",signal:controller.signal});
+    if(!response.ok)throw Error("Host returned HTTP "+response.status+".");
+    if(Number(response.headers.get("content-length"))>limit)throw Error("Download is too large.");
+    const bytes=await readLimited(response.body,limit,controller.signal);
+    return {bytes,url:response.url||url};
+  }catch(err){
+    if(signal?.aborted)throw err;
+    if(controller.signal.aborted)throw Error("Download timed out.");
+    if(err instanceof TypeError)throw Error("Offline or host blocked CORS. Download the pack and choose it locally.");
+    throw err;
+  }finally{clearTimeout(timer);signal?.removeEventListener("abort",stop)}
+}
+const crcTable=Uint32Array.from({length:256},(_,i)=>{
+  for(let j=0;j<8;j++)i=i&1?0xedb88320^(i>>>1):i>>>1;
+  return i>>>0;
+});
+function checksum(bytes){
+  let crc=0xffffffff;
+  for(const b of bytes)crc=(crc>>>8)^crcTable[(crc^b)&255];
+  return (crc^0xffffffff)>>>0;
+}
+const cleanPath=path=>path.replace(/\\/g,"/").replace(/^(\.\/)+/,"");
+const usableFile=path=>!/(^|\/)(?:__MACOSX|\.[^/]+)(\/|$)/.test(path)&&(audioFilePattern.test(path)||/\.json$/i.test(path));
+// Inspect the central directory first. Extract only selected sounds, with per-entry bounds and CRC.
+function zipFiles(bytes){
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),decoder=new TextDecoder();
+  const word=i=>view.getUint16(i,true),dword=i=>view.getUint32(i,true);
+  let tail=bytes.length-22;
+  for(;tail>=Math.max(0,bytes.length-65557);tail--)if(dword(tail)===0x06054b50&&tail+22+word(tail+20)===bytes.length)break;
+  if(tail<0||dword(tail)!==0x06054b50)throw Error("Invalid ZIP file.");
+  const count=word(tail+10);let pos=dword(tail+16);
+  if(count>12000||word(tail+4)||word(tail+6)||pos>tail)throw Error("Use a smaller single-volume ZIP or choose a folder.");
+  const files=[];
+  for(let i=0;i<count;i++){
+    if(pos+46>tail||dword(pos)!==0x02014b50)throw Error("ZIP directory is incomplete.");
+    const method=word(pos+10),flags=word(pos+8),crc=dword(pos+16),packed=dword(pos+20),size=dword(pos+24);
+    const n=word(pos+28),head=dword(pos+42),path=cleanPath(decoder.decode(bytes.subarray(pos+46,pos+46+n)));
+    pos+=46+n+word(pos+30)+word(pos+32);
+    if(!usableFile(path)||path.startsWith("/")||path.split("/").includes(".."))continue;
+    const read=async signal=>{
+      signal?.throwIfAborted();
+      const limit=/\.json$/i.test(path)?maxPack:maxSound;
+      if(size>limit||head+30>tail||dword(head)!==0x04034b50)throw Error("Oversize or invalid ZIP entry.");
+      if(flags&1||![0,8].includes(method))throw Error("Extract encrypted or unsupported ZIPs first, then choose the folder.");
+      const start=head+30+word(head+26)+word(head+28);
+      if(start+packed>tail)throw Error("Truncated ZIP entry.");
+      const data=bytes.subarray(start,start+packed);
+      if(method===8&&typeof DecompressionStream==="undefined")throw Error("Extract this ZIP and choose the folder in this browser.");
+      const result=method===0?data.slice():await readLimited(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw")),size,signal);
+      if(result.length!==size||checksum(result)!==crc)throw Error("Corrupt ZIP entry.");
+      return result;
+    };
+    files.push({path,size,read});
+  }
+  return files;
+}
+function localFiles(list){
+  return list.map(file=>({path:cleanPath(file.webkitRelativePath||file.name),size:file.size,
+    read:async signal=>{
+      signal?.throwIfAborted();
+      if(file.size>(/\.json$/i.test(file.name)?maxPack:maxSound))throw Error("File too large for a pad.");
+      return new Uint8Array(await file.arrayBuffer());
+    }})).filter(f=>usableFile(f.path));
+}
+function readJSON(bytes){
+  try{return JSON.parse(new TextDecoder().decode(bytes))}
+  catch{throw Error("Expected a JSON kit. Check that the link points directly to the file.")}
+}
+function dataBytes(data){
+  const m=/^data:audio\/[a-z0-9.+-]+;base64,/i.exec(data);
+  if(!m||data.length>maxSound*1.37)throw Error("Invalid embedded audio.");
+  return Uint8Array.from(atob(data.slice(m[0].length)),c=>c.charCodeAt(0));
+}
+function mapFilePad(path,taken,start){
+  let preferred=-1;
+  if(start<0){
+    const rules=[[/kick|\bbd\d*/i,0],[/snare|\bsd\d*/i,4],
+      [/clap|snap/i,6],[/rim|stick/i,7],[/open.*hat|hat.*open|\boh\b/i,9],[/hat|\bch\b/i,8],
+      [/shak|tamb|perc|cym|ride|tom|conga|bongo|tabla/i,11],[/808|sub.?bass|reese|\bbass\b/i,16],[/chord|pad|piano/i,24],[/pluck|key|guit|synth|bell/i,32],
+      [/vo[xc]|choir|phrases?/i,40],[/fx|riser|sweep|impact/i,48],[/field|foley/i,56]];
+    const filename=baseName(path).replace(/[_-]/g," ");
+    preferred=(rules.find(([re])=>re.test(filename))||rules.find(([re])=>re.test(path)))?.[1]??0;
+  }
+  const begin=start<0?preferred:start;
+  for(let i=0;i<64;i++){const slot=(begin+i)%64;if(!taken.has(slot))return slot}
+  throw Error("Choose up to 64 files per kit.");
+}
+function filePlan(entries,name,start=-1,license="Custom local"){
+  const used=new Set();
+  const samples=entries.map(entry=>{
+    const slot=mapFilePad(entry.path,used,start);used.add(slot);
+    return {pad:slot+1,name:baseName(entry.path),read:entry.read};
+  });
+  return {samples,name,license,source:"Local files",base:kitMeta().base};
+}
+function parsePlan(raw,{baseURL="",files=[],prefix=""}={}){
+  if(!raw||typeof raw!=="object")throw Error("Kit JSON must contain a samples list.");
+  const entries=raw.samples||raw.pads;
+  if(!Array.isArray(entries)||entries.length>64||(!entries.length&&raw.format!=="akshit-kit/1"))throw Error("Include 1–64 entries in samples.");
+  const list=new Map(files.map(f=>[f.path,f])),seen=new Set();
+  const samples=entries.map((v,i)=>{
+    const e=typeof v==="string"?{file:v}:v;
+    if(!e||typeof e!=="object")throw Error("Invalid sample entry.");
+    const pad=e.pad??(i+1);
+    if(!Number.isInteger(pad)||pad<1||pad>64||seen.has(pad))throw Error("Use unique pad numbers from 1 to 64.");
+    seen.add(pad);
+    const path=cleanPath(plainName(e.file||e.url,3500));
+    let read,origin=safeOrigin(e.origin);
+    if(e.data)read=async()=>dataBytes(e.data);
+    else if(path&&(baseURL||/^https:\/\//i.test(path))){
+      const url=httpsPath(path,baseURL);if(!origin)origin=safeOrigin(url);
+      read=async signal=>(await fetchBytes(url,signal,maxSound)).bytes;
+    }else if(path){
+      const f=list.get(prefix+path)||list.get(path);
+      if(!f)throw Error("Missing "+path+". Choose the manifest and its samples together.");
+      read=f.read;
+    }else throw Error("Each sample needs file, url or audio data.");
+    return {pad,name:plainName(e.name)||baseName(path)||"Sample "+pad,read,edit:e.edit,
+      source:plainName(e.source,90),license:plainName(e.license,42),origin,kitSample:e.kitSample!==false,category:plainName(e.category,24),note:Number.isInteger(e.note)?clamp(e.note,0,11):null};
+  });
+  return {name:plainName(raw.name)||"Imported kit",base:Number.isInteger(raw.base)&&factory[raw.base]?raw.base:kitMeta().base,
+    source:plainName(raw.source,90)||(baseURL?new URL(baseURL).hostname:"Local files"),license:plainName(raw.license,42)||"Custom local",
+    samples,edits:raw.edits,normalized:raw.normalized===true,quiet:raw.muted,solo:raw.solo};
+}
+function conditionSample(channels,sr,slot){
+  let peak=0,sum=0;
+  const r=slot>>3,coef=1-Math.exp(-2*Math.PI*(r===2||slot<4?19:32)/sr);
+  for(const ch of channels){
+    let avg=0;
+    for(let i=0;i<ch.length;i++){
+      avg+=coef*(ch[i]-avg);
+      const x=(ch[i]-avg)*Math.min(1,i/(sr*.00025),(ch.length-i-1)/(sr*.003));
+      ch[i]=x;peak=Math.max(peak,Math.abs(x));sum+=x*x;
+    }
+  }
+  if(peak<1e-7)throw Error("This file is silent.");
+  const rms=Math.sqrt(sum/(channels.length*channels[0].length));
+  const trim=Math.min([.84,.46,.77,.59,.55,.61,.52,.49][r]/peak,[.205,.081,.21,.138,.128,.14,.106,.115][r]/rms,12);
+  for(const ch of channels)for(let i=0;i<ch.length;i++)ch[i]*=trim;
+}
+// Staging is atomic. Failed downloads cannot replace the playing kit or change its mix.
+async function stagePack(plan,signal,balance,onProgress){
+  const decoder=new OfflineAudioContext(2,1,44100),pending=new Map();
+  let seconds=0,total=0,done=0,next=0,failure=null;
+  async function decode(){
+    while(!failure&&next<plan.samples.length){
+      const sample=plan.samples[next++],slot=sample.pad-1;
+      signal.throwIfAborted();
+      try{
+        const bytes=await sample.read(signal);
+        total+=bytes.length;
+        if(total>maxPack||bytes.length>maxSound)throw Error("Pack too large. Choose fewer sounds.");
+        const buffer=await decoder.decodeAudioData(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length));
+        signal.throwIfAborted();
+        if(buffer.duration>32.01||buffer.length<8)throw Error("Use a one-shot up to 32 seconds or trim it in the sampler.");
+        seconds+=buffer.duration;if(seconds>180.1)throw Error("Choose up to 3 minutes of audio per kit.");
+        const channels=Array.from({length:Math.min(buffer.numberOfChannels,2)},(_,i)=>buffer.getChannelData(i).slice());
+        if(channels.some(ch=>!ch.every(Number.isFinite)))throw Error("Invalid PCM data.");
+        if(balance&&!plan.normalized)conditionSample(channels,buffer.sampleRate,slot);
+        pending.set(slot,{name:plainName(sample.name)||"Hit",channels,rate:buffer.sampleRate,kitSample:sample.kitSample!==false,
+          source:sample.source||plan.source,license:sample.license||plan.license,origin:sample.origin||"",category:sample.category,note:sample.note});
+        onProgress(++done,plan.samples.length);
+      }catch(err){failure=Error(sample.name+" · "+(err.name==="EncodingError"?"Unsupported audio. Try a WAV file.":err.message))}
+    }
+  }
+  await Promise.all([decode(),decode(),decode()]);
+  signal.throwIfAborted();if(failure)throw failure;
+  return pending;
+}
+function kitBackup(index,title){
+  const meta=kitMeta(index);
+  const kit={format:"akshit-kit/1",name:title||meta.name,base:meta.base,license:kitLicense(index),
+    source:meta.source,normalized:true,samples:[],edits:{},muted:[],solo:[]};
+  for(let i=0;i<64;i++){
+    const id=bankBase(index)+i,clip=custom.get(id);
+    if(settings[id])kit.edits[i+1]=editFor(id);
+    if(state.silent.includes(id))kit.muted.push(i+1);
+    if(state.solo.includes(id))kit.solo.push(i+1);
+    if(clip)kit.samples.push({pad:i+1,name:clip.name,source:clip.source||"Local files",origin:clip.origin||"",
+      license:clip.license||"Custom local",kitSample:!!clip.kitSample,category:clip.category,note:clip.note});
+  }
+  return kit;
+}
+async function embedAudio(clip){
+  const channels=clip.channels;
+  // Mono stays mono so the stereo panner applies the same law on a round-trip.
+  const pcm=channels.length===1?Int16Array.from(channels[0],x=>Math.round(clamp(x,-1,1)*32767)):pcmBlock(...channels);
+  const data=new Blob([wavHeader(clip.rate,channels[0].length,channels.length),pcm],{type:"audio/wav"});
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error("Couldn’t encode the sample."));reader.readAsDataURL(data);
+  });
+}
+
+  </script>
+  <!-- library.js -->
+  <script>
+"use strict";
+
+const envelopeControls=["cents","pan","attack","decay","sustain","release"];
+const factoryOrder=[2,3,4,5,6,0,1];
+const quickNames="ABCD";
+let requestedBank=null,pendingBank=null;
+let previewVoices=[],job=null,libraryTab="studio";
+
+function sourceTag(id){
+  const clip=custom.get(id);
+  if(clip)return (clip.license||"Custom local")+" · "+(clip.source||"Sampler");
+  return "Built-in · "+(isNote(id)?"Scale instrument":factory[baseOf(id)].name);
+}
+function kitLicense(index){
+  const tags=new Set();
+  for(let i=0;i<64;i++){
+    const clip=custom.get(bankBase(index)+i);
+    if(clip)tags.add(clip.license||"Custom local");
+  }
+  if(!tags.size&&kitMeta(index).pack)return "Synth fallback";
+  return tags.size>1?"Mixed licenses":tags.values().next().value||"Built-in";
+}
+function drawEnvelope(edit){
+  const max=edit.attack+edit.decay+edit.release+450;
+  const attack=3+210*edit.attack/max;
+  const decay=attack+2+210*edit.decay/max;
+  const release=217-210*edit.release/max;
+  const level=41-37*edit.sustain/100;
+  $("envPath").setAttribute("points",[[1,41],[attack,4],[decay,level],[release,level],[219,41]].join(" "));
+}
+function abandonBank(){
+  requestedBank=null;
+  pendingBank=null;
+}
+// A request never changes the playing bank until the entire target is prepared.
+// The clock drains pendingBank just before it schedules a new beat.
+function requestBank(index){
+  if(!Number.isInteger(index)||!allKits()[index])return;
+  abandonBank();
+  if(index===state.bank){syncBankStrip();warmSounds();return}
+  if(!running){
+    selectBank(index);
+    warmSounds();
+    return;
+  }
+  requestedBank=index;
+  syncBankStrip();
+  warmSounds(index,()=>{
+    if(requestedBank!==index)return;
+    pendingBank=index;
+    if(!running)commitBank();
+    else syncBankStrip();
+  });
+}
+function commitBank(){
+  if(pendingBank===null)return;
+  const index=pendingBank;
+  abandonBank();
+  selectBank(index);
+  // Refill idle banks after a foreground request interrupted their preparation.
+  if(typeof Worker!=="undefined")setTimeout(()=>{if(requestedBank===null)warmSounds()},32);
+  info(kitMeta().name+" · "+kitLicense(index));
+}
+function syncBankStrip(){
+  const options=[...factoryOrder,...state.kits.map((_,i)=>i+factory.length)];
+  const bank=$("bank");
+  if(bank.children.length!==options.length){
+    bank.replaceChildren(...options.map(n=>new Option(kitMeta(n).name,n)));
+  }
+  bank.value=requestedBank??state.bank;
+  bank.title="Playing "+kitMeta().name+" · "+kitMeta().genre;
+  Array.from($("bankKeys").children).forEach((button,i)=>{
+    const index=state.slots[i];
+    button.title="Bank "+quickNames[i]+" · "+kitMeta(index).name;button.setAttribute("aria-keyshortcuts","F"+(i+1));
+    button.setAttribute("aria-label",button.title);
+    pressed(button,index===state.bank);
+    button.classList.toggle("preparing",index===requestedBank);
+  });
+  const tag=$("licenseTag"),license=kitLicense(state.bank);
+  tag.textContent=requestedBank===null?license:pendingBank===null?"Preparing…":"Next beat";
+  tag.dataset.source=license.startsWith("CC0")?"cc0":"other";
+  tag.title=requestedBank===null?kitMeta().source+" · "+license+" · View pad credits":"Queued · "+kitMeta(requestedBank).name;
+  tag.setAttribute("aria-label","View pad sources · "+tag.textContent);
+  tag.classList.toggle("preparing",requestedBank!==null);
+  if($("library").open&&!job)refreshLibrary();
+}
+function makeElement(tag,content,className){
+  const element=document.createElement(tag);
+  if(className)element.className=className;
+  if(content!==undefined)element.textContent=content;
+  return element;
+}
+function libButton(text,title,handler){
+  const button=makeElement("button",text);
+  button.type="button";
+  button.title=title;
+  button.setAttribute("aria-label",title);
+  button.onclick=handler;
+  return button;
+}
+function sourceLink(text,href){
+  const a=makeElement("a",text);
+  a.href=href;
+  a.target="_blank";
+  a.rel="noopener noreferrer";
+  return a;
+}
+function libraryStatus(message,error=false){
+  $("kitStatus").textContent=message;
+  $("kitStatus").classList.toggle("error",error);
+}
+function currentStatus(){
+  const index=requestedBank??state.bank;
+  const action=requestedBank===null?"Active":pendingBank===null?"Preparing":"Next beat";
+  libraryStatus(action+" · "+kitMeta(index).name+" · "+kitLicense(index));
+}
+function stopKitPreview(){
+  stopOneShot();
+  for(const v of previewVoices)fadeVoice(v,audio.currentTime);
+  previewVoices=[];
+  if(previewButton){
+    previewButton.innerHTML=icon("play");
+    pressed(previewButton,false);
+    previewButton=null;
+  }
+}
+let previewButton=null;
+async function previewKit(index,button){
+  const replay=button===previewButton;
+  stopKitPreview();
+  if(replay)return;
+  wake();
+  // Audition a short phrase without stealing a live choke group or recording pad events.
+  const style=kitMeta(index).base;
+  const phrases={
+    3:[[0,0,1],[0,16,.7],[1,8,.55],[2,9,.45],[3,17,.66],[4,1,.8],[4,6,.75],[6,9,.6],[7,19,.7],[8,0,1],[8,24,.53],[10,9,.48],[12,6,.8],[14,33,.45]],
+    4:[[0,0,.9],[0,13,.55],[2,11,.73],[3,12,.6],[4,7,.82],[6,11,.45],[7,14,.68],[8,1,.91],[8,32,.54],[10,11,.52],[11,58,.61],[12,6,.8],[13,13,.5],[14,63,.46]],
+    5:[[0,0,1],[0,16,.8],[0,24,.47],[2,8,.6],[4,8,.5],[6,11,.5],[7,1,.8],[8,4,.8],[8,40,.4],[9,17,.71],[10,8,.59],[12,12,.45],[13,0,.86],[14,18,.6]],
+    6:[[0,24,.78],[0,16,.55],[0,56,.57],[2,32,.65],[4,36,.42],[6,34,.48],[7,8,.25],[8,26,.64],[8,41,.42],[9,38,.56],[11,32,.46],[12,7,.41],[13,9,.29],[14,35,.45]]
+  };
+  const hits=phrases[style]||[[0,0,1],[0,24,.62],[0,16,.65],[2,8,.59],[3,40,.68],[4,4,.72],
+    [6,8,.46],[7,0,.82],[8,26,.62],[9,18,.58],[10,9,.46],[11,42,.6],[12,6,.73],[14,8,.48]];
+  const base=bankBase(index);
+  previewButton=button;
+  button.innerHTML=icon("stop");
+  pressed(button,true);
+  const ticket=new AbortController();pendingPreview=ticket;
+  for(const [,slot] of hits){
+    const key=base+slot;
+    if(running&&!custom.has(key)&&!materialCache.has(canonical(key))){
+      await new Promise(res=>setTimeout(res,0));
+      if(ticket.signal.aborted)return;
+    }
+    bufferFor(audio,key);
+  }
+  const earliest=audio.currentTime+.012,beat=secondsPerBeat(),step=beat/4;
+  const t=running?startTime+Math.ceil((earliest-startTime)/beat)*beat:earliest;
+  for(const [tick,slot,v] of hits){
+    const voice=trigger(live,base+slot,t+(tick+4*lilt(tick/4))*step,v*(running?.51:.85),"kitPreview");
+    previewVoices.push(voice);
+  }
+  const last=previewVoices.reduce((a,b)=>a.start+a.duration>b.start+b.duration?a:b);
+  last.onend=()=>{if(previewVoices.includes(last))stopKitPreview()};
+}
+
+const providers=[
+  ["Freesound","CC0 results","https://freesound.org/search/?q=percussion+OR+foley+OR+vocal&f=license%3A%22Creative+Commons+0%22"],
+  ["Dustyroom · Casual Game Sounds","CC0","https://dustyroom.com/free-casual-game-sounds/"],
+  ["Dustyroom · Fake Acoustic Drum Kit","CC BY 4.0 · credit required","https://dustyroom.com/fake-acoustic-drum-kit/"],
+  ["99Sounds · Drum Samples","Free pack · see terms","https://99sounds.org/drum-samples/"],
+  ["Goldbaby · Free Stuff","Music use · no sample redistribution","https://www.goldbaby.co.nz/freestuff.html"]
+];
+function kitRow(meta,index=null){
+  const row=makeElement("div",undefined,"kit-row");
+  const online=index===null;
+  const active=index===state.bank;
+  const art=makeElement("div",undefined,"kit-art");
+  art.setAttribute("aria-hidden","true");
+  const base=meta.base;
+  row.style.setProperty("--accent",factory[base].color);
+  row.classList.toggle("current",active);
+  for(let i=0;i<12;i++){
+    const bar=makeElement("i");
+    const data=meta.items?.[0]?.wave;
+    const height=data?Math.sqrt(Math.max(...data.slice(i*3,i*3+3)))*8.5:78*Math.abs(Math.sin((i+1)*(base+.7)*.42)*Math.cos(i*.31));
+    bar.style.height=(12+Math.round(height))+"%";
+    art.append(bar);
+  }
+  const text=makeElement("div",undefined,"kit-text");
+  const title=makeElement("div");
+  const genre=online?meta.tag+" · CC0 · "+meta.count+" sounds":index<factory.length?meta.genre:kitLicense(index);
+  title.append(makeElement("strong",meta.name),makeElement("small",genre));
+  text.append(title,makeElement("span",meta.description||meta.source));
+  row.append(art,text);
+  if(online){
+    const saved=state.kits.findIndex((k,i)=>k.pack===meta.name&&meta.items.some(item=>custom.has(bankBase(factory.length+i)+item.pad-1)));
+    const listen=libButton("","Preview recording from "+meta.name,()=>{
+      const item=meta.items.find(i=>i.category==="Vocals")||meta.items[0];
+      return auditionOne(listen,signal=>singleSample(item,signal));
+    });
+    listen.innerHTML=icon("play");listen.className="kit-preview";
+    row.append(listen);
+    if(saved>=0){
+      row.append(libButton("Load","Load "+meta.name,()=>loadBank(saved+factory.length)));
+    }else{
+      const get=libButton("Get kit","Download "+meta.name,()=>fetchCommunity(meta));
+      get.className="get-pack";
+      row.append(get);
+    }
+  }else{
+    const preview=libButton("","Preview "+meta.name,()=>previewKit(index,preview));
+    preview.innerHTML=icon("play");
+    preview.className="kit-preview";
+    const load=libButton(active?"Active":"Load","Load "+meta.name,()=>loadBank(index));
+    pressed(load,active);
+    row.append(preview,load);
+  }
+  return row;
+}
+function loadBank(index){
+  if(job)return;
+  stopKitPreview();
+  $("library").close();
+  requestBank(index);
+}
+function renderCredits(){
+  const start=bankBase(state.bank);
+  const rows=[];
+  for(let i=0;i<64;i++){
+    const id=start+i,clip=custom.get(id);
+    if(!clip)continue;
+    const row=makeElement("div");
+    const name=keyLabel(i)+" · "+clip.name;
+    const href=safeOrigin(clip.origin);
+    row.append(href?sourceLink(name+" ↗",href):makeElement("strong",name),makeElement("span",sourceTag(id)));
+    rows.push(row);
+  }
+  if(rows.length<64)rows.push(makeElement("p",(64-rows.length)+" synthesized pads · "+factory[kitMeta().base].name));
+  $("creditList").replaceChildren(...rows);
+}
+function refreshLibrary(){
+  stopKitPreview();
+  if(libraryTab==="studio"){
+    $("factoryList").replaceChildren(...factoryOrder.map(index=>kitRow(factory[index],index)));
+    $("follow").checked=state.followKit;
+  }else if(libraryTab==="saved"){
+    $("kitTitle").value=kitMeta().name;
+    $("memorySlot").value=Math.max(0,state.slots.indexOf(state.bank));
+    $("kitSummary").textContent=kitLicense(state.bank);
+    $("savedTotal").textContent=state.kits.length+" saved";
+    const rows=state.kits.map((kit,i)=>kitRow(kit,factory.length+i)).reverse();
+    $("myList").replaceChildren(...(rows.length?rows:[makeElement("p","Save a copy or import a pack to start your collection.")]));
+    renderCredits();
+  }else if(libraryTab==="sounds"){
+    const pad=soundQueue.size?Number($("soundDest").value):selected%64+1;
+    $("soundDest").replaceChildren(...Array.from({length:64},(_,i)=>new Option(keyLabel(i)+" · "+soundName(padID(i)),i+1)));
+    $("soundDest").value=pad;showSounds();
+  }else if(libraryTab==="open"){
+    $("community").replaceChildren(...communityPacks.map(pack=>kitRow(pack)));
+  }
+  currentStatus();
+}
+function setLibTab(tab){
+  if(job)return;
+  libraryTab=tab;
+  for(const b of $("libTabs").children){
+    const on=b.dataset.tab===tab;
+    pressed(b,on);
+    $(b.dataset.tab+"Page").hidden=!on;
+  }
+  $("libBody").scrollTop=0;
+  refreshLibrary();
+}
+function openLibrary(tab="studio"){
+  if(!$("library").open){
+    releaseAll();
+    $("library").showModal();
+  }
+  setLibTab(tab);
+}
+
+// Keep file reads, network transfers and decoding out of the active pad map.
+// Cancelling invalidates the task even on browsers that finish decoding after abort.
+function cancelKitJob(){
+  job?.abort();
+  job=null;
+  $("cancelKit").hidden=true;
+  $("libBody").inert=false;
+  $("libTabs").inert=false;
+  currentStatus();
+}
+async function kitTask(message,run){
+  if(job)return;
+  stopKitPreview();
+  const ticket=new AbortController();
+  job=ticket;
+  $("cancelKit").hidden=false;
+  $("libBody").inert=true;
+  $("libTabs").inert=true;
+  libraryStatus(message);
+  try{
+    await run(ticket.signal);
+  }catch(error){
+    if(!ticket.signal.aborted)libraryStatus(error.message+" · "+kitMeta().name+" still active.",true);
+  }finally{
+    if(job===ticket){
+      job=null;
+      $("cancelKit").hidden=true;
+      $("libBody").inert=false;
+      $("libTabs").inert=false;
+    }
+  }
+}
+function uniqueTitle(title){
+  const names=new Set(allKits().map(k=>k.name));
+  const plain=plainName(title)||"My kit";
+  if(!names.has(plain))return plain;
+  let n=2;
+  while(names.has(plain.slice(0,40)+" "+n))n++;
+  return plain.slice(0,40)+" "+n;
+}
+function installKit(plan,clips){
+  const index=allKits().length;
+  const first=bankBase(index);
+  const meta={
+    name:uniqueTitle(plan.name),base:plan.base,genre:"Saved kit",color:factory[plan.base].color,
+    source:plan.source,license:plan.license,pack:plan.pack||"",
+    description:clips.size?clips.size+" recordings · "+plan.source:"Based on "+factory[plan.base].name
+  };
+  state.kits.push(meta);
+  for(const [slot,clip] of clips)custom.set(first+slot,clip);
+  for(let pad=1;pad<=64;pad++){
+    const id=first+pad-1;
+    const edit=plan.edits?.[pad]||plan.samples.find(s=>s.pad===pad)?.edit;
+    if(edit&&typeof edit==="object")settings[id]=cleanEdit(edit,chokeFor(id));
+    if(Array.isArray(plan.solo)&&plan.solo.includes(pad))state.solo.push(id);
+    else if(Array.isArray(plan.quiet)&&plan.quiet.includes(pad))state.silent.push(id);
+  }
+  $("filePicker").hidden=true;
+  heldFiles=null;
+  $("library").close();
+  requestBank(index);
+  const saved=saveNow();
+  if(saved&&clips.size)saveCustom();
+  if(saved)info(meta.name+(running?" · queued":" · ready"));
+  else info("Session only · export the kit to keep it.");
+}
+async function prepareKit(plan,signal){
+  const clips=await stagePack(plan,signal,$("balance").checked,(done,total)=>{
+    if(!signal.aborted)libraryStatus("Decoding "+plan.name+" · "+done+" / "+total);
+  });
+  await samplesReady;
+  signal.throwIfAborted();
+  installKit(plan,clips);
+}
+function copyCurrentKit(){
+  const index=state.bank;
+  const title=$("kitTitle").value;
+  return kitTask("Saving kit…",async signal=>{
+    await samplesReady;
+    signal.throwIfAborted();
+    const plan=kitBackup(index,title);
+    const clips=new Map();
+    for(const sample of plan.samples){
+      const slot=sample.pad-1;
+      clips.set(slot,{...custom.get(bankBase(index)+slot)});
+    }
+    installKit({...plan,quiet:plan.muted},clips);
+  });
+}
+function exportCurrentKit(){
+  const index=state.bank,title=plainName($("kitTitle").value);
+  return kitTask("Packing kit…",async signal=>{
+    await samplesReady;
+    signal.throwIfAborted();
+    const plan=kitBackup(index,title);
+    const samples=plan.samples.map(s=>custom.get(bankBase(index)+s.pad-1));
+    for(const [i,sample] of plan.samples.entries()){
+      libraryStatus("Encoding audio · "+(i+1)+" / "+samples.length);
+      sample.data=await embedAudio(samples[i]);
+      signal.throwIfAborted();
+    }
+    const blob=new Blob([JSON.stringify(plan)],{type:"application/json"});
+    if(blob.size>maxPack)throw Error("Kit exceeds the 128 MB import limit. Use shorter samples.");
+    const a=makeElement("a");
+    a.download=(plan.name.replace(/[\\/:*?"<>|]/g,"-")||"Studio kit")+".json";
+    a.href=URL.createObjectURL(blob);
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    libraryStatus("Exported "+plan.name+" · "+samples.length+" embedded samples");
+  });
+}
+function fetchCommunity(meta){
+  return kitTask("Fetching "+meta.name+"…",async signal=>{
+    const manifest=await readCommunity(meta,signal);
+    const plan=parsePlan(manifest);
+    plan.pack=meta.name;
+    await prepareKit(plan,signal);
+  });
+}
+
+let heldFiles=null;
+function matchingFiles(){
+  const term=$("fileSearch").value.trim().toLowerCase();
+  return heldFiles.entries.filter(entry=>entry.path.toLowerCase().includes(term));
+}
+function fileCount(){
+  const total=heldFiles.chosen.size;
+  $("fileCount").textContent=total+" / 64 · "+heldFiles.entries.length+" found";
+  $("importChosen").disabled=!total;
+}
+function renderFilePicker(){
+  if(!heldFiles)return;
+  const {chosen}=heldFiles;
+  const matches=matchingFiles();
+  const labels=matches.slice(0,300).map(entry=>{
+    const label=makeElement("label"),box=makeElement("input");
+    box.type="checkbox";
+    box.checked=chosen.has(entry);
+    box.onchange=()=>{
+      if(!box.checked)chosen.delete(entry);
+      else if(chosen.size<64)chosen.add(entry);
+      else {box.checked=false;libraryStatus("Select up to 64 sounds for this kit.",true)}
+      fileCount();
+    };
+    label.append(box,makeElement("span",entry.path));
+    return label;
+  });
+  if(matches.length>300)labels.push(makeElement("p","Showing the first 300. Filter to narrow the list."));
+  if(!matches.length)labels.push(makeElement("p","No matching files."));
+  $("fileList").replaceChildren(...labels);
+  fileCount();
+}
+function selectedFilesPlan(entries,name){
+  const start=Number($("firstPad").value);
+  return filePlan(entries,plainName(name)||"Local kit",start,$("licenseSelect").value||"Custom local");
+}
+async function prepareFiles(files,name,signal){
+  signal.throwIfAborted();
+  if(!files.length)throw Error("Choose a ZIP, JSON manifest or supported audio files.");
+  const audioFiles=files.filter(f=>audioFilePattern.test(f.path));
+  const jsonFiles=files.filter(f=>/\.json$/i.test(f.path));
+  const manifest=jsonFiles.find(f=>/(^|\/)(manifest|kit|bank)\.json$/i.test(f.path))||
+    (jsonFiles.length===1?jsonFiles[0]:null);
+  if(manifest){
+    const raw=readJSON(await manifest.read(signal));
+    if(!audioFiles.length||raw?.samples||raw?.pads){
+      const prefix=manifest.path.slice(0,manifest.path.lastIndexOf("/")+1);
+      const plan=parsePlan(raw,{files,prefix});
+      if(!raw.license)plan.license=$("licenseSelect").value||plan.license;
+      return prepareKit(plan,signal);
+    }
+  }
+  if(!audioFiles.length)throw Error("Select one manifest or a folder of audio samples.");
+  audioFiles.sort((a,b)=>a.path.localeCompare(b.path,undefined,{numeric:true}));
+  if(audioFiles.length<=64)return prepareKit(selectedFilesPlan(audioFiles,name),signal);
+  heldFiles={entries:audioFiles,chosen:new Set(),name};
+  $("fileSearch").value="";
+  $("filePicker").hidden=false;
+  renderFilePicker();
+  libraryStatus("Choose up to 64 sounds from this collection.");
+  $("filePicker").scrollIntoView({block:"nearest"});
+}
+function looksLikeZip(bytes){return bytes[0]===80&&bytes[1]===75&&bytes[2]===3&&bytes[3]===4}
+function looksLikeJSON(bytes){return /^\s*\{/.test(new TextDecoder().decode(bytes.subarray(0,64)))}
+function loadLocal(list){
+  if(!list.length||job)return;
+  $("filePicker").hidden=true;
+  heldFiles=null;
+  return kitTask("Reading local files…",async signal=>{
+    const first=list[0];
+    const name=first.webkitRelativePath?.split("/")[0]||baseName(first.name);
+    if(list.length===1&&!usableFile(first.name)){
+      if(first.size>maxPack)throw Error("Choose a pack smaller than 128 MB or select a folder.");
+      const bytes=new Uint8Array(await first.arrayBuffer());
+      if(looksLikeZip(bytes))return prepareFiles(zipFiles(bytes),name,signal);
+      if(looksLikeJSON(bytes))return prepareKit(parsePlan(readJSON(bytes)),signal);
+      if(first.type.startsWith("audio/"))return prepareFiles([{path:name+".wav",read:async()=>bytes}],name,signal);
+      throw Error("Choose a valid ZIP, JSON manifest or supported audio files.");
+    }
+    if(list.some(file=>/\.zip$/i.test(file.name)&&!file.webkitRelativePath))throw Error("Select one ZIP at a time.");
+    return prepareFiles(localFiles(list),name,signal);
+  });
+}
+function fetchURL(input){
+  return kitTask("Connecting to sample host…",async signal=>{
+    const url=httpsPath(input.trim());
+    const response=await fetchBytes(url,signal),bytes=response.bytes;
+    const path=new URL(response.url).pathname;
+    const name=decodeURIComponent(baseName(path))||"Online kit";
+    if(looksLikeZip(bytes))return prepareFiles(zipFiles(bytes),name,signal);
+    let plan;
+    if(looksLikeJSON(bytes)||/\.json$/i.test(path)){
+      const raw=readJSON(bytes);
+      plan=parsePlan(raw,{baseURL:response.url});
+      if(!raw.license)plan.license=$("licenseSelect").value==="Custom local"?"Unverified":$("licenseSelect").value;
+    }else{
+      plan=selectedFilesPlan([{path:name+".wav",read:async()=>bytes}],name);
+      plan.source=new URL(response.url).hostname;
+      if(plan.license==="Custom local")plan.license="Unverified";
+      plan.samples[0].origin=safeOrigin(response.url);
+    }
+    await prepareKit(plan,signal);
+  });
+}
+
+// GitHub only serves the catalog on demand. Keep a pinned revision so filenames and licenses agree.
+let openIndex=[];
+function filterOpen(){
+  const folder=$("openGroup").value.toLowerCase();
+  const term=$("openSearch").value.trim().toLowerCase();
+  const paths=openIndex.filter(path=>{
+    const lower=path.toLowerCase();
+    return lower.split("/").includes(folder)&&lower.includes(term);
+  });
+  $("openPath").replaceChildren(...paths.slice(0,500).map(path=>new Option(path.split("/").slice(1).join("/"),path)));
+  updateOpenQueue();
+  $("openPath").disabled=!paths.length;
+  const message=paths.length>500?"Showing the first 500 of "+paths.length+" · filter by filename":paths.length+" matching samples";
+  libraryStatus(paths.length?message:"No files here. Try another instrument, search term or local folder.",!paths.length);
+}
+const instrumentTrees={"Choral":"d8e35e567b97bc47d4e18cf98ead977d5d129a85","Keyboards":"3107c5da9f2638f10f39cba779efcabe6ec178db","MusicBoxes":"80f8033fedaccf5a2f2259a7bbcc14bd1983cd39","OneShotSamples":"b43d48ae0d935b5cba1d84fbc207279acd439ebc","PercussionInstruments":"293eca894c64cde43bf1382fbaee0b5604e18afd","Pianos":"3be1ef4e355b48b89cb2775b0d4551eb95d432d3","StringedInstruments":"c4e707bdda219678dbd87af8c8f3741441552cf4","Synthesizers":"bd91b5276bbd1d8eae146fa334e431d4ab39e2e7","WindInstruments":"142e5aeb2d571bdd00e37c5fc08d4b85a2df4e4f"};
+const openFolders=new Set();
+function browseOpen(){
+  const folder=$("openGroup").value;
+  if(openFolders.has(folder)){filterOpen();return}
+  return kitTask("Reading "+folder+"…",async signal=>{
+    const url="https://api.github.com/repos/pumodi/open-samples/git/trees/"+instrumentTrees[folder]+"?recursive=1";
+    const {bytes}=await fetchBytes(url,signal,32*MB);
+    const repo=readJSON(bytes);
+    if(!Array.isArray(repo.tree))throw Error("Catalog unavailable. Try a downloaded folder.");
+    const items=repo.tree.filter(f=>f.type==="blob"&&audioFilePattern.test(f.path)&&f.size<=maxSound&&
+      !/(^|[\/ _-])(?:demos?|examples?|documentation|preview)(?:[\/ _.-]|$)/i.test(f.path));
+    if(!items.length)throw Error("No playable samples found in this category.");
+    openIndex.push(...items.map(f=>folder+"/"+f.path));
+    openFolders.add(folder);
+    $("openPick").hidden=false;
+    $("openSearch").value="";
+    filterOpen();
+    $("openPick").scrollIntoView({block:"nearest"});
+  });
+}
+function fetchOpenSample(){
+  const path=$("openPath").value;
+  if(!openQueue.size&&!openIndex.includes(path))return;
+  const samples=openQueue.size?[...openQueue.values()]:[openSamplePlan(path,Number($("openDest").value))];
+  const plan=parsePlan({name:samples.length===1?samples[0].name:"Open Samples mix",license:"Open Samples",source:"pumodi / open-samples",samples});
+  return kitTask("Fetching "+plan.name+"…",async signal=>{await prepareKit(plan,signal);openQueue.clear()});
+}
+
+function bindLibrary(){
+  bindFinder();
+  Array.from($("bankKeys").children).forEach((button,i)=>{
+    button.onclick=()=>requestBank(state.slots[i]);
+  });
+  $("shuffleKit").onclick=()=>{
+    const choices=factoryOrder.slice(0,5).filter(n=>n!==(requestedBank??state.bank));
+    requestBank(choices[Math.floor(Math.random()*choices.length)]);
+  };
+  $("showLibrary").onclick=()=>openLibrary();
+  $("library").addEventListener("close",()=>{
+    stopKitPreview();
+    if(job)cancelKitJob();
+    heldFiles=null;
+    $("filePicker").hidden=true;
+    $("fileList").replaceChildren();
+    $("soundList").replaceChildren();
+  });
+  for(const tab of $("libTabs").children)tab.onclick=()=>setLibTab(tab.dataset.tab);
+  $("cancelKit").onclick=cancelKitJob;
+  $("follow").onchange=()=>{
+    state.followKit=$("follow").checked;
+    refreshLoop();
+    save();
+  };
+  $("providers").replaceChildren(...providers.map(([name,tag,url])=>{
+    const row=makeElement("div");
+    row.append(sourceLink(name+" ↗",url),makeElement("small",tag));
+    return row;
+  }));
+  $("browseOpen").onclick=browseOpen;
+  $("openGroup").onchange=()=>{if(openIndex.length){
+    $("openSearch").value="";$("openPath").replaceChildren();updateOpenQueue();browseOpen();
+  }};
+  $("openSearch").oninput=filterOpen;
+  $("fetchOpen").onclick=fetchOpenSample;
+  $("firstPad").add(new Option("Auto · by name",-1));
+  for(let i=0;i<64;i++){
+    const label="Pad "+(i+1)+" · "+keyLabel(i);
+    $("firstPad").add(new Option(label,i));
+    $("openDest").add(new Option(label,i+1));
+  }
+  $("firstPad").value=-1;
+  $("openDest").value=33;
+  for(const [file,button] of [["kitFiles","chooseKit"],["kitFolder","chooseDir"]]){
+    $(button).onclick=()=>$(file).click();
+    $(file).onchange=()=>{
+      const files=Array.from($(file).files);
+      $(file).value="";
+      return loadLocal(files);
+    };
+  }
+  $("kitForm").onsubmit=event=>{event.preventDefault();return fetchURL($("kitUrl").value)};
+  $("exampleKit").onclick=()=>fetchCommunity(communityPacks[0]);
+  $("fileSearch").oninput=renderFilePicker;
+  $("pickFirst").onclick=()=>{
+    heldFiles.chosen=new Set(matchingFiles().slice(0,64));
+    renderFilePicker();
+  };
+  $("pickNone").onclick=()=>{heldFiles.chosen.clear();renderFilePicker()};
+  $("importChosen").onclick=()=>{
+    const {chosen,name}=heldFiles;
+    if(chosen.size)kitTask("Loading selected samples…",signal=>prepareKit(selectedFilesPlan([...chosen],name),signal));
+  };
+  $("saveKit").onclick=copyCurrentKit;
+  $("exportKit").onclick=exportCurrentKit;
+  $("pinKit").onclick=()=>{
+    const slot=Number($("memorySlot").value);
+    state.slots[slot]=state.bank;
+    syncBankStrip();
+    if(saveNow())libraryStatus("Bank "+quickNames[slot]+" · "+kitMeta().name);
+    else libraryStatus("Bank assigned for this session. Browser storage unavailable.",true);
+  };
+  syncBankStrip();
+}
+// Audio stays out of the initial download. A small manifest cache serves repeated auditions.
+const packCache=new Map();
+const soundQueue=new Map(),openQueue=new Map();
+let pendingPreview=null,samplePreview=null;
+const librarySounds=communityPacks.flatMap(pack=>pack.items.filter(item=>!item.shared).map(item=>({...item,pack})));
+async function readCommunity(pack,signal){
+  if(packCache.has(pack.file))return packCache.get(pack.file);
+  const path=new URL(pack.file,document.baseURI);
+  const response=await fetchBytes(path.href,signal,8*MB);
+  const raw=readJSON(response.bytes);
+  if(raw.name!==pack.name||raw.samples?.length!==pack.count||raw.license!=="CC0-1.0")throw Error("Pack manifest does not match the library.");
+  for(const item of pack.items){
+    const sample=raw.samples.find(s=>s.pad===item.pad);
+    if(!sample?.data)throw Error("Incomplete pack. Try again when online.");
+    sample.category=item.category;
+    sample.name=item.name;
+    // Root tags are pitch classes. Raw pitches are kept intact until playback.
+    if(pack.file==="packs/motion.json"&&item.pad>=17&&item.pad<=20)sample.note=[5,7,0,0][item.pad-17];
+    if(pack.file==="packs/strings.json"&&item.pad<=26)sample.note=4;
+    if(pack.file==="packs/objects.json"&&item.pad===17||pack.file==="packs/signal.json"&&item.pad===33)sample.note=0;
+    if(pack.file==="packs/fracture.json"&&item.pad>=17&&item.pad<=18)sample.note=item.pad===17?7:0;
+  }
+  if(packCache.size>=3)packCache.delete(packCache.keys().next().value);
+  packCache.set(pack.file,raw);
+  return raw;
+}
+async function singleSample(item,signal){
+  const raw=await readCommunity(item.pack,signal);
+  return raw.samples.find(s=>s.pad===item.pad);
+}
+function paintQueue(id,items,remove){
+  $(id).replaceChildren(...Array.from(items,([pad,item])=>
+    libButton(keyLabel(pad-1)+" · "+item.name+" ×","Remove "+item.name+" from pad "+pad,()=>remove(pad))));
+}
+function updatePicks(){
+  paintQueue("soundQueue",soundQueue,pad=>{
+    soundQueue.delete(pad);$("soundDest").value=pad;updatePicks();
+  });
+  $("buildKit").disabled=!soundQueue.size;
+  $("buildKit").textContent=soundQueue.size?"Load kit ("+soundQueue.size+")":"Load kit";
+  $("soundHint").textContent=soundQueue.size?"New copy of "+kitMeta().name+" · Tap a queued sound to remove it.":
+    "Preview a sound, then use + to queue it on a pad. Load kit saves a new copy with your changes.";
+}
+function loadPicks(){
+  if(!soundQueue.size)return;
+  const index=state.bank, batch=[...soundQueue];
+  return kitTask("Preparing sounds…",async signal=>{
+    await samplesReady;
+    const base=kitBackup(index),clips=new Map();
+    for(const s of base.samples)clips.set(s.pad-1,{...custom.get(bankBase(index)+s.pad-1)});
+    const samples=[];
+    for(const [pad,item] of batch){
+      signal.throwIfAborted();
+      samples.push({...await singleSample(item,signal),pad});
+      delete base.edits[pad];
+    }
+    const plan=parsePlan({name:kitMeta(index).name.slice(0,39)+" mix",base:base.base,samples,source:"CC0 collection",license:"CC0-1.0"});
+    const added=await stagePack(plan,signal,true,(n,m)=>libraryStatus("Preparing pads · "+n+" / "+m));
+    for(const [slot,sample] of added)clips.set(slot,sample);
+    if([...clips.values()].reduce((n,c)=>n+c.channels[0].length/c.rate,0)>180.1)throw Error("Choose up to three minutes of audio in total.");
+    signal.throwIfAborted();
+    installKit({...plan,edits:base.edits,quiet:base.muted.filter(p=>!soundQueue.has(p)),solo:base.solo},clips);
+    soundQueue.clear();
+  });
+}
+function stopOneShot(){
+  pendingPreview?.abort();pendingPreview=null;
+  if(!samplePreview)return;
+  const {button,voice}=samplePreview;
+  samplePreview=null;
+  if(voice){voice.onend=null;fadeVoice(voice,audio.currentTime)}
+  button.innerHTML=button===$("tryOpen")?"Audition":icon("play");
+  button.closest(".sample-row")?.classList.remove("active");
+  pressed(button,false);
+}
+async function auditionOne(button,getItem){
+  const same=samplePreview?.button===button;
+  stopKitPreview();
+  if(same){currentStatus();return}
+  wake();
+  const ctrl=new AbortController(),signal=ctrl.signal;
+  pendingPreview=ctrl;
+  samplePreview={button};
+  button.innerHTML=button===$("tryOpen")?"Stop":icon("stop");
+  pressed(button,true);button.closest(".sample-row")?.classList.add("active");
+  libraryStatus("Preparing preview…");
+  try{
+    const item=await getItem(signal);
+    signal.throwIfAborted();
+    const plan=parsePlan({name:item.name,samples:[item]});
+    const clips=await stagePack(plan,signal,true,()=>{});
+    signal.throwIfAborted();
+    const clip=clips.get(item.pad-1),buffer=audio.createBuffer(clip.channels.length,clip.channels[0].length,clip.rate);
+    clip.channels.forEach((arr,i)=>buffer.copyToChannel(arr,i));
+    const voice=trigger(live,-1,audio.currentTime+.006,running?.43:.85,"kitPreview",buffer);
+    samplePreview.voice=voice;
+    voice.onend=()=>{if(samplePreview?.voice===voice){stopOneShot();currentStatus()}};
+    libraryStatus(item.name+" · "+clip.source+" · "+clip.license);
+  }catch(error){
+    if(!signal.aborted){stopOneShot();libraryStatus(error.message+" · Current kit kept.",true)}
+  }
+}
+function showSounds(){
+  stopKitPreview();
+  const term=$("searchSound").value.toLowerCase().trim(),category=$("soundType").value;
+  const hits=librarySounds.filter(x=>(!category||category===x.category)&&
+    [x.name,x.pack.name,x.pack.tag,x.category,x.source,x.origin].join(" ").toLowerCase().includes(term));
+  $("soundCount").textContent=hits.length+" / "+librarySounds.length+" · CC0";
+  const list=hits.map(item=>{
+    const row=makeElement("div",undefined,"sample-row");
+    row.style.setProperty("--accent",factory[item.pack.base].color);
+    const button=libButton("","Preview "+item.name+" · "+item.pack.name,()=>auditionOne(button,signal=>singleSample(item,signal)));
+    button.className="kit-preview";button.innerHTML=icon("play");
+    const text=makeElement("div"),title=makeElement("strong",item.name);
+    title.append(makeElement("span",item.category));
+    text.append(title,makeElement("small",item.pack.name));
+    text.title=item.source;
+    const wave=makeElement("div",undefined,"amp");
+    wave.setAttribute("aria-hidden","true");
+    for(const value of item.wave){
+      const bar=makeElement("i");bar.style.height=Math.max(5,Math.sqrt(value)*10)+"%";wave.append(bar);
+    }
+    const add=libButton("+","Queue "+item.name+" on selected pad",()=>{
+      const pad=Number($("soundDest").value);
+      soundQueue.set(pad,item);
+      for(let k=0;k<64;k++){
+        const next=(pad+k)%64+1;
+        if(!soundQueue.has(next)){$("soundDest").value=next;break}
+      }
+      updatePicks();libraryStatus(keyLabel(pad-1)+" · "+item.name+" · "+item.source);
+    });
+    add.className="add-sound";
+    row.append(button,text,wave,makeElement("output",item.seconds.toFixed(2)+"s"),add);
+    return row;
+  });
+  $("soundList").replaceChildren(...(list.length?list:[makeElement("p","No matches. Clear the filter or try a different instrument.")]));
+  updatePicks();
+}
+function openSamplePlan(path,pad){
+  const suffix=openRef+"/"+path.split("/").map(encodeURIComponent).join("/");
+  const url="https://raw.githubusercontent.com/pumodi/open-samples/"+suffix;
+  return {name:baseName(path),pad,url,source:"pumodi / open-samples",license:"Open Samples",origin:"https://github.com/pumodi/open-samples/blob/"+suffix};
+}
+function updateOpenQueue(){
+  paintQueue("openQueue",openQueue,pad=>{openQueue.delete(pad);$("openDest").value=pad;updateOpenQueue()});
+  $("fetchOpen").textContent=openQueue.size?"Load "+openQueue.size+(openQueue.size===1?" sound":" sounds"):"Load to new kit";
+  $("fetchOpen").disabled=!openQueue.size&&!$("openPath").value;
+  $("tryOpen").disabled=$("addOpen").disabled=!$("openPath").value;
+}
+function bindFinder(){
+  $("findSamples").onclick=()=>setLibTab("sounds");
+  $("goOpen").onclick=()=>$("openAnchor").scrollIntoView();
+  $("goProviders").onclick=()=>$("providerAnchor").scrollIntoView();
+  $("searchSound").oninput=$("soundType").onchange=showSounds;
+  $("soundType").add(new Option("All instruments",""));
+  for(const category of [...new Set(librarySounds.map(i=>i.category))].sort())$("soundType").add(new Option(category,category));
+  $("buildKit").onclick=loadPicks;
+  $("licenseTag").onclick=()=>{
+    openLibrary("saved");$("creditPanel").open=true;
+    $("creditPanel").scrollIntoView({block:"nearest"});
+  };
+  $("swapSample").onclick=()=>{$("padEditor").close();openLibrary("sounds")};
+  $("tryOpen").onclick=()=>auditionOne($("tryOpen"),()=>openSamplePlan($("openPath").value,Number($("openDest").value)));
+  $("addOpen").onclick=()=>{
+    const path=$("openPath").value,pad=Number($("openDest").value);
+    if(!openIndex.includes(path))return;
+    openQueue.set(pad,openSamplePlan(path,pad));updateOpenQueue();
+    for(let k=0;k<64;k++){
+      const next=(pad+k)%64+1;
+      if(!openQueue.has(next)){$("openDest").value=next;break}
+    }
+  };
+  if(window.matchMedia){
+    const compact=window.matchMedia("(max-width:940px)");
+    const setLayout=()=>{
+      if(compact.matches)$("compactBanks").append($("bank"),$("kitStrip"));
+      else{
+        $("samplerTitle").append($("bank"));
+        $("samplerTitle").after($("kitStrip"));
+      }
+    };
+    compact.addEventListener("change",setLayout);
+    setLayout();
+  }
+}
+
+// The production document inlines the engine and its styles. The sampler runs
+// independently of service worker availability (local files, private mode, etc.).
+if(typeof navigator!=="undefined"&&"serviceWorker" in navigator&&window.isSecureContext){
+  window.addEventListener("load",()=>{
+    if(document.querySelector('link[rel="stylesheet"]'))return;
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  },{once:true});
 }
 
   </script>
@@ -2758,10 +4575,11 @@ let waveform=[];
 function selectSound(id){
   if(!validID(id))return;
   selected=id;
-  const source=material(id), edit=editFor(id), left=source.channels[0];
+  const edit=editFor(id),clip=material(id),pattern=phraseFor(id);
+  const source=pattern?phraseBuffer(clip,pattern,tuning(edit)):clip, left=source.channels[0];
   $("padKey").textContent=keyLabel(id%64);
   $("padName").textContent=(isNote(id)?notesRows[trackOf(id)]+" · ":"")+soundName(id);
-  $("duration").textContent=(left.length/source.rate/2**(edit.pitch/12)).toFixed(2)+" s";
+  $("duration").textContent=(left.length/source.rate/2**((tuning(edit)+keyShift(id))/12)).toFixed(2)+" s";
   $("padKey").style.setProperty("--padTone",colors[trackOf(id)]);
   const count=Math.min(280,left.length);waveform=[];
   for(let i=0;i<count;i++){
@@ -2785,9 +4603,19 @@ function editControls(){
   $("gainOut").value=edit.db+" dB";
   $("reopen").disabled=!track;
   fillSlider($("pitch"));fillSlider($("padGain"));
+  for(const k of envelopeControls){
+    $(k).value=edit[k];fillSlider($(k));
+    $(k+"Out").value=k==="pan"?(edit[k]?(edit[k]<0?"L ":"R ")+Math.abs(edit[k]):"Center"):
+      k==="cents"?edit[k]+" ct":edit[k]+(k==="sustain"?"%":" ms");
+  }
+  const clip=custom.get(selected);
+  $("padOrigin").textContent=sourceTag(selected)+(Number.isInteger(clip?.note)?" · "+noteNames[clip.note]+" follows key":"");
+  $("swapSample").hidden=isNote(selected);
+  $("removeSample").hidden=!clip;
+  drawEnvelope(edit);
 }
 function showPadEditor(){
-  const first=isNote(selected)?128:state.bank*64;
+  const first=isNote(selected)?128:bankBase(state.bank);
   $("editPad").replaceChildren(...Array.from({length:64},(_,i)=>{
     const id=first+i;
     return new Option(keyLabel(i)+" · "+(isNote(id)?notesRows[trackOf(id)]+" ":"")+soundName(id),id);
@@ -2795,8 +4623,11 @@ function showPadEditor(){
   editControls();$("padEditor").showModal();
 }
 function selectBank(n){
-  if(n!==state.bank)releaseAll();state.bank=n;$("bank").value=n;
-  selectSound(padID(selected%64));renderGrid();save();
+  state.bank=n;$("bank").value=n;
+  if(!isNote(lastPlayed))lastPlayed=padID(lastPlayed%64);
+  for(const r of rolls.values())if(!isNote(r.id))r.id=padID(r.id%64);
+  selectSound(mode==="notes"?128+selected%64:padID(selected%64));
+  renderGrid();syncBankStrip();refreshLoop();save();
 }
 function syncTransport(){
   syncRange();$("grid").classList.toggle("cycling",running);
@@ -2937,6 +4768,10 @@ window.addEventListener("keydown",e=>{
   }
   if(keyboardFocus && e.target.matches("select,button,input") && ["Space","Enter"].includes(e.code))return;
   if(deckBridge?.keys(e))return;
+  if(!deckBridge?.visible()&&/^F[1-4]$/.test(e.code)){
+    e.preventDefault();if(!e.repeat)requestBank(state.slots[Number(e.code[1])-1]);return;
+  }
+  if(!deckBridge?.visible()&&e.code==="KeyL"){e.preventDefault();if(!e.repeat)openLibrary();return}
   if(e.code==="Slash"&&e.shiftKey){e.preventDefault();releaseAll();$("help").showModal();return}
   if(e.code.startsWith("Shift")){shiftHeld=true;updateZone();return}
   const id=codes.indexOf(e.code);
@@ -2993,15 +4828,15 @@ function setup(){
   };
   for(const id of ["root","scale"])$(id).onchange=()=>{
     state[id]=id==="root"?Number($(id).value):$(id).value;
-    materialCache.clear();renderGrid();selectSound(selected);save();warmSounds();
+    materialCache.clear();renderGrid();selectSound(selected);save();if(requestedBank!==null)requestBank(requestedBank);else warmSounds();
   };
   $("shift").onclick=()=>{shiftLock=!shiftLock;updateZone()};
 
   $("scene").onchange=()=>launchScene(Number($("scene").value));
-  $("bank").onchange=()=>{selectBank(Number($("bank").value));warmSounds()};
+  $("bank").onchange=()=>requestBank(Number($("bank").value));
   $("edit").onclick=showPadEditor;
   $("editPad").onchange=()=>{selectSound(Number($("editPad").value));editControls()};
-  for(const [id,key] of [["pitch","pitch"],["padGain","db"],["reverse","reverse"],["choke","choke"]]){
+  for(const [id,key] of [["pitch","pitch"],["padGain","db"],["reverse","reverse"],["choke","choke"],...envelopeControls.map(key=>[key,key])]){
     $(id).oninput=()=>{
       settings[selected]={...editFor(selected),[key]:id==="reverse"?$(id).checked:Number($(id).value)};
       selectSound(selected);editControls();save();
@@ -3009,51 +4844,61 @@ function setup(){
   }
   $("audition").onclick=()=>manual(selected,1,false);
   $("resetPad").onclick=()=>{
-    delete settings[selected];custom.delete(selected);saveCustom();
+    delete settings[selected];selectSound(selected);editControls();save();
+  };
+  $("removeSample").onclick=()=>{
+    delete settings[selected];custom.delete(selected);saveCustom();syncBankStrip();
     selectSound(selected);editControls();renderGrid();save();
     $("editPad").selectedOptions[0].textContent=keyLabel(selected%64)+" · "+soundName(selected);
   };
   for(const button of $("modes").children)button.onclick=()=>switchMode(button.dataset.mode);
   $("resetFX").onclick=()=>{releaseAll(true);Object.assign(state.fx,defaults);updateFX();save()};
   $("undo").onclick=undo;$("clear").onclick=clearTake;$("export").onclick=exportWav;
-  buildGrid();bindPerformance();makeKnobs();$("bank").value=state.bank;renderGrid();selectSound(selected);syncSession();syncTransport();
+  buildGrid();bindPerformance();bindLibrary();makeKnobs();$("bank").value=state.bank;renderGrid();selectSound(selected);syncSession();syncTransport();
   requestAnimationFrame(frame);
   warmSounds();
 }
 // A fast first tap can always render one voice synchronously. Other sounds warm in parallel.
 let warmWorker=null;
-function warmSounds(){
-  const token=++revision;
-  warmWorker?.terminate();
-  const first=[0,6,8,16,24,40,9,11,18,31].map(padID);
-  const bank=Array.from({length:64},(_,i)=>padID(i));
-  const notes=Array.from({length:64},(_,i)=>128+i);
-  const todo=[...new Set([...first,...bank,...notes])].filter(id=>!materialCache.has(id)&&!custom.has(id));
-  if(!todo.length)return;
-  function idleNext(){
-    if(token!==revision || !todo.length)return;
-    material(todo.shift());
-    if(window.requestIdleCallback)window.requestIdleCallback(idleNext);
-    else setTimeout(idleNext,32);
+function warmSounds(target=state.bank,ready=null){
+  const token=++revision;warmWorker?.terminate();
+  const first=[0,6,8,16,24,40,9,11,18,31],base=bankBase(kitMeta(target).base);
+  const todo=[...new Set([...first,...Array.from({length:64},(_,i)=>i)].map(i=>base+i))];
+  if(!ready){
+    // Work ahead on likely next banks without blocking the live transport.
+    const banks=[...new Set([...state.slots,2,3,4,5,6].map(n=>kitMeta(n).base))];
+    for(const n of banks)for(const i of first)todo.push(bankBase(n)+i);
+    for(let i=128;i<192;i++)todo.push(i);
+    for(const n of banks)for(let i=0;i<64;i++)todo.push(bankBase(n)+i);
   }
-  if(typeof Worker==="undefined"){if(window.requestIdleCallback)window.requestIdleCallback(idleNext);return}
-  const functions=[mod,trackOf,isNote,degree,noiseFor,renderDrum,renderVowel,renderTexture,renderBass,renderKeys,generate];
+  const missing=[...new Set(todo)].filter(id=>!materialCache.has(id));
+  if(!missing.length){ready?.();return}
+  function idleNext(){
+    if(token!==revision)return;
+    if(!missing.length){ready?.();return}
+    const id=missing.shift();
+    if(!materialCache.has(id))materialCache.set(id,id<192?generate(id):studioVoice(id%64,bankOf(id)-2,state.root,scales[state.scale]));
+    if(window.requestIdleCallback)window.requestIdleCallback(idleNext,{timeout:50});
+    else setTimeout(idleNext,14);
+  }
+  if(typeof Worker==="undefined"){if(window.requestIdleCallback||ready||typeof document.baseURI==="string")idleNext();return}
+  const functions=[mod,trackOf,isNote,degree,noiseFor,renderDrum,renderVowel,renderTexture,renderBass,renderKeys,generate,studioVoice,bankOf];
   const script=[
     '"use strict";const rate=24000,tau=Math.PI*2;',
     "const scales="+JSON.stringify(scales)+",state="+JSON.stringify({root:state.root,scale:state.scale})+";",
     ...functions.map(fn=>fn.toString().startsWith("function")?fn.toString():"const "+fn.name+"="+fn.toString()+";"),
-    "self.onmessage=({data})=>{for(const id of data){const pcm=generate(id).channels[0];self.postMessage({id,pcm},[pcm.buffer])} self.postMessage({done:true})}"
+    "self.onmessage=({data})=>{for(const id of data){const sound=id<192?generate(id):studioVoice(id%64,bankOf(id)-2,state.root,scales[state.scale]);self.postMessage({id,sound},sound.channels.map(c=>c.buffer))} self.postMessage({done:true})}"
   ].join("\n");
   const url=URL.createObjectURL(new Blob([script],{type:"text/javascript"}));
   try{
     const worker=new Worker(url);warmWorker=worker;
     worker.onmessage=({data})=>{
       if(token!==revision)return;
-      if(data.done){worker.terminate();warmWorker=null;return}
-      if(!materialCache.has(data.id))materialCache.set(data.id,{channels:[data.pcm],rate});
+      if(data.done){worker.terminate();warmWorker=null;ready?.();return}
+      if(!materialCache.has(data.id))materialCache.set(data.id,data.sound);
     };
-    worker.onerror=()=>{worker.terminate();idleNext()};
-    worker.postMessage(todo);
+    worker.onerror=()=>{worker.terminate();if(token===revision)warmWorker=null;idleNext()};
+    worker.postMessage(missing);
   }catch{idleNext()}
   finally{URL.revokeObjectURL(url)}
 }
@@ -3277,7 +5122,7 @@ $("autoSlice").onclick=async()=>{
   btn.disabled=true;
   try{
     // Normalize factory sounds and edited pads to the same rate as uploaded files.
-    const pitch=2**(editFor(id).pitch/12);
+    const pitch=2**(tuning(editFor(id))/12);
     const ctx=new OfflineAudioContext(sample.numberOfChannels,Math.max(16,Math.ceil(sample.duration*trackRate/pitch)),trackRate);
     const src=ctx.createBufferSource();src.buffer=sample;src.playbackRate.value=pitch;
     src.connect(ctx.destination);src.start();
@@ -3345,6 +5190,9 @@ document.addEventListener("drop",e=>{
   if(deckBridge?.visible()&&!editor.open)return;
   document.body.classList.remove("dragging");
   const file=e.dataTransfer?.files[0];if(!file)return;e.preventDefault();
+  if($("library").open||(!editor.open&&(e.dataTransfer.files.length>1||/\.(zip|json)$/i.test(file.name)))){
+    openLibrary("import");loadLocal([...e.dataTransfer.files]);return;
+  }
   const button=e.target.closest(".pad");
   importFile(file,button?Number(button.dataset.slot):null);
 });
@@ -3356,16 +5204,33 @@ function kitDatabase(){
     request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
   });
 }
-async function saveCustom(){
+// Store changed pads individually. Keep all changes within one transaction, so
+// a quota error cannot leave a partially written bank. Migrate the old array on save.
+let persistedClips=new Map();
+let sampleWrites=Promise.resolve();
+function saveCustom(){
   const version=++mappingRevision;
-  try{
+  sampleWrites=sampleWrites.then(async()=>{
     const db=await kitDatabase();
     if(version!==mappingRevision){db.close();return}
-    const payload=[...custom].map(([id,{name,channels,rate}])=>({id,name,channels,rate}));
-    const tx=db.transaction("kits","readwrite");tx.objectStore("kits").put(payload,"live-pad");
-    tx.onabort=()=>info("Samples are playable for this session. Storage is full.");
-    db.close();
-  }catch{info("Samples are playable for this session. Local storage is unavailable.")}
+    const snapshot=new Map(custom);
+    try{
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction("kits","readwrite"),table=tx.objectStore("kits");
+        tx.oncomplete=resolve;
+        tx.onabort=()=>reject(tx.error);
+        for(const [id,clip] of snapshot){
+          if(persistedClips.get(id)===clip)continue;
+          const {name,channels,rate,source,license,origin,kitSample,category,note}=clip;
+          table.put({id,name,channels,rate,source,license,origin,kitSample,category,note},"pad/"+id);
+        }
+        for(const id of persistedClips.keys())if(!snapshot.has(id))table.delete("pad/"+id);
+        table.put({schema:4},"live-pad");
+      });
+      persistedClips=snapshot;
+    }finally{db.close()}
+  }).catch(()=>info("Samples only available this session. Export your kit to keep it."));
+  return sampleWrites;
 }
 async function restoreSamples(){
   const version=mappingRevision;
@@ -3374,18 +5239,23 @@ async function restoreSamples(){
     const get=key=>new Promise((resolve,reject)=>{
       const request=table.get(key);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
     });
-    const [stored,old]=await Promise.all([get("live-pad"),get("imported")]);db.close();
+    const records=new Promise((resolve,reject)=>{
+      const all=table.getAll(IDBKeyRange.bound("pad/","pad/\uffff"));
+      all.onsuccess=()=>resolve(all.result);all.onerror=()=>reject(all.error);
+    });
+    const [stored,old,clips]=await Promise.all([get("live-pad"),get("imported"),records]);db.close();
     if(mappingRevision!==version)return;
     if(stored){
-      for(const clip of stored){
+      for(const clip of (stored.schema===4?clips:stored)){
         if(validID(clip.id)&&clip.channels?.[0]?.length)custom.set(clip.id,clip);
       }
+      if(stored.schema===4)persistedClips=new Map(custom);
     }else if(old?.slices?.length===16){
       const offset=legacySamples?48:112;
       old.slices.forEach((channels,i)=>custom.set(offset+i,{channels,name:old.names[i],rate:old.rate}));
       saveCustom();
     }
-    if(custom.size){renderGrid();selectSound(selected);save()}
+    if(custom.size){renderGrid();selectSound(selected);syncBankStrip();save()}
   }catch{if(legacySamples)info("Import your previous recording again to load these chops.")}
 }
 $("mapKit").onclick=()=>{
@@ -3403,10 +5273,10 @@ $("mapKit").onclick=()=>{
     const id=padID(first+i);custom.set(id,clip);
     settings[id]={pitch:0,db:0,reverse:false,choke:layered()?[4,2,1,3][Math.floor(i/4)]:3};
   });
-  editor.close();switchMode("pads");selectSound(padID(first));saveCustom();save();
+  editor.close();switchMode("pads");selectSound(padID(first));syncBankStrip();saveCustom();save();
   info(size===1?"Sample ready on "+keyLabel(first)+".":size+" slices mapped from "+keyLabel(first)+".");
 };
-restoreSamples();
+const samplesReady=restoreSamples();
 
 let micPending=false;
 function endMic(){
