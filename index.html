@@ -1588,6 +1588,112 @@ body:not(.beat-mode) #beatExport,.beat-mode :is(.transport,.desk,.system,.url,#s
 }
 
 </style>
+  <style>
+/* Each corner is a separate touch and keyboard target. */
+.padSlot{position:relative;min-height:0;min-width:0;container:padCell / inline-size}
+.padSlot>.pad{width:100%;height:100%}
+.padSlot:not(.hasNoLoop) .letter:after{display:none}
+.padSlot .pad.solo:before{right:3px;top:48%;font-size:8px;padding:0 2px}
+.padSlot .pad.loaded .letter b:after{content:"•";margin-left:2px}
+.padSlot .padLoopToggle{
+  position:absolute;right:2px;top:2px;z-index:3;touch-action:manipulation;
+  width:clamp(22px,35cqi,30px);height:clamp(21px,33cqi,26px);
+  padding:0;border-radius:6px;color:#0f1b20b8;background:#10202712;border:0;box-shadow:none;
+}
+.padLoopToggle svg{width:clamp(15px,22cqi,18px);height:auto;stroke-width:2.25;pointer-events:none}
+.pad.muted+.padLoopToggle{color:#f6fbffbd;background:#ffffff14}
+.padSlot .padLoopToggle:hover,.padSlot .padLoopToggle:focus-visible{background:#0b121930;color:#081018}
+.padSlot .padLoopToggle[aria-pressed=true]{
+  color:var(--lime);background:#111b1e;box-shadow:0 0 0 1px #edffdb77,0 1px 2px #0005
+}
+.padSlot .padLoopToggle[aria-pressed=true]:after{content:"";position:absolute;width:4px;height:4px;border-radius:1px;background:currentColor}
+.padSlot .pad.loopActive{outline:2px solid #121c21ce;outline-offset:-3px}
+.padSlot .pad.loopActive.chosen{outline-color:#fff}
+.padSlot .pad.loopActive .letter b{background:#111b1e;color:var(--lime);border-radius:3px;padding:2px 3px;margin:-2px -3px}
+@container padCell (max-width:51px){
+  .padSlot .padLoopToggle{top:0;right:0;width:21px;height:20px;border-radius:4px;background:transparent}
+  .padLoopToggle svg{width:14px}
+  .padSlot .pad.loaded .letter b:after{display:none}
+  .padSlot .pad.loopActive .letter b{margin:0;padding:0;background:none;color:inherit}
+}
+@container padCell (max-width:36px){
+  .padSlot .padLoopToggle{width:17px;height:18px}
+  .padLoopToggle svg{width:13px}
+  .padSlot:not(.hasNoLoop) .pad .letter{font-size:9px;margin-left:-1px}
+}
+@container padCell (max-width:30px){
+  .padSlot .padLoopToggle{width:15px;height:16px}
+  .padLoopToggle svg{width:12px}
+  .padSlot:not(.hasNoLoop) .pad .letter{font-size:8px;margin-left:-2px;letter-spacing:-.08em}
+  .padSlot:not(.hasNoLoop) .pad .letter b{transform:scaleX(.88);transform-origin:left center}
+}
+.instrument{container-type:inline-size;container-name:instrument}
+.instrument #modes{margin-bottom:8px}
+#padLoops{
+  --tone:var(--lime);display:flex;align-items:center;gap:clamp(7px,1.5cqi,14px);
+  margin:0 0 9px;padding:7px 9px;border-radius:9px;
+  background:linear-gradient(170deg,#1f2125,#181a1d);
+  border:1px solid #111216;box-shadow:0 1px 0 #ffffff14;
+}
+#padLoops button,#padLoops select{height:33px;font-size:12px;min-width:0}
+#padLoops button{gap:5px;padding-inline:8px}
+#padLoops svg{width:15px;height:15px}
+#padLoops kbd{font-size:10px;padding:1px 4px}
+#padLoops small{display:block;color:#b3bac0;font:600 10px/1.3 "Segoe UI",sans-serif;letter-spacing:.025em}
+.padLoopSound,.padLoopTuning,.padLoopDial,.padLoopTime{display:flex;align-items:center;gap:7px}
+.padLoopSound{flex:1;min-width:0}
+.padLoopSound>span:last-child{min-width:0}
+#loopPadKey{font:700 13px var(--mono);color:#0a1419;background:var(--tone);padding:4px;border-radius:4px;min-width:23px;text-align:center}
+#loopPadName{font-size:13px;line-height:1.3;display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#padLoops #loopSelected[aria-pressed=true]{color:#101818;background:var(--lime);border-color:#cdf9a2}
+#loopSelected[aria-pressed=true] kbd{color:inherit;background:#10210011;border-color:#16261944}
+.padLoopTime{gap:2px}
+#padLoops .padLoopTime button{font:500 17px var(--mono);padding:0;width:26px}
+#padLoops .padLoopTime select{font:600 12px var(--mono);padding:0 17px 0 6px;width:76px;background-position:right 5px center;background-size:9px;border-radius:3px}
+#padEarlier{border-radius:6px 3px 3px 6px}
+#padLater{border-radius:3px 6px 6px 3px}
+.padLoopDial{cursor:ns-resize;user-select:none;touch-action:none;border-radius:4px;min-height:33px;gap:6px}
+.padLoopDial .miniKnob{width:28px;height:28px;pointer-events:none}
+.padLoopDial .miniKnob:before{background:var(--tone)}
+.padLoopDial .reading{display:block;min-width:35px;font:600 11px/1.3 var(--mono);white-space:nowrap}
+.padLoopDial.turning .reading,.padLoopDial:hover .reading{color:var(--tone)}
+#padLoopCount{font:700 11px var(--mono);background:#111316;color:#d8dadd;border-radius:4px;padding:2px 4px}
+#stopPadLoops:enabled #padLoopCount{color:var(--lime)}
+#stopPadLoops:enabled svg{color:#ff8986}
+@container instrument (max-width:645px){
+  #padLoops kbd,#stopPadLoops>span:first-child{display:none}
+  #padLoops{padding-inline:6px;gap:6px}
+  #padLoops button{padding-inline:6px}
+  .padLoopDial .miniKnob{width:24px;height:24px}
+  .padLoopTuning{gap:4px}
+}
+@container instrument (max-width:558px){
+  #padLoops{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 8px}
+  #padLoops .padLoopTime button{width:31px}
+  .padLoopTuning{grid-column:1/3;gap:14px}
+  .padLoopDial{gap:8px}
+  .padLoopDial .miniKnob{width:29px;height:29px}
+  #padLoops #stopPadLoops{justify-self:stretch}
+  #stopPadLoops>span:first-child{display:block}
+}
+@container instrument (max-width:345px){
+  #padLoops{gap:5px;padding-inline:4px}
+  #padLoops .padLoopTime button{width:23px}
+  #padLoops .padLoopTime select{width:70px;font-size:11px}
+  .padLoopTuning{gap:6px}
+  .padLoopDial{gap:4px}
+  .padLoopDial .miniKnob{width:24px;height:24px}
+  #stopPadLoops>span:first-child{display:none}
+}
+@container instrument (max-width:300px){
+  #loopPadKey{padding:2px;min-width:18px;font-size:11px}
+  .padLoopSound{gap:4px}
+  #padLoops .padLoopTime select{width:65px}
+  #padLoops .padLoopTime button{width:22px}
+  #padLoops #loopSelected{padding-inline:5px}
+}
+
+  </style>
 </head>
 <body>
   <header class="mast">
@@ -1731,7 +1837,7 @@ body:not(.beat-mode) #beatExport,.beat-mode :is(.transport,.desk,.system,.url,#s
     <section class="hardware clock-panel" aria-label="Loop length and note repeat">
       <div class="clock-strip">
         <div class="loop-tools">
-          <button id="loop" data-icon="loop" title="Loop length and custom step range" aria-expanded="false" aria-controls="rangeBox">Loop</button>
+          <button id="loop" data-icon="loop" title="Loop length and custom step range" aria-expanded="false" aria-controls="rangeBox">Beat loop</button>
           <select id="counts" aria-label="Loop repetitions" title="Total passes before the pattern stops"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="0">∞ Infinite</option></select>
           <select id="bars" aria-label="Loop length"><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option><option value="0">Custom</option><optgroup label="Fit loop to time"><option value="ms500">0.5 sec</option><option value="ms1000">1 sec</option><option value="ms2000">2 sec</option><option value="ms4000">4 sec</option><option value="ms8000">8 sec</option><option value="ms" disabled>Timed</option></optgroup></select>
         </div>
@@ -1756,6 +1862,40 @@ body:not(.beat-mode) #beatExport,.beat-mode :is(.transport,.desk,.system,.url,#s
           <button data-mode="notes" data-icon="notes" aria-pressed="false">Notes</button>
           <button data-mode="fx" data-icon="fx" aria-pressed="false">Stutter FX</button>
         </nav>
+        <div id="padLoops" role="group" aria-label="Individual pad loops">
+          <div class="padLoopSound">
+            <span id="loopPadKey"></span>
+            <span><small>Pad loop</small><strong id="loopPadName"></strong></span>
+          </div>
+          <button id="loopSelected" aria-pressed="false" aria-keyshortcuts="P" title="Start or stop the selected pad loop (P)">
+            <span data-icon="loop"></span><span id="loopPadAction">Loop</span><kbd>P</kbd>
+          </button>
+          <div class="padLoopTime" role="group" aria-label="Pad repeat time">
+            <button id="padEarlier" title="Shorten by 0.01 sec · Shift for 0.1 sec" aria-label="Shorten pad repeat by 0.01 seconds">−</button>
+            <select id="padPeriod" aria-label="Selected pad repeat interval" title="Repeat the full sample or restart it at a fixed interval">
+              <option value="0">Full</option>
+              <option value="250">0.25 s</option>
+              <option value="500">0.5 s</option>
+              <option value="1000">1 sec</option>
+              <option value="2000">2 sec</option>
+              <option value="4000">4 sec</option>
+              <option value="8000">8 sec</option>
+              <option value="16000">16 sec</option>
+              <option value="custom" disabled>Custom</option>
+            </select>
+            <button id="padLater" title="Lengthen by 0.01 sec · Shift for 0.1 sec" aria-label="Lengthen pad repeat by 0.01 seconds">+</button>
+          </div>
+          <div class="padLoopTuning">
+            <div class="padLoopDial" id="padPitch" tabindex="0" role="slider" aria-label="Pad pitch in semitones" aria-valuemin="-24" aria-valuemax="24" title="Pitch · Drag vertically, scroll or use arrow keys. Double-click to reset.">
+              <span class="miniKnob" aria-hidden="true"></span><span><small>Pitch</small><span class="reading"></span></span>
+            </div>
+            <div class="padLoopDial" id="padFine" tabindex="0" role="slider" aria-label="Pad fine tune in cents" aria-valuemin="-100" aria-valuemax="100" title="Fine tune · Drag vertically, scroll or use arrow keys. Double-click to reset.">
+              <span class="miniKnob" aria-hidden="true"></span><span><small>Fine</small><span class="reading"></span></span>
+            </div>
+          </div>
+          <button id="stopPadLoops" aria-label="Stop all pad loops" title="Stop all pad loops and leave the beat playing" disabled><span data-icon="stop"></span>Stop loops <span id="padLoopCount">0</span></button>
+        </div>
+
         <div class="plate">
           <div id="grid" role="group" aria-label="64 performance pads"></div>
           <div class="scenes" id="scenes" role="group" aria-label="Launch a scene"></div>
@@ -2002,7 +2142,8 @@ body:not(.beat-mode) #beatExport,.beat-mode :is(.transport,.desk,.system,.url,#s
     <div class="key-help" id="keyGuide"></div>
     <p><b>F1–F4</b> recall banks A–D. Press <b>L</b> to open the library.</p>
     <p>Use <b>Library</b> to preview presets, add community packs or drop your own kit. Save copies or assign the current kit to <b>A–D</b> under My kits. During playback, prepared banks enter on the next beat.</p>
-    <p>Hold a pad to roll. Set <b>Note repeat</b> to Off for single hits or choose a division. T means triplets. <b>Loop</b> opens the first and last sixteenth notes to play, both included. The count includes the first pass.</p>
+    <p>Tap the <b>loop arrows</b> in the corner of a pad to repeat it until you tap them again. <b>P</b> toggles the selected pad in Drum bank and Notes. Full repeats the whole sample. Pick a time to restart at that interval. Use − and + for 0.01 seconds, or hold Shift for 0.1 seconds. Drag Pitch and Fine up or down to tune that pad. <b>Stop loops</b> stops all repeating pads and keeps your beat playing. Use <b>Rec WAV</b> to save a performance with these live loops.</p>
+    <p>Hold a pad to roll. Set <b>Note repeat</b> to Off for single hits or choose a division. T means triplets. <b>Beat loop</b> opens the first and last sixteenth notes to play, both included. The count includes the first pass.</p>
     <p><b>Shift</b> reaches the bottom four rows. Tap the Shift button to latch them. Slide across pads for a run. The top of each pad plays louder with velocity on.</p>
     <p><b>Space</b> plays or pauses. <b>Esc</b> stops. <b>Enter</b> records or finishes a layer. Hold <b>9</b> to repeat the mix or <b>0</b> to gate it.</p>
     <p><b>Beat looper</b> · Tap a sound to hear it. Tap a square or drag through several to draw or erase hits. The speaker mutes one sound. Use the arrow keys to move between steps and Enter to toggle. Undo with Ctrl or ⌘ + Z.</p>
@@ -2010,7 +2151,7 @@ body:not(.beat-mode) #beatExport,.beat-mode :is(.transport,.desk,.system,.url,#s
     <p><b>Seconds</b> fit the active steps to an exact duration. Pick a bar length to return to BPM. Tap Pitch for semitones and cents, or drag a row dial up or down. Use Reset in the pitch controls to return to zero.</p>
     <p><b>Session</b> launches clips by track. The side buttons launch whole scenes on the next bar. Tap a track name under Beat looper to mute it. Choose Empty for a blank backing.</p>
     <p><b>Notes</b> follows your key and scale. In <b>Stutter FX</b>, hold pads for timed effects or rolls. Use <b>Hold</b> to switch the FX strip to Latch. Drag knobs vertically, scroll, or use arrow keys. Double-click to reset.</p>
-    <p>Drop audio on a pad to sample there, or import a track to chop it. Press Mic twice to capture a take. Samples and loops save in this browser. WAV export renders the pad loop. Press <b>Rec WAV</b> to capture the live master and press it again to download. <b>Vocals</b> processes voice pads and imports or all pads. Use <b>Auto-slice</b> to chop the selected sound.</p>
+    <p>Drop audio on a pad to sample there, or import a track to chop it. Press Mic twice to capture a take. Samples and loops save in this browser. WAV export renders the sequenced beat. Press <b>Rec WAV</b> to capture the live master and press it again to download. <b>Vocals</b> processes voice pads and imports or all pads. Use <b>Auto-slice</b> to chop the selected sound.</p>
     <p>For AI stems, select <b>16 layered chops</b> and <b>Separate vocals &amp; bass</b>. The optional <a href="https://huggingface.co/Best-Practice/spleeter-4stems-onnx" target="_blank" rel="noopener noreferrer">Deezer Spleeter models</a> run locally. Your audio stays in this browser.</p>
     <p><b>DJ decks</b> · <b>O</b> and <b>P</b> toggle decks A and B. Use <b>[</b> and <b>]</b> to move the crossfader, or <b>\</b> to center it. <b>Esc</b> stops both decks and the pad loop. Switching views keeps audio running.</p>
     <p>Seek on the waveform or turn a jog wheel. <b>Cue</b> stores a position while paused and returns to it during play. Use <b>Set</b> and a numbered pad to replace a hot cue. Press a numbered pad to play from it.</p>
@@ -2093,7 +2234,7 @@ const state = {
   schema:3, first:0, end:32, count:0, roll:4, caps:true, scenes:Array(8).fill(null),
   solo:[], silent:[], vocal:{on:false, scope:"auto", mode:"lead", shift:7, isolation:90},
   metro:false, velocity:true, fx:{...defaults},
-  clips:[0,0,0,0,-1,0,-1,-1], muted:Array(8).fill(false), events:[], steps:[], lanes:[], pattern:"", loopMs:0, pitchMap:{}
+  clips:[0,0,0,0,-1,0,-1,-1], muted:Array(8).fill(false), events:[], steps:[], lanes:[], pattern:"", loopMs:0, pitchMap:{}, padTimes:{}
 };
 const trackOf = id => Math.floor((id % 64) / 8);
 const padID = i => bankBase(state.bank)+i;
@@ -2534,7 +2675,7 @@ function shapePad(param,edit,start,duration){
 }
 function trigger(graph,id,when,velocity=1,owner=null,previewBuffer=null){
   const {ctx}=graph,edit=previewBuffer?cleanEdit():editFor(id);
-  const group=owner==="kitPreview"?0:edit.choke;
+  const group=owner==="kitPreview"||owner?.padLoop?0:edit.choke;
   const source=ctx.createBufferSource(),level=gainNode(ctx,velocity*10**(edit.db/20)),clean=gainNode(ctx),send=gainNode(ctx);
   source.buffer=previewBuffer||bufferFor(ctx,id,edit,loopPitch(id,owner));
   const envelope=gainNode(ctx),pan=ctx.createStereoPanner();
@@ -2930,6 +3071,9 @@ function readSession(){
       if(Number.isInteger(v))state.fx[key]=clamp(v,key==="filter"?-100:0,key==="rate"?rates.length-1:100);
     }
     if(Array.isArray(data.events))state.events=data.events.filter(e=>validID(e.id)&&e.beat>=0&&e.beat<32&&Number.isFinite(e.beat)&&e.v>0&&e.v<=1);
+    for(const [id,ms] of Object.entries(data.padTimes||{})){
+      if(validID(+id)&&Number.isInteger(ms)&&ms>=50&&ms<=64000)state.padTimes[+id]=ms;
+    }
     loadSequence(data);
     for(const [id,value] of Object.entries(data.settings||{})){
       if(validID(+id)&&Number.isFinite(value.pitch)&&Number.isFinite(value.db)){
@@ -3027,6 +3171,7 @@ function playAt(id,when,v,owner="pattern"){
   if(!audible(id))return;
   const voice=trigger(live,id,when,v,owner);
   pendingLights.push({id,when,duration:voice.duration,v,owner});
+  return voice;
 }
 function clickBeat(when,strong){
   const osc=audio.createOscillator(),gain=audio.createGain();
@@ -3087,7 +3232,7 @@ function resetRolls(){
   }
 }
 function stopIdleClock(){
-  if(!running&&!live?.gateOn&&!rolls.size&&scheduler!==null){clearInterval(scheduler);scheduler=null}
+  if(!running&&!live?.gateOn&&!rolls.size&&!padLoops.size&&scheduler!==null){clearInterval(scheduler);scheduler=null}
 }
 function commitRolls(now){
   // Only commit audible hits. Releasing a scheduled roll must not write phantom notes.
@@ -3132,6 +3277,7 @@ function schedule(){
       playAt(roll.id,when,roll.v,roll.token);roll.tick++;
     }
   }
+  padLoops.tick(now,ahead);
   commitRolls(now);
   stopIdleClock();clockCost+=performance.now()-entered;
 }
@@ -3150,10 +3296,11 @@ function begin(){
 }
 function halt(pause=false,complete=false){
   pausedBeat=pause?clockBeat():0;finished=complete;
-  running=false;recording=false;pendingLights=[];queued=null;queuedSlot=-1;
+  if(!pause&&!complete)padLoops.stopAll();
+  running=false;recording=false;pendingLights=pendingLights.filter(f=>f.owner?.padLoop);queued=null;queuedSlot=-1;
   releaseAll(true);
   if(pendingBank!==null)commitBank();
-  if(live)for(const voice of live.playing)fadeVoice(voice,audio.currentTime);
+  if(live)for(const voice of live.playing)if(!voice.owner?.padLoop)fadeVoice(voice,audio.currentTime);
   stopIdleClock();syncTransport();syncSession();save();
 }
 function togglePlay(){if(running)halt(true);else begin()}
@@ -5322,6 +5469,159 @@ const beatEditor=(()=>{
 
 
   </script>
+  <!-- Pad loops -->
+  <script>
+"use strict";
+// Latches are live performance state. Only the intervals and sample edits are saved.
+const padLoops=(()=>{
+  const active=new Map(),corners=[];
+  const dials=[["padPitch","pitch",24,"st"],["padFine","cents",100,"ct"]];
+  const playable=()=>mode==="pads"||mode==="notes";
+  const idFor=i=>mode==="notes"?128+i:padID(i);
+  const current=()=>idFor(selected%64);
+  const period=id=>state.padTimes[id]||0;
+  function mount(button,i){
+    const slot=document.createElement("div"),corner=document.createElement("button");
+    slot.className="padSlot";
+    corner.className="padLoopToggle";corner.type="button";
+    corner.innerHTML=icon("loop");pressed(corner,false);
+    corner.onclick=()=>toggle(idFor(i));
+    slot.append(button,corner);$("grid").append(slot);corners.push(corner);
+  }
+  function syncCorner(i){
+    const corner=corners[i],pad=pads[i];
+    if(!corner)return;
+    const id=idFor(i),on=playable()&&active.has(id);
+    corner.hidden=!playable();corner.parentElement.classList.toggle("hasNoLoop",corner.hidden);
+    pad.classList.toggle("loopActive",on);
+    pressed(corner,on);
+    if(corner.hidden)return;
+    const name=keyLabel(i)+" · "+soundName(id);
+    corner.setAttribute("aria-label","Loop pad "+name);
+    corner.title=(on?"Stop loop":"Loop continuously")+" · "+name+" · "+(period(id)?period(id)/1000+" sec":"Full sample");
+  }
+  function sync(){
+    const panel=$("padLoops");
+    panel.hidden=!playable();
+    if(panel.hidden)return;
+    const id=current(),on=active.has(id),ms=period(id),edit=editFor(id);
+    panel.style.setProperty("--tone",colors[trackOf(id)]);
+    $("loopPadKey").textContent=keyLabel(id%64);
+    $("loopPadName").textContent=soundName(id);
+    $("loopPadName").title=soundName(id);
+    pressed($("loopSelected"),on);
+    $("loopPadAction").textContent=on?"Stop":"Loop";
+    $("loopSelected").setAttribute("aria-label","Loop selected pad "+keyLabel(id%64));
+    const menu=$("padPeriod");
+    menu.value=String(ms);
+    if(menu.selectedIndex<0){
+      menu.lastElementChild.textContent=(ms/1000).toFixed(2)+"s";
+      menu.value="custom";
+    }else menu.lastElementChild.textContent="Custom";
+    $("padEarlier").disabled=ms===50;
+    $("padLater").disabled=ms===64000;
+    for(const [elem,key,max,unit] of dials){
+      const dial=$(elem),value=edit[key],label=(value>0?"+":"")+value+" "+unit;
+      dial.style.setProperty("--pos",value/max*135+"deg");
+      dial.setAttribute("aria-valuenow",value);dial.setAttribute("aria-valuetext",label);
+      dial.querySelector(".reading").textContent=label;
+    }
+    $("stopPadLoops").disabled=!active.size;
+    $("padLoopCount").textContent=active.size;
+  }
+  function refresh(){
+    corners.forEach((_,i)=>syncCorner(i));sync();
+  }
+  function sampleTime(id){
+    const edit=editFor(id),clip=material(id),pattern=phraseFor(id);
+    const src=pattern?phraseBuffer(clip,pattern,tuning(edit)):clip;
+    return Math.max(.025,src.channels[0].length/src.rate/2**((tuning(edit)+keyShift(id))/12));
+  }
+  // Use the shared Web Audio clock even when the arrangement is stopped.
+  // Each pad owns its voices and its phase. Skip missed cycles after a stall.
+  function tick(now,ahead){
+    for(const [id,loop] of active){
+      if(loop.next<now-.022)loop.next+=Math.ceil((now-.022-loop.next)/loop.length)*loop.length;
+      while(loop.next<ahead){
+        const when=Math.max(now,loop.next);
+        const voice=playAt(id,when,1,loop);
+        loop.last=loop.next;
+        loop.length=period(id)/1000||Math.max(.025,voice?.duration||loop.length);
+        loop.next+=loop.length;
+      }
+    }
+  }
+  function stop(id){
+    const loop=active.get(id);
+    if(!loop)return;
+    active.delete(id);cancelVoices(loop,true);
+    syncCorner(id%64);stopIdleClock();
+  }
+  function stopAll(){
+    for(const id of active.keys())stop(id);
+    sync();
+  }
+  function toggle(id){
+    if(!playable())return;
+    if(active.has(id)){stop(id);selectSound(id);return}
+    if(!audible(id)){manual(id);return}
+    wake();lastPlayed=id;selectSound(id);
+    const now=audio.currentTime;
+    active.set(id,{padLoop:true,id,next:now,last:now,length:period(id)/1000||sampleTime(id)});
+    ensureClock();syncCorner(id%64);sync();
+  }
+  function retime(id,length){
+    const loop=active.get(id);
+    if(!loop)return;
+    const now=audio.currentTime;
+    cancelVoices(loop);
+    if(loop.last>now)loop.last-=loop.length;
+    loop.length=length;loop.next=loop.last+length;
+    if(loop.next<now)loop.next+=Math.ceil((now-loop.next)/length)*length;
+    tick(now,now+.037);
+  }
+  function setPeriod(ms){
+    const id=current();
+    if(ms)state.padTimes[id]=clamp(Math.round(ms/10)*10,50,64000);
+    else delete state.padTimes[id];
+    retime(id,period(id)/1000||sampleTime(id));
+    syncCorner(id%64);sync();save();
+  }
+  function tune(id,key,value){
+    const original=editFor(id),edit=cleanEdit({...original,[key]:value});
+    const delta=tuning(edit)-tuning(original);
+    if(!delta)return;
+    settings[id]=edit;
+    if(live)for(const voice of live.playing){
+      if(voice.id!==id||voice.owner==="kitPreview")continue;
+      voice.pitch+=delta;routeVoice(live,voice);
+    }
+    if(active.has(id)&&!period(id))retime(id,sampleTime(id));
+    selectSound(id);save();
+  }
+  function setup(){
+    $("loopSelected").onclick=()=>toggle(current());
+    $("stopPadLoops").onclick=stopAll;
+    $("padPeriod").onchange=e=>setPeriod(Number(e.target.value));
+    for(const [elem,sign] of [["padEarlier",-1],["padLater",1]]){
+      $(elem).onclick=e=>{
+        const id=current(),initial=period(id)||Math.round(sampleTime(id)*100)*10;
+        setPeriod(Math.max(50,initial+sign*(e.shiftKey?100:10)));
+      };
+    }
+    for(const [elem,key,max] of dials){
+      bindEncoder($(elem),()=>editFor(current())[key],value=>tune(current(),key,value),-max,max,0,1);
+    }
+  }
+  function shortcut(e){
+    if(e.code!=="KeyP"||!playable()||deckBridge?.visible()||!$("beatStudio").hidden)return false;
+    e.preventDefault();if(!e.repeat)toggle(current());
+    return true;
+  }
+  return {mount,setup,refresh,sync,shortcut,stopAll,tick,get size(){return active.size}};
+})();
+
+  </script>
   <!-- studio.js -->
   <script>
 "use strict";
@@ -5496,7 +5796,7 @@ function buildGrid(){
     button.className="pad";button.dataset.slot=i;
     button.innerHTML='<span class="letter"><b>'+keyLabel(i)+'</b></span><span class="label"></span><span class="mini" aria-hidden="true"></span>';
     button.onclick=e=>{if(e.detail===0){const token="keyboard-"+i;fire(i,token,1);release(token)}};
-    $("grid").append(button);pads.push(button);
+    padLoops.mount(button,i);pads.push(button);
   }
   for(let r=0;r<8;r++){
     const scene=document.createElement("button");
@@ -5526,6 +5826,7 @@ function renderGrid(){
     pad.setAttribute("aria-label",pad.title);
     pad.classList.toggle("loaded",mode==="pads"&&custom.has(padID(i)));
   });
+  padLoops.refresh();
   refreshLEDs();
 }
 function loopIDs(){
@@ -5560,11 +5861,13 @@ function updateZone(){
 }
 function switchMode(next){
   releaseAll();mode=next;
+  if(mode==="pads"||mode==="notes")selectSound(mode==="notes"?128+selected%64:padID(selected%64));
   for(const button of $("modes").children)pressed(button,button.dataset.mode===mode);
   $("modeHint").textContent={pads:"Top edge hits harder",session:"Tap clips · side keys launch scenes",notes:"Bass · keys · chords",fx:"Hold to perform"}[mode];
   renderGrid();
 }
 function illuminate(id,when,duration,v){
+  if(mode==="pads"&&!isNote(id)&&padID(id%64)!==id)return;
   beatEditor.flash(id);
   const index=id%64, row=trackOf(id);
   const slot=mode==="session"?state.clips[row]*8+row:index;
@@ -5620,6 +5923,7 @@ function selectSound(id){
   const max=Math.max(.01,...waveform);
   waveform=waveform.map(value=>value/max);
   if(edit.reverse)waveform.reverse();
+  padLoops.sync();
   syncPadStrip();
   refreshLEDs();
 }
@@ -5773,7 +6077,7 @@ grid.addEventListener("pointerdown",e=>{
 });
 grid.addEventListener("pointermove",e=>{
   if(!fingers.has(e.pointerId)||mode==="session")return;
-  const pad=document.elementFromPoint(e.clientX,e.clientY)?.closest(".pad");
+  const pad=document.elementFromPoint(e.clientX,e.clientY)?.closest(".padSlot")?.querySelector(".pad");
   if(pad&&Number(pad.dataset.slot)===fingers.get(e.pointerId))return;
   release("touch-"+e.pointerId);
   if(pad)touchSlot(pad,e);else fingers.set(e.pointerId,-1);
@@ -5800,6 +6104,7 @@ window.addEventListener("keydown",e=>{
   }
   if(keyboardFocus && e.target.matches("select,button,input") && ["Space","Enter"].includes(e.code))return;
   if(deckBridge?.keys(e))return;
+  if(padLoops.shortcut(e))return;
   if(!deckBridge?.visible()&&/^F[1-4]$/.test(e.code)){
     e.preventDefault();if(!e.repeat)requestBank(state.slots[Number(e.code[1])-1]);return;
   }
@@ -5887,7 +6192,7 @@ function setup(){
   $("resetFX").onclick=()=>{releaseAll(true);Object.assign(state.fx,defaults);updateFX();save()};
   $("undo").onclick=undo;$("clear").onclick=clearTake;$("export").onclick=exportWav;
   beatEditor.setup();
-  buildGrid();bindPerformance();bindLibrary();makeKnobs();$("bank").value=state.bank;renderGrid();selectSound(selected);syncSession();syncTransport();
+  buildGrid();padLoops.setup();bindPerformance();bindLibrary();makeKnobs();$("bank").value=state.bank;renderGrid();selectSound(selected);syncSession();syncTransport();
   requestAnimationFrame(frame);
   warmSounds();
 }
@@ -6226,7 +6531,7 @@ document.addEventListener("drop",e=>{
   if($("library").open||(!editor.open&&(e.dataTransfer.files.length>1||/\.(zip|json)$/i.test(file.name)))){
     openLibrary("import");loadLocal([...e.dataTransfer.files]);return;
   }
-  const button=e.target.closest(".pad");
+  const button=e.target.closest(".padSlot")?.querySelector(".pad");
   importFile(file,button?Number(button.dataset.slot):null);
 });
 
