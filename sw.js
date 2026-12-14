@@ -1,9 +1,9 @@
 "use strict";
 // Keep the instrument available after the first online visit. Only the app and
-// its ten CC0 packs are eligible. Never cache imported URLs, decks or models.
-const cacheName="akshit-pad-20261213-2";
+// its ten CC0 packs are eligible. Never cache imported URLs or decks.
+const cacheName="akshit-pad-20261214-1";
 const shell=new URL("./index.html",self.location).href;
-const kitFiles=new Set("breaks club machine street tabla objects motion signal strings fracture".split(" ").map(k=>new URL("./packs/"+k+".json",self.location).href));
+const kitFiles=new Set("breaks club machine street tabla objects motion signal strings fracture".split(" ").map(k=>new URL("./packs/"+k+".json?release="+cacheName,self.location).href));
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(cacheName);
