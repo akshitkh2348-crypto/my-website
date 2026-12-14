@@ -4064,7 +4064,7 @@ async function checkEffects(){
   <script>
 "use strict";
 // Each thumbnail holds 40 peaks. The sample files load on demand.
-const packURL=file=>new URL(file+"?release=akshit-pad-20261214-1",document.baseURI).href;
+const packURL=file=>new URL(file+"?release=akshit-pad-20261214-2",document.baseURI).href;
 const communityPacks=[
  {
   "name": "Pocket Breaks",
@@ -11184,7 +11184,7 @@ function kitRow(meta,index=null){
   if(online){
     const saved=state.kits.findIndex((k,i)=>k.pack===meta.name&&meta.items.some(item=>custom.has(bankBase(factory.length+i)+item.pad-1)));
     const listen=libButton("","Preview recording from "+meta.name,()=>{
-      const item=meta.items[0];
+      const item={...meta.items[0],pack:meta};
       return auditionOne(listen,signal=>singleSample(item,signal));
     });
     listen.innerHTML=icon("play");listen.className="kit-preview";
@@ -11812,7 +11812,7 @@ function bindFinder(){
 // independently of service worker availability (local files, private mode, etc.).
 if(typeof navigator!=="undefined"&&"serviceWorker" in navigator&&window.isSecureContext){
   window.addEventListener("load",()=>{
-    if(document.querySelector('link[rel="stylesheet"]'))return;
+    if(location.protocol==="file:"||document.querySelector('link[rel="stylesheet"]'))return;
     navigator.serviceWorker.register("./sw.js").catch(()=>{});
   },{once:true});
 }
