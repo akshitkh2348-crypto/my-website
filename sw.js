@@ -1,7 +1,7 @@
 "use strict";
 // Keep the instrument available after the first online visit. Only the app and
 // its ten CC0 packs are eligible. Never cache imported URLs or decks.
-const cacheName="akshit-pad-20261214-2";
+const cacheName="akshit-pad-20261215-1";
 const shell=new URL("./index.html",self.location).href;
 const kitFiles=new Set("breaks club machine street tabla objects motion signal strings fracture".split(" ").map(k=>new URL("./packs/"+k+".json?release="+cacheName,self.location).href));
 self.addEventListener("install",event=>{
