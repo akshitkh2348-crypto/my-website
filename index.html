@@ -4381,7 +4381,7 @@ async function checkEffects(){
   <script>
 "use strict";
 // Each thumbnail holds 40 peaks. The sample files load on demand.
-const packURL=file=>new URL(file+"?release=akshit-pad-20261215-1",document.baseURI).href;
+const packURL=file=>new URL(file+"?release=akshit-pad-20261215-2",document.baseURI).href;
 const communityPacks=[
  {
   "name": "Pocket Breaks",
@@ -13910,8 +13910,8 @@ async function importFile(file,target=null,fromDeck=null){
     }
     const norm=Math.max(.01,...newPeaks);peaks=newPeaks.map(x=>x/norm);
     decoding=false;track=decoded;trackFile=file.name;cuts=[];
-    producer?.analyse(decoded);
-    $("mapping").value=target===null?(fromDeck?.mode||"8"):"1";destinations(target??selected%64);
+    producer?.analyse(decoded,fromDeck?.tempo);
+    $("mapping").value=target===null?(fromDeck?.mode||"8"):"1";destinations(target??fromDeck?.slot??selected%64);
     $("trackName").textContent=file.name;
     $("trackTime").textContent=signedTime(decoded.duration)+" · "+decoded.numberOfChannels+" ch";
     const length=target===null?cycle():maxRegionSeconds;
@@ -13936,12 +13936,13 @@ $("autoSlice").onclick=async()=>{
   btn.disabled=true;
   try{
     // Normalize factory sounds and edited pads to the same rate as uploaded files.
-    const pitch=2**(tuning(editFor(id))/12);
+    const edit=editFor(id),pitch=2**((tuning(edit)+keyShift(id))/12);
+    const tempo=custom.get(id)?.tempo*edit.speed*(edit.lockLength?1:pitch);
     const ctx=new OfflineAudioContext(sample.numberOfChannels,Math.max(16,Math.ceil(sample.duration*trackRate/pitch)),trackRate);
     const src=ctx.createBufferSource();src.buffer=sample;src.playbackRate.value=pitch;
     src.connect(ctx.destination);src.start();
     const buffer=await ctx.startRendering();
-    await importFile({name},null,{buffer,start:0,end:buffer.duration,mode:"8"});
+    await importFile({name},null,{buffer,start:0,end:buffer.duration,mode:"8",tempo});
   }catch{info("This pad could not be sliced. Try importing the original audio.")}
   finally{btn.disabled=false}
 };
@@ -14036,8 +14037,8 @@ function saveCustom(){
         tx.onabort=()=>reject(tx.error);
         for(const [key,clip] of snapshot){
           if(persistedClips.get(key)===clip)continue;
-          const {name,channels,rate,source,license,origin,kitSample,category,note}=clip;
-          table.put({key,name,channels,rate,source,license,origin,kitSample,category,note},key);
+          const {name,channels,rate,source,license,origin,kitSample,category,note,tempo}=clip;
+          table.put({key,name,channels,rate,source,license,origin,kitSample,category,note,tempo},key);
         }
         for(const key of persistedClips.keys())if(!snapshot.has(key))table.delete(key);
       });
@@ -14799,7 +14800,7 @@ function startDJStudio(){
     on(el.chop,()=>{
       const start=d.loop?.start??d.position();
       const end=d.loop?.end??Math.min(d.duration,start+8*d.beat);
-      importFile({name:d.song.name},null,{buffer:d.song.buffer,start,end});
+      importFile({name:d.song.name},null,{buffer:d.song.buffer,start,end,tempo:d.song.unknown?undefined:d.song.bpm});
     });
     setupJog(d,el);streams.bind(d);
     refresh(d);
@@ -15345,23 +15346,24 @@ const sampling=(()=>{
     }
     return channels;
   }
+  const clockBpm=()=>Math.round(600/loopInterval())/10;
   async function open(seconds=30){
     const channels=slice(seconds);if(!channels)return;
-    const buffer=audio.createBuffer(2,channels[0].length,audio.sampleRate);
+    const tempo=clockBpm(),buffer=audio.createBuffer(2,channels[0].length,audio.sampleRate);
     channels.forEach((c,i)=>buffer.copyToChannel(c,i));
     let src=buffer;
     if(buffer.sampleRate!==trackRate){
       const c=new OfflineAudioContext(2,Math.round(buffer.duration*trackRate),trackRate),s=c.createBufferSource();
       s.buffer=buffer;s.connect(c.destination);s.start();src=await c.startRendering();
     }
-    await importFile({name:"Capture "+(++serial)},slot,{buffer:src,start:0,end:src.duration});
+    await importFile({name:"Capture "+(++serial)},null,{buffer:src,start:0,end:src.duration,slot,tempo});
   }
   function print(){
     const channels=slice(Math.min(30,length*loopInterval()*4));if(!channels)return;
     const id=padID(slot);
     producer.checkpoint();
     for(const c of channels)for(let i=0;i<90;i++){c[i]*=i/90;c[c.length-1-i]*=i/90}
-    customPads.replace(id,{name:"Print "+(++serial),rate:audio.sampleRate,channels,source:"Stereo master",license:"Custom local"});
+    customPads.replace(id,{name:"Print "+(++serial),rate:audio.sampleRate,channels,tempo:clockBpm(),source:"Stereo master",license:"Custom local"});
     sessionData().page=Math.floor(slot/sessionData().layout);
     switchMode("pads");selectSound(id);renderGrid();producer.layout();syncBankStrip();saveCustom();save();
     info("Printed "+(channels[0].length/audio.sampleRate).toFixed(2)+" s to "+keyLabel(slot)+" · Undo available");
@@ -15384,12 +15386,15 @@ const sampling=(()=>{
     padOptions("captureDest",slot).onchange=e=>{slot=+e.target.value;sync()};
     cmd("printNow",()=>{$("sheet").close();print()});
   }
-  function analyse(buffer){
+  function analyse(buffer,tempo){
     const pcm=buffer.getChannelData(0).subarray(0,trackRate*45);
     const guess=estimateDJBeat({samples:pcm,sr:trackRate});
-    bpm=guess?.bpm||state.bpm;phase=guess?.origin||0;detected=estimateKey(pcm,trackRate);
+    const known=Number.isFinite(tempo)&&tempo>=40&&tempo<=300;
+    bpm=known?tempo:guess?.bpm||state.bpm;
+    phase=guess&&Math.abs(guess.bpm-bpm)<1?guess.origin:0;
+    detected=estimateKey(pcm,trackRate);
     $("sourceBPM").value=bpm;$("clipKey").textContent="Key ≈ "+detected;
-    $("estimateLabel").textContent=guess?"BPM ≈":"Set BPM";
+    $("estimateLabel").textContent=known?"Source BPM":guess?"BPM ≈":"Set BPM";
     sync();
   }
   function beatCuts(){
@@ -15412,7 +15417,7 @@ const sampling=(()=>{
       const result=await djJob(stretchJob,{input,ratio,sr:trackRate},stretchPCM.toString()).catch(()=>stretchPCM(input,trackRate,ratio));
       const buf=new OfflineAudioContext(2,1,trackRate).createBuffer(result.length,result[0].length,trackRate);
       result.forEach((c,i)=>buf.copyToChannel(c,i));
-      await importFile({name:sourceName+" · synced"},null,{buffer:buf,start:0,end:buf.duration,mode:map});
+      await importFile({name:sourceName+" · synced"},null,{buffer:buf,start:0,end:buf.duration,mode:map,tempo:state.bpm});
       bpm=state.bpm;phase=0;$("sourceBPM").value=bpm;destinations(first);reChop();sync();
     }finally{decoding=false;renderLanes()}
   }
@@ -16575,8 +16580,8 @@ const sessionVault=(()=>{
     return new Blob([...parts,...directory,end.u],{type:"application/zip"});
   }
   function clipData(clip){
-    const {channels,rate,name,source,license,origin,kitSample,category,note}=clip;
-    return {channels,rate,name,source,license,origin,kitSample,category,note};
+    const {channels,rate,name,source,license,origin,kitSample,category,note,tempo}=clip;
+    return {channels,rate,name,source,license,origin,kitSample,category,note,tempo};
   }
   function project(){
     const banks=new Map(),samples=[];
